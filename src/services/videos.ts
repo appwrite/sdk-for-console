@@ -17,7 +17,7 @@ export class Videos {
     }
 
     /**
-     * Get a list of videos in the current project. Sessions receive only videos they can read according to each video's `$permissions`. API keys and admins receive the full project catalog. Playback uses the same document read ACL plus the `videos.play` (or `videos.read`) scope: a guest can stream a video that grants `read("any")` or `read("guests")` even though guests lack `videos.read` and will not see it in this list.
+     * Get a list of videos in the current project. Sessions and guests receive only videos they can read according to each video's `$permissions`. API keys and admins receive the full project catalog. Each video includes its ready renditions. Guests hold `videos.read`, so a video that grants `read("any")` or `read("guests")` appears in this list and can be streamed.
      *
      *
      * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: bucketId, fileId, name, size, format, duration, width, height, videoCodec, videoBitRate, audioCodec, audioBitRate, search
@@ -30,7 +30,7 @@ export class Videos {
         total?: boolean;
     }): Promise<Models.VideoList>;
     /**
-     * Get a list of videos in the current project. Sessions receive only videos they can read according to each video's `$permissions`. API keys and admins receive the full project catalog. Playback uses the same document read ACL plus the `videos.play` (or `videos.read`) scope: a guest can stream a video that grants `read("any")` or `read("guests")` even though guests lack `videos.read` and will not see it in this list.
+     * Get a list of videos in the current project. Sessions and guests receive only videos they can read according to each video's `$permissions`. API keys and admins receive the full project catalog. Each video includes its ready renditions. Guests hold `videos.read`, so a video that grants `read("any")` or `read("guests")` appears in this list and can be streamed.
      *
      *
      * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: bucketId, fileId, name, size, format, duration, width, height, videoCodec, videoBitRate, audioCodec, audioBitRate, search
@@ -123,6 +123,35 @@ export class Videos {
                         audioSampleRate: 0,
                         timelineStatus: 'pending',
                         timelineError: '',
+                        renditions: [],
+                    },
+                    properties: {
+                        renditions: {
+                            items: 'videoRendition',
+                        },
+                    },
+                },
+                videoRendition: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        videoId: '',
+                        profileId: '',
+                        name: '',
+                        startedAt: '',
+                        endedAt: '',
+                        width: 0,
+                        height: 0,
+                        videoBitRate: 0,
+                        audioBitRate: 0,
+                        targetDuration: 0,
+                        status: 'pending',
+                        error: '',
+                        progress: 0,
+                        output: 'hls',
+                        codec: 'h264',
+                        size: 0,
                     },
                 },
             },
@@ -134,7 +163,7 @@ export class Videos {
     /**
      * Create a video resource from an existing file in a storage bucket. The source file must be a video or audio file, and the caller must be able to read that file. Creating a video stores the document and queues timeline generation. The worker downloads the source, probes metadata, extracts embedded captions once, and deletes its working copy when finished. Sources with a video track also get a thumbnail timeline. Call create-rendition to package a streaming output.
      *
-     * An optional `name` defaults to the source file name. An optional `permissions` array sets the video document ACL (list, get, update, delete, manage child resources, and playback). By default, only the current user is granted all permissions; API keys and admins create with empty permissions when omitted. Guests with `videos.play` can stream when the video grants them read (`read("any")` or `read("guests")`).
+     * An optional `name` defaults to the source file name. An optional `permissions` array sets the video document ACL (list, get, update, delete, manage child resources, and playback). By default, only the current user is granted all permissions; API keys and admins create with empty permissions when omitted. Guests can stream when the video grants them read (`read("any")` or `read("guests")`).
      *
      * Uploaded caption files stay listed alongside auto-extracted tracks for the same language; when the current default is an auto-extracted track with that code, the upload takes the default flag.
      *
@@ -157,7 +186,7 @@ export class Videos {
     /**
      * Create a video resource from an existing file in a storage bucket. The source file must be a video or audio file, and the caller must be able to read that file. Creating a video stores the document and queues timeline generation. The worker downloads the source, probes metadata, extracts embedded captions once, and deletes its working copy when finished. Sources with a video track also get a thumbnail timeline. Call create-rendition to package a streaming output.
      *
-     * An optional `name` defaults to the source file name. An optional `permissions` array sets the video document ACL (list, get, update, delete, manage child resources, and playback). By default, only the current user is granted all permissions; API keys and admins create with empty permissions when omitted. Guests with `videos.play` can stream when the video grants them read (`read("any")` or `read("guests")`).
+     * An optional `name` defaults to the source file name. An optional `permissions` array sets the video document ACL (list, get, update, delete, manage child resources, and playback). By default, only the current user is granted all permissions; API keys and admins create with empty permissions when omitted. Guests can stream when the video grants them read (`read("any")` or `read("guests")`).
      *
      * Uploaded caption files stay listed alongside auto-extracted tracks for the same language; when the current default is an auto-extracted track with that code, the upload takes the default flag.
      *
@@ -295,6 +324,35 @@ export class Videos {
                         audioSampleRate: 0,
                         timelineStatus: 'pending',
                         timelineError: '',
+                        renditions: [],
+                    },
+                    properties: {
+                        renditions: {
+                            items: 'videoRendition',
+                        },
+                    },
+                },
+                videoRendition: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        videoId: '',
+                        profileId: '',
+                        name: '',
+                        startedAt: '',
+                        endedAt: '',
+                        width: 0,
+                        height: 0,
+                        videoBitRate: 0,
+                        audioBitRate: 0,
+                        targetDuration: 0,
+                        status: 'pending',
+                        error: '',
+                        progress: 0,
+                        output: 'hls',
+                        codec: 'h264',
+                        size: 0,
                     },
                 },
             },
@@ -349,7 +407,7 @@ export class Videos {
     }
 
     /**
-     * Get a video by its unique ID. This endpoint response returns a JSON object with the video metadata.
+     * Get a video by its unique ID. This endpoint response returns a JSON object with the video metadata, including ready renditions.
      *
      *
      * @param {string} params.videoId - Video unique ID.
@@ -358,7 +416,7 @@ export class Videos {
      */
     get(params: { videoId: string }): Promise<Models.Video>;
     /**
-     * Get a video by its unique ID. This endpoint response returns a JSON object with the video metadata.
+     * Get a video by its unique ID. This endpoint response returns a JSON object with the video metadata, including ready renditions.
      *
      *
      * @param {string} videoId - Video unique ID.
@@ -432,6 +490,35 @@ export class Videos {
                         audioSampleRate: 0,
                         timelineStatus: 'pending',
                         timelineError: '',
+                        renditions: [],
+                    },
+                    properties: {
+                        renditions: {
+                            items: 'videoRendition',
+                        },
+                    },
+                },
+                videoRendition: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        videoId: '',
+                        profileId: '',
+                        name: '',
+                        startedAt: '',
+                        endedAt: '',
+                        width: 0,
+                        height: 0,
+                        videoBitRate: 0,
+                        audioBitRate: 0,
+                        targetDuration: 0,
+                        status: 'pending',
+                        error: '',
+                        progress: 0,
+                        output: 'hls',
+                        codec: 'h264',
+                        size: 0,
                     },
                 },
             },
@@ -564,6 +651,35 @@ export class Videos {
                         audioSampleRate: 0,
                         timelineStatus: 'pending',
                         timelineError: '',
+                        renditions: [],
+                    },
+                    properties: {
+                        renditions: {
+                            items: 'videoRendition',
+                        },
+                    },
+                },
+                videoRendition: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        videoId: '',
+                        profileId: '',
+                        name: '',
+                        startedAt: '',
+                        endedAt: '',
+                        width: 0,
+                        height: 0,
+                        videoBitRate: 0,
+                        audioBitRate: 0,
+                        targetDuration: 0,
+                        status: 'pending',
+                        error: '',
+                        progress: 0,
+                        output: 'hls',
+                        codec: 'h264',
+                        size: 0,
                     },
                 },
             },
@@ -1179,7 +1295,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1192,7 +1308,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1246,7 +1362,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1259,7 +1375,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1313,7 +1429,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1326,7 +1442,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1380,7 +1496,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1393,7 +1509,7 @@ export class Videos {
     /**
      * Get the top-level streaming manifest for a video output: an HLS master playlist (`master.m3u8`) or a DASH MPD (`master.mpd`). Hand this URL to a player to begin adaptive playback.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      * For CMAF renditions, use `getCmafHlsManifest` or `getCmafDashManifest`. Both masters point at the same fMP4 segment set.
      *
@@ -1447,7 +1563,7 @@ export class Videos {
     /**
      * Get the playable caption resource for a video output: an HLS captions playlist, or the WebVTT file itself for DASH.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read.
      *
      *
      * @param {string} params.videoId - Video unique ID.
@@ -1464,7 +1580,7 @@ export class Videos {
     /**
      * Get the playable caption resource for a video output: an HLS captions playlist, or the WebVTT file itself for DASH.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read.
      *
      *
      * @param {string} videoId - Video unique ID.
@@ -1997,7 +2113,7 @@ export class Videos {
     /**
      * Get a single thumbnail sheet from a video's timeline as an image. You can resize the returned image and choose its output format.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read.
      *
      *
      * @param {string} params.videoId - Video unique ID.
@@ -2018,7 +2134,7 @@ export class Videos {
     /**
      * Get a single thumbnail sheet from a video's timeline as an image. You can resize the returned image and choose its output format.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read.
      *
      *
      * @param {string} videoId - Video unique ID.
@@ -2124,7 +2240,7 @@ export class Videos {
     /**
      * Get the WebVTT thumbnail timeline for a video, used to render scrubbing thumbnails in a player. Timeline generation is queued when the video is created. Subscribe to `videos.[videoId].timelines.update` for probe and terminal updates, or poll this endpoint until it returns a WebVTT document. Audio-only sources produce no timeline and this endpoint returns `video_timelines_not_found`.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      *
      * @param {string} params.videoId - Video unique ID.
@@ -2135,7 +2251,7 @@ export class Videos {
     /**
      * Get the WebVTT thumbnail timeline for a video, used to render scrubbing thumbnails in a player. Timeline generation is queued when the video is created. Subscribe to `videos.[videoId].timelines.update` for probe and terminal updates, or poll this endpoint until it returns a WebVTT document. Audio-only sources produce no timeline and this endpoint returns `video_timelines_not_found`.
      *
-     * Guests can request this URL when they hold `videos.play` (or `videos.read`) **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
+     * Guests can request this URL when they hold `videos.read` **and** the video document grants them read. A video with `read("any")` or `read("guests")` is playable without a session.
      *
      *
      * @param {string} videoId - Video unique ID.
