@@ -10175,6 +10175,10 @@ export namespace Models {
          * Why the timeline job failed. Empty unless `timelineStatus` is `error`.
          */
         timelineError: string;
+        /**
+         * Ready renditions of the video, lowest resolution first.
+         */
+        renditions: VideoRendition[];
     };
 
     /**
