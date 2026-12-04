@@ -7535,7 +7535,7 @@
                 "tags": [
                     "account"
                 ],
-                "description": "Sign in through one of a team's identity providers, as listed by `listSSOProviders` for the user's email, from an app that keeps the session itself, such as one rendered on a server. The user is redirected to the identity provider and back to the success URL with the `userId` and `secret` query parameters, which you pass to `createSession` to get the session, as with an OAuth2 token. The user joins the team with the identity provider's roles. In the Console the team is an organization.",
+                "description": "Sign in through one of a team's identity providers, as listed by `listSSOProviders` for the user's email, from an app that keeps the session itself, such as one rendered on a server. The user is redirected to the identity provider and back to the success URL with the `tokenId` and `secret` query parameters, which you pass to `createSession` to get the session, as with an OAuth2 token. The user joins the team with the identity provider's roles. In the Console the team is an organization.",
                 "responses": {
                     "301": {
                         "description": "No content",
@@ -7586,7 +7586,7 @@
                     },
                     {
                         "name": "success",
-                        "description": "URL to redirect back to after a successful sign-in. The `userId` and `secret` query parameters are added to it.",
+                        "description": "URL to redirect back to after a successful sign-in. The `tokenId` and `secret` query parameters are added to it.",
                         "required": false,
                         "schema": {
                             "type": "string",
