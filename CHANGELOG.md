@@ -22,7 +22,7 @@
 * Added: `sandboxes` service to create, list, get and delete sandboxes, run executions and processes, and manage their files, with the `Sandbox*` models and the `SandboxImage` enum
 * Added: the `AIRegion` enum, `ai.generations.*` and `sandboxes.*` key scopes, `ProjectPolicyId.Aidata`, AI usage metrics on `UsageEventMetric`, and more metrics on `AlertMetric`
 * Updated: `page` and `perPage` on `Query` must be integers
-* Updated: requests send `X-Appwrite-Response-Format: 2.7.5`
+* Updated: requests send `X-Appwrite-Response-Format: 2.8.0`
 
 ## 24.0.0
 
