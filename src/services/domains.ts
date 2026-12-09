@@ -154,6 +154,8 @@ export class Domains {
     /**
      * Create a new domain. Before creating a domain, you need to ensure that your DNS provider is properly configured. After creating the domain, you can use the verification endpoint to check if the domain is ready to be used.
      *
+     * If another organization already holds the domain, prove that you control its DNS by adding the TXT record at `_appwrite.<domain>` the `domain_claim_required` error names, then create the domain again: it moves to your organization, and the other organization's domain and its DNS records are deleted. Its value names your organization and the generation of it the claim is for, so a record left behind by a deleted organization claims nothing; remove the record once the domain has moved. A domain registered through Appwrite by another organization cannot be claimed this way.
+     *
      * @param {string} params.teamId - Team unique ID.
      * @param {string} params.domain - Domain name (e.g. "example.com").
      * @throws {AppwriteException}
@@ -162,6 +164,8 @@ export class Domains {
     create(params: { teamId: string; domain: string }): Promise<Models.Domain>;
     /**
      * Create a new domain. Before creating a domain, you need to ensure that your DNS provider is properly configured. After creating the domain, you can use the verification endpoint to check if the domain is ready to be used.
+     *
+     * If another organization already holds the domain, prove that you control its DNS by adding the TXT record at `_appwrite.<domain>` the `domain_claim_required` error names, then create the domain again: it moves to your organization, and the other organization's domain and its DNS records are deleted. Its value names your organization and the generation of it the claim is for, so a record left behind by a deleted organization claims nothing; remove the record once the domain has moved. A domain registered through Appwrite by another organization cannot be claimed this way.
      *
      * @param {string} teamId - Team unique ID.
      * @param {string} domain - Domain name (e.g. "example.com").

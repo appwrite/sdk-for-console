@@ -28,6 +28,7 @@ const result = await messaging.createPush({
     critical: false, // optional
     priority: MessagePriority.Normal, // optional
     channelId: '<CHANNEL_ID>', // optional
+    mutableContent: false, // optional
 });
 
 console.log(result);

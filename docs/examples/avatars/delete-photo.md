@@ -7,7 +7,9 @@ const client = new Client()
 
 const avatars = new Avatars(client);
 
-const result = await avatars.deletePhoto();
+const result = await avatars.deletePhoto({
+    userId: '<USER_ID>', // optional
+});
 
 console.log(result);
 ```

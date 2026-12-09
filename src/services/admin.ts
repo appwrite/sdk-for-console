@@ -1377,6 +1377,9 @@ export class Admin {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         apiPayload['project'] = this.client.config.project;
+        if (this.client.config.environment) {
+            apiPayload['environment'] = this.client.config.environment;
+        }
 
         for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
             uri.searchParams.append(key, value);
@@ -1600,11 +1603,13 @@ export class Admin {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -1690,11 +1695,13 @@ export class Admin {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -1823,6 +1830,7 @@ export class Admin {
                         usageDatabasesStorage: 0,
                         usageFunctionsStorage: 0,
                         usageSitesStorage: 0,
+                        usageVideosStorage: 0,
                         usageUsers: 0,
                         usageExecutions: 0,
                         usageBandwidth: 0,
@@ -2361,11 +2369,13 @@ export class Admin {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },

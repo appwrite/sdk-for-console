@@ -2,7 +2,7 @@
     "name": "@appwrite.io/console",
     "homepage": "https://appwrite.io/support",
     "description": "Appwrite is an open-source self-hosted backend server that abstracts and simplifies complex and repetitive development tasks behind a very simple REST API",
-    "version": "24.0.0",
+    "version": "25.0.0",
     "license": "BSD-3-Clause",
     "main": "dist/cjs/sdk.js",
     "exports": {
@@ -63,7 +63,10 @@
     },
     "overrides": {
         "brace-expansion": "5.0.12",
-        "minimatch": "^11.0.1"
+        "minimatch": "^11.0.10",
+        "cross-spawn": "^7.1.0",
+        "ws": "^8.23.1",
+        "terser": "^5.51.3"
     },
     "jsdelivr": "dist/iife/sdk.js",
     "unpkg": "dist/iife/sdk.js"

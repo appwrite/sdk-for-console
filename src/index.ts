@@ -1,7 +1,7 @@
 /**
  * Appwrite Console SDK
  *
- * This SDK targets Appwrite server version 2.7.x as shipped on Appwrite Cloud.
+ * This SDK targets Appwrite server version 2.8.x as shipped on Appwrite Cloud.
  * Self-hosted releases can lag behind Cloud — if you run an older self-hosted
  * build, use a matching older SDK from
  * [previous releases](https://github.com/appwrite/sdk-for-console/releases)
@@ -32,6 +32,7 @@ export { Functions } from './services/functions';
 export { Graphql } from './services/graphql';
 export { Growth } from './services/growth';
 export { Locale } from './services/locale';
+export { Logs } from './services/logs';
 export { Manager } from './services/manager';
 export { Messaging } from './services/messaging';
 export { Migrations } from './services/migrations';
@@ -48,6 +49,7 @@ export { Project } from './services/project';
 export { Projects } from './services/projects';
 export { Proxy } from './services/proxy';
 export { Advisor } from './services/advisor';
+export { Sandboxes } from './services/sandboxes';
 export { Sites } from './services/sites';
 export { Storage } from './services/storage';
 export { TablesDB } from './services/tables-db';
@@ -104,8 +106,10 @@ export { PlanEffective } from './enums/plan-effective';
 export { ThreatResourceType } from './enums/threat-resource-type';
 export { ThreatStatus } from './enums/threat-status';
 export { AnalyticsPropertyType } from './enums/analytics-property-type';
+export { AnalyticsGoalType } from './enums/analytics-goal-type';
 export { AnalyticsInterval } from './enums/analytics-interval';
 export { AnalyticsDimension } from './enums/analytics-dimension';
+export { UsageRange } from './enums/usage-range';
 export { Browser } from './enums/browser';
 export { CreditCard } from './enums/credit-card';
 export { Flag } from './enums/flag';
@@ -151,7 +155,6 @@ export { MonitorMethod } from './enums/monitor-method';
 export { MonitorTlsMode } from './enums/monitor-tls-mode';
 export { OrganizationKeyScopes } from './enums/organization-key-scopes';
 export { AddonKey } from './enums/addon-key';
-export { UsageRange } from './enums/usage-range';
 export { ProjectAuthMethodId } from './enums/project-auth-method-id';
 export { EnvironmentResource } from './enums/environment-resource';
 export { ProjectLDAPEncryption } from './enums/project-ldap-encryption';
@@ -176,6 +179,7 @@ export { Status } from './enums/status';
 export { InvalidationType } from './enums/invalidation-type';
 export { StatusCode } from './enums/status-code';
 export { ProxyResourceType } from './enums/proxy-resource-type';
+export { SandboxImage } from './enums/sandbox-image';
 export { Framework } from './enums/framework';
 export { BuildRuntime } from './enums/build-runtime';
 export { Adapter } from './enums/adapter';
@@ -227,11 +231,15 @@ export { PlatformType } from './enums/platform-type';
 export { ProxyRuleDeploymentResourceType } from './enums/proxy-rule-deployment-resource-type';
 export { ProxyRuleStatus } from './enums/proxy-rule-status';
 export { ProxyRuleProtocol } from './enums/proxy-rule-protocol';
+export { ConsoleOAuth2ProviderParameterType } from './enums/console-o-auth-2-provider-parameter-type';
 export { MessageStatus } from './enums/message-status';
 export { VideoTimelineStatus } from './enums/video-timeline-status';
 export { VideoRenditionStatus } from './enums/video-rendition-status';
 export { VideoCaptionStatus } from './enums/video-caption-status';
 export { BillingPlanGroup } from './enums/billing-plan-group';
+export { SsoDomainStatus } from './enums/sso-domain-status';
+export { SsoProviderType } from './enums/sso-provider-type';
 export { DomainTransferStatusEnum } from './enums/domain-transfer-status-enum';
 export { DomainPurchaseStatus } from './enums/domain-purchase-status';
+export { AIRegion } from './enums/ai-region';
 export { WafRuleAction } from './enums/waf-rule-action';

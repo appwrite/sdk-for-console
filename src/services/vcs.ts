@@ -889,6 +889,7 @@ export class Vcs {
      * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: provider, organization
      * @param {string} params.search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {boolean} params.shared - When set to true, lists GitHub organization installations of the other projects in this project's organization instead, which can be reused with the create installation endpoint.
      * @throws {AppwriteException}
      * @returns {Promise<Models.InstallationList>}
      */
@@ -896,6 +897,7 @@ export class Vcs {
         queries?: string[];
         search?: string;
         total?: boolean;
+        shared?: boolean;
     }): Promise<Models.InstallationList>;
     /**
      * List all VCS installations configured for the current project. This endpoint returns a list of installations including their provider, organization, and other configuration details.
@@ -904,6 +906,7 @@ export class Vcs {
      * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: provider, organization
      * @param {string} search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {boolean} shared - When set to true, lists GitHub organization installations of the other projects in this project's organization instead, which can be reused with the create installation endpoint.
      * @throws {AppwriteException}
      * @returns {Promise<Models.InstallationList>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -912,13 +915,25 @@ export class Vcs {
         queries?: string[],
         search?: string,
         total?: boolean,
+        shared?: boolean,
     ): Promise<Models.InstallationList>;
     listInstallations(
         paramsOrFirst?:
-            { queries?: string[]; search?: string; total?: boolean } | string[],
-        ...rest: [string?, boolean?]
+            | {
+                  queries?: string[];
+                  search?: string;
+                  total?: boolean;
+                  shared?: boolean;
+              }
+            | string[],
+        ...rest: [string?, boolean?, boolean?]
     ): Promise<Models.InstallationList> {
-        let params: { queries?: string[]; search?: string; total?: boolean };
+        let params: {
+            queries?: string[];
+            search?: string;
+            total?: boolean;
+            shared?: boolean;
+        };
 
         if (
             (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
@@ -930,18 +945,21 @@ export class Vcs {
                 queries?: string[];
                 search?: string;
                 total?: boolean;
+                shared?: boolean;
             };
         } else {
             params = {
                 queries: paramsOrFirst as string[],
                 search: rest[0] as string,
                 total: rest[1] as boolean,
+                shared: rest[2] as boolean,
             };
         }
 
         const queries = params.queries;
         const search = params.search;
         const total = params.total;
+        const shared = params.shared;
 
         const apiPath = '/vcs/installations';
         const apiPayload: Payload = {};
@@ -953,6 +971,9 @@ export class Vcs {
         }
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;
+        }
+        if (typeof shared !== 'undefined') {
+            apiPayload['shared'] = shared;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -983,6 +1004,85 @@ export class Vcs {
                         $updatedAt: '',
                         providerInstallationId: '',
                         organizationUrl: '',
+                        personal: false,
+                        reviewNewRepositories: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Connect a GitHub installation that another project in the same organization already has to this project. The provider app is not installed again, so its repository access stays as it is.
+     *
+     * @param {string} params.installationId - ID of the installation to reuse, from another project in the same organization.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Installation>}
+     */
+    createInstallation(params: {
+        installationId: string;
+    }): Promise<Models.Installation>;
+    /**
+     * Connect a GitHub installation that another project in the same organization already has to this project. The provider app is not installed again, so its repository access stays as it is.
+     *
+     * @param {string} installationId - ID of the installation to reuse, from another project in the same organization.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Installation>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createInstallation(installationId: string): Promise<Models.Installation>;
+    createInstallation(
+        paramsOrFirst: { installationId: string } | string,
+    ): Promise<Models.Installation> {
+        let params: { installationId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { installationId: string };
+        } else {
+            params = {
+                installationId: paramsOrFirst as string,
+            };
+        }
+
+        const installationId = params.installationId;
+
+        if (typeof installationId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "installationId"',
+            );
+        }
+        const apiPath = '/vcs/installations';
+        const apiPayload: Payload = {};
+        if (typeof installationId !== 'undefined') {
+            apiPayload['installationId'] = installationId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'installation',
+            models: {
+                installation: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        providerInstallationId: '',
+                        organizationUrl: '',
+                        personal: false,
+                        reviewNewRepositories: false,
                     },
                 },
             },
@@ -1057,6 +1157,8 @@ export class Vcs {
                         $updatedAt: '',
                         providerInstallationId: '',
                         organizationUrl: '',
+                        personal: false,
+                        reviewNewRepositories: false,
                     },
                 },
             },

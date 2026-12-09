@@ -1024,9 +1024,9 @@ export class Storage {
                 permissions?: string[];
                 folder?: string;
             };
-            onProgress = paramsOrFirst?.onProgress as (
-                progress: UploadProgress,
-            ) => void;
+            // A file passed first narrows to the file type here, so read onProgress off a plain record
+            onProgress = (paramsOrFirst as Record<string, unknown> | undefined)
+                ?.onProgress as (progress: UploadProgress) => void;
         } else {
             params = {
                 bucketId: paramsOrFirst as string,

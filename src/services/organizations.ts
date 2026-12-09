@@ -120,11 +120,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -794,6 +796,83 @@ export class Organizations {
     }
 
     /**
+     * Create a Single sign-on addon for an organization. It lets the organization set up single sign-on for the Console and sign its members in through its identity providers.
+     *
+     * @param {string} params.organizationId - Organization ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     */
+    createSSOAddon(params: { organizationId: string }): Promise<Models.Addon>;
+    /**
+     * Create a Single sign-on addon for an organization. It lets the organization set up single sign-on for the Console and sign its members in through its identity providers.
+     *
+     * @param {string} organizationId - Organization ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createSSOAddon(organizationId: string): Promise<Models.Addon>;
+    createSSOAddon(
+        paramsOrFirst: { organizationId: string } | string,
+    ): Promise<Models.Addon> {
+        let params: { organizationId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { organizationId: string };
+        } else {
+            params = {
+                organizationId: paramsOrFirst as string,
+            };
+        }
+
+        const organizationId = params.organizationId;
+
+        if (typeof organizationId === 'undefined' || organizationId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "organizationId"',
+            );
+        }
+        const apiPath = '/organizations/{organizationId}/addons/sso'.replace(
+            '{organizationId}',
+            encodePath(organizationId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addon',
+            models: {
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Get the details of a billing addon for an organization.
      *
      *
@@ -1159,6 +1238,7 @@ export class Organizations {
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.AggregationTeamList>}
+     * @deprecated This API has been deprecated since 2.7.2. Please use `Organizations.listInvoices` instead.
      */
     listAggregations(params: {
         organizationId: string;
@@ -1268,6 +1348,7 @@ export class Organizations {
                         usageDatabasesStorage: 0,
                         usageFunctionsStorage: 0,
                         usageSitesStorage: 0,
+                        usageVideosStorage: 0,
                         usageUsers: 0,
                         usageExecutions: 0,
                         usageBandwidth: 0,
@@ -1336,6 +1417,7 @@ export class Organizations {
      * @param {number} params.offset - Offset value. The default value is 0. Use this param to manage pagination.
      * @throws {AppwriteException}
      * @returns {Promise<Models.AggregationTeam>}
+     * @deprecated This API has been deprecated since 2.7.2. Please use `Organizations.getInvoice` instead.
      */
     getAggregation(params: {
         organizationId: string;
@@ -1451,6 +1533,7 @@ export class Organizations {
                         usageDatabasesStorage: 0,
                         usageFunctionsStorage: 0,
                         usageSitesStorage: 0,
+                        usageVideosStorage: 0,
                         usageUsers: 0,
                         usageExecutions: 0,
                         usageBandwidth: 0,
@@ -1971,11 +2054,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -2236,11 +2321,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -2396,11 +2483,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -3593,6 +3682,9 @@ export class Organizations {
 
         apiPayload['project'] = this.client.config.project;
         apiPayload['impersonateuserid'] = this.client.config.impersonateuserid;
+        if (this.client.config.environment) {
+            apiPayload['environment'] = this.client.config.environment;
+        }
 
         for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
             uri.searchParams.append(key, value);
@@ -3962,6 +4054,9 @@ export class Organizations {
 
         apiPayload['project'] = this.client.config.project;
         apiPayload['impersonateuserid'] = this.client.config.impersonateuserid;
+        if (this.client.config.environment) {
+            apiPayload['environment'] = this.client.config.environment;
+        }
 
         for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
             uri.searchParams.append(key, value);
@@ -4330,11 +4425,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -4422,11 +4519,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -4537,11 +4636,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -4629,11 +4730,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -4809,6 +4912,7 @@ export class Organizations {
                         storage: 0,
                         imageTransformations: 0,
                         screenshotsGenerated: 0,
+                        reviewCredits: 0,
                         webhooks: 0,
                         wafRules: 0,
                         environments: 0,
@@ -4833,9 +4937,18 @@ export class Organizations {
                         topics: 0,
                         authPhone: 0,
                         domains: 0,
+                        analyticsProperties: 0,
                         usageLogs: 0,
                         projectInactivityDays: 0,
                         alertLimit: 80,
+                        monitors: 0,
+                        probes: 0,
+                        monitorsAllowProbes: true,
+                        alertInterval: 0,
+                        probeInterval: 0,
+                        escalations: 0,
+                        escalationSteps: 0,
+                        alertRetention: 0,
                         budgetCapEnabled: false,
                         customSmtp: false,
                         emailBranding: false,
@@ -4849,6 +4962,7 @@ export class Organizations {
                         supportsOrganizationRoles: true,
                         supportsCredits: false,
                         supportsDedicatedDatabases: false,
+                        supportsAI: false,
                         supportsDisposableEmailValidation: false,
                         supportsCanonicalEmailValidation: false,
                         supportsFreeEmailValidation: false,
@@ -5053,11 +5167,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -5282,6 +5398,120 @@ export class Organizations {
     }
 
     /**
+     * Choose whether code reviews keep running past the plan's included review credits. When `overage` is true, reviews continue and the extra credits are billed with the organization's usage, up to its budget cap. When false, reviews stop once the included credits are used and no extra credits are billed.
+     *
+     * @param {string} params.organizationId - Organization ID.
+     * @param {boolean} params.overage - Whether code reviews keep running past the included review credits and bill the extra credits.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Organization<Preferences>>}
+     */
+    updateReviewCredits<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        organizationId: string;
+        overage: boolean;
+    }): Promise<Models.Organization<Preferences>>;
+    /**
+     * Choose whether code reviews keep running past the plan's included review credits. When `overage` is true, reviews continue and the extra credits are billed with the organization's usage, up to its budget cap. When false, reviews stop once the included credits are used and no extra credits are billed.
+     *
+     * @param {string} organizationId - Organization ID.
+     * @param {boolean} overage - Whether code reviews keep running past the included review credits and bill the extra credits.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Organization<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateReviewCredits<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        organizationId: string,
+        overage: boolean,
+    ): Promise<Models.Organization<Preferences>>;
+    updateReviewCredits<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst: { organizationId: string; overage: boolean } | string,
+        ...rest: [boolean?]
+    ): Promise<Models.Organization<Preferences>> {
+        let params: { organizationId: string; overage: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                organizationId: string;
+                overage: boolean;
+            };
+        } else {
+            params = {
+                organizationId: paramsOrFirst as string,
+                overage: rest[0] as boolean,
+            };
+        }
+
+        const organizationId = params.organizationId;
+        const overage = params.overage;
+
+        if (typeof organizationId === 'undefined' || organizationId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "organizationId"',
+            );
+        }
+        if (typeof overage === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "overage"',
+            );
+        }
+        const apiPath =
+            '/organizations/{organizationId}/review-credits'.replace(
+                '{organizationId}',
+                encodePath(organizationId),
+            );
+        const apiPayload: Payload = {};
+        if (typeof overage !== 'undefined') {
+            apiPayload['overage'] = overage;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'organization',
+            models: {
+                organization: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        total: 0,
+                        budgetAlerts: [75],
+                        budgetNotify: ['owner', 'billing'],
+                        budgetCritical: [],
+                        reviewCreditsOverage: true,
+                        billingPlan: 'tier-0',
+                        billingPlanId: 'tier-0',
+                        billingEmail: '',
+                        status: 'draft',
+                        markedForDeletion: false,
+                        ssoRequired: false,
+                        platform: 'appwrite',
+                        projects: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Get Scopes
      *
      * @param {string} params.organizationId - Organization id
@@ -5462,11 +5692,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -5574,6 +5806,7 @@ export class Organizations {
                         executions: [],
                         databasesReads: [],
                         databasesWrites: [],
+                        reviewCreditsTotal: 0,
                         imageTransformations: [],
                         imageTransformationsTotal: 0,
                         screenshotsGenerated: [],
@@ -5590,6 +5823,7 @@ export class Organizations {
                         databasesWritesTotal: 0,
                         backupsStorageTotal: 0,
                         avatarsStorageTotal: 0,
+                        videosStorageTotal: 0,
                         storageTotal: 0,
                         authPhoneTotal: 0,
                         authPhoneEstimate: 0,
@@ -5654,6 +5888,7 @@ export class Organizations {
                         buildsMBSeconds: 0,
                         databasesReadsTotal: 0,
                         databasesWritesTotal: 0,
+                        reviewCredits: 0,
                         imageTransformations: 0,
                         imageTransformationsTotal: 0,
                         screenshotsGenerated: 0,
@@ -5760,11 +5995,13 @@ export class Organizations {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },

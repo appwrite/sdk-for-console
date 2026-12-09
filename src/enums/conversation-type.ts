@@ -6,4 +6,5 @@ export enum ConversationType {
     Startup = 'startup',
     Partner = 'partner',
     Sponsorship = 'sponsorship',
+    Mcp = 'mcp',
 }

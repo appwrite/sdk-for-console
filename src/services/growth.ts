@@ -15,7 +15,7 @@ export class Growth {
     }
 
     /**
-     * Create a conversation with the Appwrite team: support requests, product and docs feedback, enterprise, startup and partner applications, and event sponsorship requests. Signed in console users are identified by their session or JWT; everyone else must pass an email. Attach a file of up to 5MB to support and feedback conversations.
+     * Create a conversation with the Appwrite team: support requests, product, docs and MCP feedback, enterprise, startup and partner applications, and event sponsorship requests. Signed in console users are identified by their session or JWT; everyone else must pass an email. MCP feedback needs a console user's OAuth access token. Attach a file of up to 5MB to support and feedback conversations.
      *
      * @param {ConversationType} params.type - Conversation type.
      * @param {string} params.email - Email address to reply to. Required without a console session, ignored with one.
@@ -42,7 +42,7 @@ export class Growth {
         onProgress?: (progress: UploadProgress) => void;
     }): Promise<Models.GrowthConversation>;
     /**
-     * Create a conversation with the Appwrite team: support requests, product and docs feedback, enterprise, startup and partner applications, and event sponsorship requests. Signed in console users are identified by their session or JWT; everyone else must pass an email. Attach a file of up to 5MB to support and feedback conversations.
+     * Create a conversation with the Appwrite team: support requests, product, docs and MCP feedback, enterprise, startup and partner applications, and event sponsorship requests. Signed in console users are identified by their session or JWT; everyone else must pass an email. MCP feedback needs a console user's OAuth access token. Attach a file of up to 5MB to support and feedback conversations.
      *
      * @param {ConversationType} type - Conversation type.
      * @param {string} email - Email address to reply to. Required without a console session, ignored with one.
@@ -135,9 +135,9 @@ export class Growth {
                 attributes?: object;
                 attachment?: File;
             };
-            onProgress = paramsOrFirst?.onProgress as (
-                progress: UploadProgress,
-            ) => void;
+            // A file passed first narrows to the file type here, so read onProgress off a plain record
+            onProgress = (paramsOrFirst as Record<string, unknown> | undefined)
+                ?.onProgress as (progress: UploadProgress) => void;
         } else {
             params = {
                 type: paramsOrFirst as ConversationType,

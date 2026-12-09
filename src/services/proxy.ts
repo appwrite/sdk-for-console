@@ -231,6 +231,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -316,6 +348,38 @@ export class Proxy {
                         expireAt: '',
                         certificateStatus: '',
                         protocol: 'http',
+                    },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
                     },
                 },
             },
@@ -435,6 +499,38 @@ export class Proxy {
                         expireAt: '',
                         certificateStatus: '',
                         protocol: 'http',
+                    },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
                     },
                 },
             },
@@ -601,6 +697,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -718,6 +846,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -833,6 +993,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -913,6 +1105,38 @@ export class Proxy {
                         expireAt: '',
                         certificateStatus: '',
                         protocol: 'http',
+                    },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
                     },
                 },
             },
@@ -1082,6 +1306,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -1243,6 +1499,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -1356,6 +1644,38 @@ export class Proxy {
                         certificateStatus: '',
                         protocol: 'http',
                     },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
+                    },
                 },
             },
         };
@@ -1366,6 +1686,8 @@ export class Proxy {
     /**
      * If not succeeded yet, retry verification process of a proxy rule domain. This endpoint triggers domain verification by checking DNS records. If verification is successful, a TLS certificate will be automatically provisioned for the domain asynchronously in the background. A verified rule whose certificate renewal failed or is blocked, or whose certificate expired, is checked the same way, and its certificate renewed in the background.
      *
+     * A domain may also be assigned to a project with a TXT record at `_appwrite.<domain>` holding the project ID. The record is optional until another project tries to add the domain: from then on, an unverified rule verifies only once the record holds this project's ID, as listed in the rule's records. A domain assigned to another project never verifies here, and publishing the record lets this project claim a domain another one holds.
+     *
      * @param {string} params.ruleId - Rule ID.
      * @throws {AppwriteException}
      * @returns {Promise<Models.ProxyRule>}
@@ -1373,6 +1695,8 @@ export class Proxy {
     updateRuleStatus(params: { ruleId: string }): Promise<Models.ProxyRule>;
     /**
      * If not succeeded yet, retry verification process of a proxy rule domain. This endpoint triggers domain verification by checking DNS records. If verification is successful, a TLS certificate will be automatically provisioned for the domain asynchronously in the background. A verified rule whose certificate renewal failed or is blocked, or whose certificate expired, is checked the same way, and its certificate renewed in the background.
+     *
+     * A domain may also be assigned to a project with a TXT record at `_appwrite.<domain>` holding the project ID. The record is optional until another project tries to add the domain: from then on, an unverified rule verifies only once the record holds this project's ID, as listed in the rule's records. A domain assigned to another project never verifies here, and publishing the record lets this project claim a domain another one holds.
      *
      * @param {string} ruleId - Rule ID.
      * @throws {AppwriteException}
@@ -1437,6 +1761,38 @@ export class Proxy {
                         expireAt: '',
                         certificateStatus: '',
                         protocol: 'http',
+                    },
+                    properties: {
+                        records: {
+                            items: 'proxyRuleRecord',
+                        },
+                    },
+                },
+                proxyRuleRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        expected: '',
+                        current: [],
+                        status: '',
+                        message: '',
+                        required: false,
+                    },
+                    properties: {
+                        regions: {
+                            items: 'proxyRuleRecordRegion',
+                        },
+                    },
+                },
+                proxyRuleRecordRegion: {
+                    defaults: {
+                        id: '',
+                        name: '',
+                        status: '',
+                        current: [],
                     },
                 },
             },

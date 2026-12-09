@@ -10,6 +10,7 @@ const organization = new Organization(client);
 const result = await organization.updateProjectTransferStatus({
     transferId: '<TRANSFER_ID>',
     secret: '<SECRET>',
+    name: '<NAME>', // optional
 });
 
 console.log(result);
