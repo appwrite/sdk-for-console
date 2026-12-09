@@ -11,6 +11,7 @@ const result = await vcs.listInstallations({
     queries: [], // optional
     search: '<SEARCH>', // optional
     total: false, // optional
+    shared: false, // optional
 });
 
 console.log(result);

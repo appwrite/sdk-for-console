@@ -115,6 +115,7 @@ export class Teams {
                         $updatedAt: '',
                         name: '',
                         total: 0,
+                        ssoRequired: false,
                     },
                 },
             },
@@ -219,6 +220,7 @@ export class Teams {
                         $updatedAt: '',
                         name: '',
                         total: 0,
+                        ssoRequired: false,
                     },
                 },
             },
@@ -293,6 +295,7 @@ export class Teams {
                         $updatedAt: '',
                         name: '',
                         total: 0,
+                        ssoRequired: false,
                     },
                 },
             },
@@ -384,6 +387,7 @@ export class Teams {
                         $updatedAt: '',
                         name: '',
                         total: 0,
+                        ssoRequired: false,
                     },
                 },
             },
@@ -1841,5 +1845,1300 @@ export class Teams {
         };
 
         return this.client.call('put', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * List the domains a team claimed for single sign-on, with their verification status and the TXT record that proves each one.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: domain, status
+     * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomainList>}
+     */
+    listSSODomains(params: {
+        teamId: string;
+        queries?: string[];
+        total?: boolean;
+    }): Promise<Models.SsoDomainList>;
+    /**
+     * List the domains a team claimed for single sign-on, with their verification status and the TXT record that proves each one.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: domain, status
+     * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomainList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listSSODomains(
+        teamId: string,
+        queries?: string[],
+        total?: boolean,
+    ): Promise<Models.SsoDomainList>;
+    listSSODomains(
+        paramsOrFirst:
+            { teamId: string; queries?: string[]; total?: boolean } | string,
+        ...rest: [string[]?, boolean?]
+    ): Promise<Models.SsoDomainList> {
+        let params: { teamId: string; queries?: string[]; total?: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                queries?: string[];
+                total?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                queries: rest[0] as string[],
+                total: rest[1] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const queries = params.queries;
+        const total = params.total;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        const apiPath = '/teams/{teamId}/sso/domains'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
+        }
+        if (typeof total !== 'undefined') {
+            apiPayload['total'] = total;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoDomainList',
+            models: {
+                ssoDomainList: {
+                    defaults: {
+                        total: 0,
+                        domains: [],
+                    },
+                    properties: {
+                        domains: {
+                            items: 'ssoDomain',
+                        },
+                    },
+                },
+                ssoDomain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        domain: '',
+                        status: 'unverified',
+                        recordName: '',
+                        recordValue: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Claim a domain for the team's single sign-on. Prove the team owns it by adding the TXT record the response names (`recordName` holding `recordValue`), then verify it with `updateSSODomainStatus`. The team's identity providers sign in only emails on its verified domains.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.domain - Domain, for example `example.com`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     */
+    createSSODomain(params: {
+        teamId: string;
+        domain: string;
+    }): Promise<Models.SsoDomain>;
+    /**
+     * Claim a domain for the team's single sign-on. Prove the team owns it by adding the TXT record the response names (`recordName` holding `recordValue`), then verify it with `updateSSODomainStatus`. The team's identity providers sign in only emails on its verified domains.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} domain - Domain, for example `example.com`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createSSODomain(teamId: string, domain: string): Promise<Models.SsoDomain>;
+    createSSODomain(
+        paramsOrFirst: { teamId: string; domain: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.SsoDomain> {
+        let params: { teamId: string; domain: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                domain: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                domain: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const domain = params.domain;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof domain === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "domain"');
+        }
+        const apiPath = '/teams/{teamId}/sso/domains'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof domain !== 'undefined') {
+            apiPayload['domain'] = domain;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoDomain',
+            models: {
+                ssoDomain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        domain: '',
+                        status: 'unverified',
+                        recordName: '',
+                        recordValue: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get one of a team's SSO domains, with its verification status and the TXT record that proves it.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     */
+    getSSODomain(params: {
+        teamId: string;
+        domainId: string;
+    }): Promise<Models.SsoDomain>;
+    /**
+     * Get one of a team's SSO domains, with its verification status and the TXT record that proves it.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getSSODomain(teamId: string, domainId: string): Promise<Models.SsoDomain>;
+    getSSODomain(
+        paramsOrFirst: { teamId: string; domainId: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.SsoDomain> {
+        let params: { teamId: string; domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                domainId: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                domainId: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const domainId = params.domainId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/domains/{domainId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{domainId}', encodePath(domainId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoDomain',
+            models: {
+                ssoDomain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        domain: '',
+                        status: 'unverified',
+                        recordName: '',
+                        recordValue: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Release one of a team's SSO domains. The team's identity providers stop signing in emails on it; people who already joined stay members.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteSSODomain(params: { teamId: string; domainId: string }): Promise<{}>;
+    /**
+     * Release one of a team's SSO domains. The team's identity providers stop signing in emails on it; people who already joined stay members.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteSSODomain(teamId: string, domainId: string): Promise<{}>;
+    deleteSSODomain(
+        paramsOrFirst: { teamId: string; domainId: string } | string,
+        ...rest: [string?]
+    ): Promise<{}> {
+        let params: { teamId: string; domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                domainId: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                domainId: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const domainId = params.domainId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/domains/{domainId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{domainId}', encodePath(domainId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * Verify a team's SSO domain: checks the TXT record the domain names (`recordName` holding `recordValue`), and marks the domain verified when it is there.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     */
+    updateSSODomainStatus(params: {
+        teamId: string;
+        domainId: string;
+    }): Promise<Models.SsoDomain>;
+    /**
+     * Verify a team's SSO domain: checks the TXT record the domain names (`recordName` holding `recordValue`), and marks the domain verified when it is there.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} domainId - Domain ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoDomain>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateSSODomainStatus(
+        teamId: string,
+        domainId: string,
+    ): Promise<Models.SsoDomain>;
+    updateSSODomainStatus(
+        paramsOrFirst: { teamId: string; domainId: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.SsoDomain> {
+        let params: { teamId: string; domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                domainId: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                domainId: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const domainId = params.domainId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/domains/{domainId}/status'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{domainId}', encodePath(domainId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoDomain',
+            models: {
+                ssoDomain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        domain: '',
+                        status: 'unverified',
+                        recordName: '',
+                        recordValue: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * List the team's identity providers for single sign-on. Client secrets are never returned.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, enabled
+     * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProviderList>}
+     */
+    listSSOProviders(params: {
+        teamId: string;
+        queries?: string[];
+        total?: boolean;
+    }): Promise<Models.SsoProviderList>;
+    /**
+     * List the team's identity providers for single sign-on. Client secrets are never returned.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, enabled
+     * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProviderList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listSSOProviders(
+        teamId: string,
+        queries?: string[],
+        total?: boolean,
+    ): Promise<Models.SsoProviderList>;
+    listSSOProviders(
+        paramsOrFirst:
+            { teamId: string; queries?: string[]; total?: boolean } | string,
+        ...rest: [string[]?, boolean?]
+    ): Promise<Models.SsoProviderList> {
+        let params: { teamId: string; queries?: string[]; total?: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                queries?: string[];
+                total?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                queries: rest[0] as string[],
+                total: rest[1] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const queries = params.queries;
+        const total = params.total;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        const apiPath = '/teams/{teamId}/sso/providers'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
+        }
+        if (typeof total !== 'undefined') {
+            apiPayload['total'] = total;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProviderList',
+            models: {
+                ssoProviderList: {
+                    defaults: {
+                        total: 0,
+                        providers: [],
+                    },
+                    properties: {
+                        providers: {
+                            items: 'ssoProvider',
+                        },
+                    },
+                },
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Connect an OpenID Connect identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the discovery URL; the authorization, token and user info URLs override what it publishes. Only team owners can connect identity providers.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.name - Name people see when they choose how to sign in, for example `Okta`.
+     * @param {string[]} params.roles - Roles people get when they join the team through this identity provider, for example `["developer"]`. At least one is required.
+     * @param {string} params.clientId - Client ID of the application registered at the identity provider.
+     * @param {string} params.clientSecret - Client secret of that application.
+     * @param {string} params.wellKnownURL - OpenID Connect discovery URL, for example `https://example.okta.com/.well-known/openid-configuration`.
+     * @param {string} params.authorizationURL - Authorization endpoint. Required without a discovery URL.
+     * @param {string} params.tokenURL - Token endpoint. Required without a discovery URL.
+     * @param {string} params.userInfoURL - User info endpoint. Required without a discovery URL.
+     * @param {boolean} params.enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     */
+    createOidcSsoProvider(params: {
+        teamId: string;
+        name: string;
+        roles: string[];
+        clientId: string;
+        clientSecret: string;
+        wellKnownURL?: string;
+        authorizationURL?: string;
+        tokenURL?: string;
+        userInfoURL?: string;
+        enabled?: boolean;
+    }): Promise<Models.SsoProvider>;
+    /**
+     * Connect an OpenID Connect identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the discovery URL; the authorization, token and user info URLs override what it publishes. Only team owners can connect identity providers.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} name - Name people see when they choose how to sign in, for example `Okta`.
+     * @param {string[]} roles - Roles people get when they join the team through this identity provider, for example `["developer"]`. At least one is required.
+     * @param {string} clientId - Client ID of the application registered at the identity provider.
+     * @param {string} clientSecret - Client secret of that application.
+     * @param {string} wellKnownURL - OpenID Connect discovery URL, for example `https://example.okta.com/.well-known/openid-configuration`.
+     * @param {string} authorizationURL - Authorization endpoint. Required without a discovery URL.
+     * @param {string} tokenURL - Token endpoint. Required without a discovery URL.
+     * @param {string} userInfoURL - User info endpoint. Required without a discovery URL.
+     * @param {boolean} enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createOidcSsoProvider(
+        teamId: string,
+        name: string,
+        roles: string[],
+        clientId: string,
+        clientSecret: string,
+        wellKnownURL?: string,
+        authorizationURL?: string,
+        tokenURL?: string,
+        userInfoURL?: string,
+        enabled?: boolean,
+    ): Promise<Models.SsoProvider>;
+    createOidcSsoProvider(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  name: string;
+                  roles: string[];
+                  clientId: string;
+                  clientSecret: string;
+                  wellKnownURL?: string;
+                  authorizationURL?: string;
+                  tokenURL?: string;
+                  userInfoURL?: string;
+                  enabled?: boolean;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string[]?,
+            string?,
+            string?,
+            string?,
+            string?,
+            string?,
+            string?,
+            boolean?,
+        ]
+    ): Promise<Models.SsoProvider> {
+        let params: {
+            teamId: string;
+            name: string;
+            roles: string[];
+            clientId: string;
+            clientSecret: string;
+            wellKnownURL?: string;
+            authorizationURL?: string;
+            tokenURL?: string;
+            userInfoURL?: string;
+            enabled?: boolean;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                name: string;
+                roles: string[];
+                clientId: string;
+                clientSecret: string;
+                wellKnownURL?: string;
+                authorizationURL?: string;
+                tokenURL?: string;
+                userInfoURL?: string;
+                enabled?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                name: rest[0] as string,
+                roles: rest[1] as string[],
+                clientId: rest[2] as string,
+                clientSecret: rest[3] as string,
+                wellKnownURL: rest[4] as string,
+                authorizationURL: rest[5] as string,
+                tokenURL: rest[6] as string,
+                userInfoURL: rest[7] as string,
+                enabled: rest[8] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const name = params.name;
+        const roles = params.roles;
+        const clientId = params.clientId;
+        const clientSecret = params.clientSecret;
+        const wellKnownURL = params.wellKnownURL;
+        const authorizationURL = params.authorizationURL;
+        const tokenURL = params.tokenURL;
+        const userInfoURL = params.userInfoURL;
+        const enabled = params.enabled;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof roles === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "roles"');
+        }
+        if (typeof clientId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "clientId"',
+            );
+        }
+        if (typeof clientSecret === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "clientSecret"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/oidc'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
+        if (typeof clientId !== 'undefined') {
+            apiPayload['clientId'] = clientId;
+        }
+        if (typeof clientSecret !== 'undefined') {
+            apiPayload['clientSecret'] = clientSecret;
+        }
+        if (typeof wellKnownURL !== 'undefined') {
+            apiPayload['wellKnownURL'] = wellKnownURL;
+        }
+        if (typeof authorizationURL !== 'undefined') {
+            apiPayload['authorizationURL'] = authorizationURL;
+        }
+        if (typeof tokenURL !== 'undefined') {
+            apiPayload['tokenURL'] = tokenURL;
+        }
+        if (typeof userInfoURL !== 'undefined') {
+            apiPayload['userInfoURL'] = userInfoURL;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProvider',
+            models: {
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update one of the team's OpenID Connect identity providers. Omit the client secret to keep the stored one. Only team owners can change identity providers.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.providerId - Identity provider ID.
+     * @param {string} params.name - Name people see when they choose how to sign in.
+     * @param {string[]} params.roles - Roles people get when they join the team through this identity provider. At least one is required.
+     * @param {string} params.clientId - Client ID of the application registered at the identity provider.
+     * @param {string | null} params.clientSecret - Client secret of that application. Omit to keep the stored one.
+     * @param {string} params.wellKnownURL - OpenID Connect discovery URL.
+     * @param {string} params.authorizationURL - Authorization endpoint. Required without a discovery URL.
+     * @param {string} params.tokenURL - Token endpoint. Required without a discovery URL.
+     * @param {string} params.userInfoURL - User info endpoint. Required without a discovery URL.
+     * @param {boolean} params.enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     */
+    updateOidcSsoProvider(params: {
+        teamId: string;
+        providerId: string;
+        name: string;
+        roles: string[];
+        clientId: string;
+        clientSecret?: string | null;
+        wellKnownURL?: string;
+        authorizationURL?: string;
+        tokenURL?: string;
+        userInfoURL?: string;
+        enabled?: boolean;
+    }): Promise<Models.SsoProvider>;
+    /**
+     * Update one of the team's OpenID Connect identity providers. Omit the client secret to keep the stored one. Only team owners can change identity providers.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} providerId - Identity provider ID.
+     * @param {string} name - Name people see when they choose how to sign in.
+     * @param {string[]} roles - Roles people get when they join the team through this identity provider. At least one is required.
+     * @param {string} clientId - Client ID of the application registered at the identity provider.
+     * @param {string | null} clientSecret - Client secret of that application. Omit to keep the stored one.
+     * @param {string} wellKnownURL - OpenID Connect discovery URL.
+     * @param {string} authorizationURL - Authorization endpoint. Required without a discovery URL.
+     * @param {string} tokenURL - Token endpoint. Required without a discovery URL.
+     * @param {string} userInfoURL - User info endpoint. Required without a discovery URL.
+     * @param {boolean} enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateOidcSsoProvider(
+        teamId: string,
+        providerId: string,
+        name: string,
+        roles: string[],
+        clientId: string,
+        clientSecret?: string | null,
+        wellKnownURL?: string,
+        authorizationURL?: string,
+        tokenURL?: string,
+        userInfoURL?: string,
+        enabled?: boolean,
+    ): Promise<Models.SsoProvider>;
+    updateOidcSsoProvider(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  providerId: string;
+                  name: string;
+                  roles: string[];
+                  clientId: string;
+                  clientSecret?: string | null;
+                  wellKnownURL?: string;
+                  authorizationURL?: string;
+                  tokenURL?: string;
+                  userInfoURL?: string;
+                  enabled?: boolean;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string?,
+            string[]?,
+            string?,
+            (string | null)?,
+            string?,
+            string?,
+            string?,
+            string?,
+            boolean?,
+        ]
+    ): Promise<Models.SsoProvider> {
+        let params: {
+            teamId: string;
+            providerId: string;
+            name: string;
+            roles: string[];
+            clientId: string;
+            clientSecret?: string | null;
+            wellKnownURL?: string;
+            authorizationURL?: string;
+            tokenURL?: string;
+            userInfoURL?: string;
+            enabled?: boolean;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                providerId: string;
+                name: string;
+                roles: string[];
+                clientId: string;
+                clientSecret?: string | null;
+                wellKnownURL?: string;
+                authorizationURL?: string;
+                tokenURL?: string;
+                userInfoURL?: string;
+                enabled?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                providerId: rest[0] as string,
+                name: rest[1] as string,
+                roles: rest[2] as string[],
+                clientId: rest[3] as string,
+                clientSecret: rest[4] as string | null,
+                wellKnownURL: rest[5] as string,
+                authorizationURL: rest[6] as string,
+                tokenURL: rest[7] as string,
+                userInfoURL: rest[8] as string,
+                enabled: rest[9] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const providerId = params.providerId;
+        const name = params.name;
+        const roles = params.roles;
+        const clientId = params.clientId;
+        const clientSecret = params.clientSecret;
+        const wellKnownURL = params.wellKnownURL;
+        const authorizationURL = params.authorizationURL;
+        const tokenURL = params.tokenURL;
+        const userInfoURL = params.userInfoURL;
+        const enabled = params.enabled;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof providerId === 'undefined' || providerId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof roles === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "roles"');
+        }
+        if (typeof clientId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "clientId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/oidc/{providerId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{providerId}', encodePath(providerId));
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
+        if (typeof clientId !== 'undefined') {
+            apiPayload['clientId'] = clientId;
+        }
+        if (typeof clientSecret !== 'undefined') {
+            apiPayload['clientSecret'] = clientSecret;
+        }
+        if (typeof wellKnownURL !== 'undefined') {
+            apiPayload['wellKnownURL'] = wellKnownURL;
+        }
+        if (typeof authorizationURL !== 'undefined') {
+            apiPayload['authorizationURL'] = authorizationURL;
+        }
+        if (typeof tokenURL !== 'undefined') {
+            apiPayload['tokenURL'] = tokenURL;
+        }
+        if (typeof userInfoURL !== 'undefined') {
+            apiPayload['userInfoURL'] = userInfoURL;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('put', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProvider',
+            models: {
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get one of the team's identity providers for single sign-on. The client secret is never returned.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.providerId - Identity provider ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     */
+    getSSOProvider(params: {
+        teamId: string;
+        providerId: string;
+    }): Promise<Models.SsoProvider>;
+    /**
+     * Get one of the team's identity providers for single sign-on. The client secret is never returned.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} providerId - Identity provider ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getSSOProvider(
+        teamId: string,
+        providerId: string,
+    ): Promise<Models.SsoProvider>;
+    getSSOProvider(
+        paramsOrFirst: { teamId: string; providerId: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.SsoProvider> {
+        let params: { teamId: string; providerId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                providerId: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                providerId: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const providerId = params.providerId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof providerId === 'undefined' || providerId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/{providerId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{providerId}', encodePath(providerId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProvider',
+            models: {
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Disconnect one of the team's identity providers. People who joined through it stay members.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.providerId - Identity provider ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteSSOProvider(params: {
+        teamId: string;
+        providerId: string;
+    }): Promise<{}>;
+    /**
+     * Disconnect one of the team's identity providers. People who joined through it stay members.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} providerId - Identity provider ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteSSOProvider(teamId: string, providerId: string): Promise<{}>;
+    deleteSSOProvider(
+        paramsOrFirst: { teamId: string; providerId: string } | string,
+        ...rest: [string?]
+    ): Promise<{}> {
+        let params: { teamId: string; providerId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                providerId: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                providerId: rest[0] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const providerId = params.providerId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof providerId === 'undefined' || providerId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/{providerId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{providerId}', encodePath(providerId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * Require single sign-on for a team, or stop requiring it. While required, members with an email on the team's verified domains can reach the team only on a session from single sign-on. Owners are never required: they can always sign in with any method, so a broken identity provider cannot lock the team out. Requiring it needs a verified domain and an enabled identity provider.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {boolean} params.required - Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Team<Preferences>>}
+     */
+    updateSSORequired<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        teamId: string;
+        required: boolean;
+    }): Promise<Models.Team<Preferences>>;
+    /**
+     * Require single sign-on for a team, or stop requiring it. While required, members with an email on the team's verified domains can reach the team only on a session from single sign-on. Owners are never required: they can always sign in with any method, so a broken identity provider cannot lock the team out. Requiring it needs a verified domain and an enabled identity provider.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {boolean} required - Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Team<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateSSORequired<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(teamId: string, required: boolean): Promise<Models.Team<Preferences>>;
+    updateSSORequired<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst: { teamId: string; required: boolean } | string,
+        ...rest: [boolean?]
+    ): Promise<Models.Team<Preferences>> {
+        let params: { teamId: string; required: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                required: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                required: rest[0] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const required = params.required;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof required === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "required"',
+            );
+        }
+        const apiPath = '/teams/{teamId}/sso/required'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof required !== 'undefined') {
+            apiPayload['required'] = required;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'team',
+            models: {
+                team: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        total: 0,
+                        ssoRequired: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
     }
 }

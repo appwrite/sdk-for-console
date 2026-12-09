@@ -106,6 +106,83 @@ export class Projects {
     }
 
     /**
+     * Create an LDAP addon for a project. It lets the project, and its environments, sign users in with an LDAP directory.
+     *
+     * @param {string} params.projectId - Project ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     */
+    createLDAPAddon(params: { projectId: string }): Promise<Models.Addon>;
+    /**
+     * Create an LDAP addon for a project. It lets the project, and its environments, sign users in with an LDAP directory.
+     *
+     * @param {string} projectId - Project ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createLDAPAddon(projectId: string): Promise<Models.Addon>;
+    createLDAPAddon(
+        paramsOrFirst: { projectId: string } | string,
+    ): Promise<Models.Addon> {
+        let params: { projectId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { projectId: string };
+        } else {
+            params = {
+                projectId: paramsOrFirst as string,
+            };
+        }
+
+        const projectId = params.projectId;
+
+        if (typeof projectId === 'undefined' || projectId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "projectId"',
+            );
+        }
+        const apiPath = '/projects/{projectId}/addons/ldap'.replace(
+            '{projectId}',
+            encodePath(projectId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addon',
+            models: {
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Create a Premium Geo DB addon for a project.
      *
      *
@@ -151,6 +228,83 @@ export class Projects {
             );
         }
         const apiPath = '/projects/{projectId}/addons/premium-geo-db'.replace(
+            '{projectId}',
+            encodePath(projectId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addon',
+            models: {
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a Single sign-on addon for a project. It lets the teams of the project, and of its environments, set up single sign-on.
+     *
+     * @param {string} params.projectId - Project ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     */
+    createSSOAddon(params: { projectId: string }): Promise<Models.Addon>;
+    /**
+     * Create a Single sign-on addon for a project. It lets the teams of the project, and of its environments, set up single sign-on.
+     *
+     * @param {string} projectId - Project ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createSSOAddon(projectId: string): Promise<Models.Addon>;
+    createSSOAddon(
+        paramsOrFirst: { projectId: string } | string,
+    ): Promise<Models.Addon> {
+        let params: { projectId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { projectId: string };
+        } else {
+            params = {
+                projectId: paramsOrFirst as string,
+            };
+        }
+
+        const projectId = params.projectId;
+
+        if (typeof projectId === 'undefined' || projectId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "projectId"',
+            );
+        }
+        const apiPath = '/projects/{projectId}/addons/sso'.replace(
             '{projectId}',
             encodePath(projectId),
         );

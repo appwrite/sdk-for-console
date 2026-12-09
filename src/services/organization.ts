@@ -49,11 +49,13 @@ export class Organization {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -134,11 +136,13 @@ export class Organization {
                         budgetAlerts: [75],
                         budgetNotify: ['owner', 'billing'],
                         budgetCritical: [],
+                        reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
+                        ssoRequired: false,
                         platform: 'appwrite',
                         projects: [],
                     },
@@ -3710,6 +3714,7 @@ export class Organization {
                         recipientType: '',
                         recipientId: '',
                         recipientName: '',
+                        status: '',
                         expire: '',
                         secret: '',
                     },
@@ -3833,6 +3838,7 @@ export class Organization {
                         recipientType: '',
                         recipientId: '',
                         recipientName: '',
+                        status: '',
                         expire: '',
                         secret: '',
                     },
@@ -3935,6 +3941,7 @@ export class Organization {
                         recipientType: '',
                         recipientId: '',
                         recipientName: '',
+                        status: '',
                         expire: '',
                         secret: '',
                     },
@@ -4003,10 +4010,17 @@ export class Organization {
     }
 
     /**
-     * Claim a project with the transfer ID and secret its owner shared with you. The project moves to your organization, and the transfer can't be used again.
+     * Claim a project with the transfer ID and secret its owner shared with you. The project moves to your organization, and the transfer can't be used again. Pass a name to rename the project as you claim it.
+     *
+     * Once claimed, getting the transfer with its secret answers with the status `accepted` instead of an error.
+     *
+     * The project's API keys are deleted, because the previous owner may still hold them. Create new keys for the project once you have claimed it.
+     *
+     * The project's Git connections are removed too, because they act with the previous owner's Git accounts. Its functions and sites keep their active deployments but are disconnected from their repositories. Connect your own Git account to deploy from a repository again.
      *
      * @param {string} params.transferId - Transfer ID.
      * @param {string} params.secret - Transfer secret.
+     * @param {string} params.name - New project name. Leave empty to keep the current name.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Project<Preferences>>}
      */
@@ -4015,26 +4029,39 @@ export class Organization {
     >(params: {
         transferId: string;
         secret: string;
+        name?: string;
     }): Promise<Models.Project<Preferences>>;
     /**
-     * Claim a project with the transfer ID and secret its owner shared with you. The project moves to your organization, and the transfer can't be used again.
+     * Claim a project with the transfer ID and secret its owner shared with you. The project moves to your organization, and the transfer can't be used again. Pass a name to rename the project as you claim it.
+     *
+     * Once claimed, getting the transfer with its secret answers with the status `accepted` instead of an error.
+     *
+     * The project's API keys are deleted, because the previous owner may still hold them. Create new keys for the project once you have claimed it.
+     *
+     * The project's Git connections are removed too, because they act with the previous owner's Git accounts. Its functions and sites keep their active deployments but are disconnected from their repositories. Connect your own Git account to deploy from a repository again.
      *
      * @param {string} transferId - Transfer ID.
      * @param {string} secret - Transfer secret.
+     * @param {string} name - New project name. Leave empty to keep the current name.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Project<Preferences>>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     updateProjectTransferStatus<
         Preferences extends Models.Preferences = Models.DefaultPreferences,
-    >(transferId: string, secret: string): Promise<Models.Project<Preferences>>;
+    >(
+        transferId: string,
+        secret: string,
+        name?: string,
+    ): Promise<Models.Project<Preferences>>;
     updateProjectTransferStatus<
         Preferences extends Models.Preferences = Models.DefaultPreferences,
     >(
-        paramsOrFirst: { transferId: string; secret: string } | string,
-        ...rest: [string?]
+        paramsOrFirst:
+            { transferId: string; secret: string; name?: string } | string,
+        ...rest: [string?, string?]
     ): Promise<Models.Project<Preferences>> {
-        let params: { transferId: string; secret: string };
+        let params: { transferId: string; secret: string; name?: string };
 
         if (
             paramsOrFirst &&
@@ -4044,16 +4071,19 @@ export class Organization {
             params = (paramsOrFirst || {}) as {
                 transferId: string;
                 secret: string;
+                name?: string;
             };
         } else {
             params = {
                 transferId: paramsOrFirst as string,
                 secret: rest[0] as string,
+                name: rest[1] as string,
             };
         }
 
         const transferId = params.transferId;
         const secret = params.secret;
+        const name = params.name;
 
         if (typeof transferId === 'undefined' || transferId === '') {
             throw new AppwriteException(
@@ -4070,6 +4100,9 @@ export class Organization {
         const apiPayload: Payload = {};
         if (typeof secret !== 'undefined') {
             apiPayload['secret'] = secret;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

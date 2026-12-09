@@ -7,6 +7,7 @@ import {
 } from '../client';
 import type { Models } from '../models';
 
+import { UsageRange } from '../enums/usage-range';
 export class Apps {
     client: Client;
 
@@ -119,6 +120,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -484,6 +486,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -679,6 +682,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -1049,6 +1053,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -1917,6 +1922,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -2378,6 +2384,7 @@ export class Apps {
                         userId: '',
                         installationScopes: [],
                         installationRedirectUrl: '',
+                        installs: 0,
                         secrets: [],
                     },
                     properties: {
@@ -2455,5 +2462,103 @@ export class Apps {
         };
 
         return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * Get the installation and authorized-user history of an application you manage. Totals are the latest counts; each period carries the count at its end, and a period with no new sample repeats the one before it.
+     *
+     * @param {string} params.appId - Application unique ID.
+     * @param {UsageRange} params.range - Date range.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.UsageApp>}
+     */
+    getUsage(params: {
+        appId: string;
+        range?: UsageRange;
+    }): Promise<Models.UsageApp>;
+    /**
+     * Get the installation and authorized-user history of an application you manage. Totals are the latest counts; each period carries the count at its end, and a period with no new sample repeats the one before it.
+     *
+     * @param {string} appId - Application unique ID.
+     * @param {UsageRange} range - Date range.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.UsageApp>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getUsage(appId: string, range?: UsageRange): Promise<Models.UsageApp>;
+    getUsage(
+        paramsOrFirst: { appId: string; range?: UsageRange } | string,
+        ...rest: [UsageRange?]
+    ): Promise<Models.UsageApp> {
+        let params: { appId: string; range?: UsageRange };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                appId: string;
+                range?: UsageRange;
+            };
+        } else {
+            params = {
+                appId: paramsOrFirst as string,
+                range: rest[0] as UsageRange,
+            };
+        }
+
+        const appId = params.appId;
+        const range = params.range;
+
+        if (typeof appId === 'undefined' || appId === '') {
+            throw new AppwriteException('Missing required parameter: "appId"');
+        }
+        const apiPath = '/apps/{appId}/usage'.replace(
+            '{appId}',
+            encodePath(appId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof range !== 'undefined') {
+            apiPayload['range'] = range;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'usageApp',
+            models: {
+                usageApp: {
+                    defaults: {
+                        range: '',
+                        installationsTotal: 0,
+                        usersTotal: 0,
+                        installations: [],
+                        users: [],
+                    },
+                    properties: {
+                        installations: {
+                            items: 'metric',
+                        },
+                        users: {
+                            items: 'metric',
+                        },
+                    },
+                },
+                metric: {
+                    defaults: {
+                        value: -1,
+                        date: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
     }
 }

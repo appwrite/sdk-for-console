@@ -6,4 +6,5 @@ export enum FunctionTemplateUseCase {
     Utilities = 'utilities',
     Devtools = 'dev-tools',
     Auth = 'auth',
+    Monitoring = 'monitoring',
 }

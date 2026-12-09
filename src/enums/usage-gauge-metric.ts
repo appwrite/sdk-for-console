@@ -1,5 +1,6 @@
 export enum UsageGaugeMetric {
     AnalyticsProperties = 'analytics.properties',
+    Sandboxes = 'sandboxes',
     Teams = 'teams',
     Users = 'users',
     Messages = 'messages',

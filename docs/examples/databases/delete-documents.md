@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Databases } from '@appwrite.io/console';
+import { Client, Databases, Query } from '@appwrite.io/console';
 
 const client = new Client()
     .setEndpoint('https://<REGION>.cloud.appwrite.io/v1') // Your API Endpoint
@@ -10,9 +10,7 @@ const databases = new Databases(client);
 const result = await databases.deleteDocuments({
     databaseId: '<DATABASE_ID>',
     collectionId: '<COLLECTION_ID>',
-    queries: [
-        '{"method":"equal", "attribute":"$id", "values":["<DOCUMENT_ID>"]}',
-    ], // optional
+    queries: [Query.equal('$id', '<DOCUMENT_ID>')], // optional
     transactionId: '<TRANSACTION_ID>', // optional
 });
 

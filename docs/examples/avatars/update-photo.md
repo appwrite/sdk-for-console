@@ -9,6 +9,7 @@ const avatars = new Avatars(client);
 
 const result = await avatars.updatePhoto({
     file: document.getElementById('uploader').files[0],
+    userId: '<USER_ID>', // optional
 });
 
 console.log(result);
