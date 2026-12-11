@@ -1,5 +1,10 @@
 # Change Log
 
+## 25.1.0
+
+* Updated the ESM build so bundlers can omit unused SDK services and enums.
+* When manually vendoring `dist/esm/sdk.js`, copy the entire `dist/esm` directory.
+
 ## 25.0.0
 
 * Breaking: Removed `poolerCpuRequest`, `poolerCpuLimit`, `poolerMemoryRequest` and `poolerMemoryLimit` from `mysql.updatePooler` and `postgresql.updatePooler`, and the matching fields from `DedicatedDatabasePooler`
