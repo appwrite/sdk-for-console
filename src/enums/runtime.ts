@@ -60,6 +60,7 @@ export enum Runtime {
     Dotnet70 = 'dotnet-7.0',
     Dotnet80 = 'dotnet-8.0',
     Dotnet10 = 'dotnet-10',
+    Dotnet11 = 'dotnet-11',
     Java80 = 'java-8.0',
     Java110 = 'java-11.0',
     Java170 = 'java-17.0',

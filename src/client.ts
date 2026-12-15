@@ -465,6 +465,7 @@ class Client {
         impersonateuseremail: string;
         impersonateuserphone: string;
         platform: string;
+        fingerprint: string;
         selfSigned: boolean;
         credentials: RequestCredentials;
     } = {
@@ -486,6 +487,7 @@ class Client {
         impersonateuseremail: '',
         impersonateuserphone: '',
         platform: '',
+        fingerprint: '',
         selfSigned: false,
         credentials: 'include',
     };
@@ -496,7 +498,7 @@ class Client {
         'x-sdk-name': 'Console',
         'x-sdk-platform': 'console',
         'x-sdk-language': 'web',
-        'x-sdk-version': '25.1.0',
+        'x-sdk-version': '26.0.0',
         'X-Appwrite-Response-Format': '2.8.0',
     };
 
@@ -863,6 +865,20 @@ class Client {
     setPlatform(value: string): this {
         this.headers['X-Appwrite-Platform'] = value;
         this.config.platform = value;
+        return this;
+    }
+    /**
+     * Set Fingerprint
+     *
+     * A token the Console generates in the browser to prove a request comes from it
+     *
+     * @param value string
+     *
+     * @return {this}
+     */
+    setFingerprint(value: string): this {
+        this.headers['X-Appwrite-Console-Fingerprint'] = value;
+        this.config.fingerprint = value;
         return this;
     }
 

@@ -135,6 +135,8 @@ export enum ProjectKeyScopes {
     Oauth2Introspect = 'oauth2.introspect',
     AiGenerationsRead = 'ai.generations.read',
     AiGenerationsWrite = 'ai.generations.write',
+    GatewayProvidersRead = 'gateway.providers.read',
+    GatewayProvidersWrite = 'gateway.providers.write',
     SandboxesRead = 'sandboxes.read',
     SandboxesWrite = 'sandboxes.write',
     AnalyticsRead = 'analytics.read',

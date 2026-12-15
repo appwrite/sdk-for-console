@@ -13,6 +13,7 @@ const result = await organizations.createDowngradeFeedback({
     message: '<MESSAGE>',
     fromPlanId: '<FROM_PLAN_ID>',
     toPlanId: '<TO_PLAN_ID>',
+    score: 1, // optional
 });
 
 console.log(result);

@@ -548,6 +548,20 @@ export namespace Models {
     };
 
     /**
+     * Function Frameworks List
+     */
+    export type FunctionFrameworkList = {
+        /**
+         * Total number of frameworks that matched your query.
+         */
+        total: number;
+        /**
+         * List of frameworks.
+         */
+        frameworks: FunctionFramework[];
+    };
+
+    /**
      * Runtimes List
      */
     export type RuntimeList = {
@@ -3929,6 +3943,14 @@ export namespace Models {
          * ID of the original actor performing the impersonation. Present only when the current request is impersonating another user. Internal audit logs attribute the action to this user, while the impersonated target is recorded only in internal audit payload data.
          */
         impersonatorUserId?: string | null;
+        /**
+         * Default Payment method
+         */
+        paymentMethod?: string | null;
+        /**
+         * Payment methods
+         */
+        paymentMethods?: PaymentMethod[] | null;
     };
 
     /**
@@ -4065,6 +4087,58 @@ export namespace Models {
          * Most recent date in ISO 8601 format when the session successfully passed MFA challenge.
          */
         mfaUpdatedAt: string;
+        /**
+         * City
+         */
+        city?: string | null;
+        /**
+         * Name of timezone
+         */
+        timeZone?: string | null;
+        /**
+         * Postal code
+         */
+        postalCode?: string | null;
+        /**
+         * Latitude
+         */
+        latitude?: number | null;
+        /**
+         * Longitude
+         */
+        longitude?: number | null;
+        /**
+         * Continent code in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/List_of_country_codes) two-character format
+         */
+        continentCode?: string | null;
+        /**
+         * Weather code associated with the session location
+         */
+        weatherCode?: string | null;
+        /**
+         * Autonomous System Number (ASN) of the session IP
+         */
+        autonomousSystemNumber?: string | null;
+        /**
+         * Organization that owns the ASN
+         */
+        autonomousSystemOrganization?: string | null;
+        /**
+         * Connection type of the session IP (e.g. cable, cellular, corporate)
+         */
+        connectionType?: string | null;
+        /**
+         * User type classification of the session IP (e.g. residential, business, hosting)
+         */
+        connectionUsageType?: string | null;
+        /**
+         * Registered organization of the session IP
+         */
+        connectionOrganization?: string | null;
+        /**
+         * Internet service provider of the session IP
+         */
+        isp?: string | null;
     };
 
     /**
@@ -4476,7 +4550,7 @@ export namespace Models {
          */
         enabled: boolean;
         /**
-         * Maximum file size supported.
+         * Maximum file size supported in bytes. A value of 0 uses the server or plan limit.
          */
         maximumFileSize: number;
         /**
@@ -5020,6 +5094,10 @@ export namespace Models {
          */
         commands: string;
         /**
+         * Web framework the function runs, such as `express`. Empty for a function written for the Appwrite runtime.
+         */
+        framework: string;
+        /**
          * Version of Open Runtimes used for the function.
          */
         version: string;
@@ -5449,6 +5527,10 @@ export namespace Models {
          * Function install and build commands
          */
         commands: string;
+        /**
+         * Web framework the function code is an app of, such as `express`. Empty when none is detected.
+         */
+        framework: string;
     };
 
     /**
@@ -5581,6 +5663,32 @@ export namespace Models {
          * Name of fallback file to use instead of 404 page. If null, Appwrite 404 page will be displayed.
          */
         fallbackFile?: string | null;
+    };
+
+    /**
+     * Function Framework
+     */
+    export type FunctionFramework = {
+        /**
+         * Framework key.
+         */
+        key: string;
+        /**
+         * Framework name.
+         */
+        name: string;
+        /**
+         * Runtimes the framework can run on.
+         */
+        runtimes: string[];
+        /**
+         * Default entrypoint: the file that starts the app.
+         */
+        entrypoint: string;
+        /**
+         * Default build command.
+         */
+        installCommand: string;
     };
 
     /**
@@ -9844,6 +9952,118 @@ export namespace Models {
     };
 
     /**
+     * QR Token
+     */
+    export type QrToken = {
+        /**
+         * QR token ID.
+         */
+        $id: string;
+        /**
+         * QR token creation date in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * QR token secret. Only included when the token is created. Keep it on the device that is signing in: it reads the token status and, once the token is approved, it is exchanged for a session with the create session endpoint.
+         */
+        secret: string;
+        /**
+         * URL to show as a QR code. It is the URL the token was created with, with the token ID added as the `tokenId` query parameter.
+         */
+        url: string;
+        /**
+         * Security phrase of the token. Empty if a security phrase was not requested when creating the token. Show it on both devices so the user can confirm they match before approving.
+         */
+        phrase: string;
+        /**
+         * QR token status. Possible values are: `pending`, `approved`, `rejected`, or `expired`.
+         */
+        status: string;
+        /**
+         * QR token expiration date in ISO 8601 format.
+         */
+        expire: string;
+        /**
+         * IP in use when the token was created: the IP of the device that is signing in.
+         */
+        ip: string;
+        /**
+         * Operating system code name. View list of [available options](https://github.com/appwrite/appwrite/blob/master/docs/lists/os.json).
+         */
+        osCode: string;
+        /**
+         * Operating system name.
+         */
+        osName: string;
+        /**
+         * Operating system version.
+         */
+        osVersion: string;
+        /**
+         * Client type.
+         */
+        clientType: string;
+        /**
+         * Client code name. View list of [available options](https://github.com/appwrite/appwrite/blob/master/docs/lists/clients.json).
+         */
+        clientCode: string;
+        /**
+         * Client name.
+         */
+        clientName: string;
+        /**
+         * Client version.
+         */
+        clientVersion: string;
+        /**
+         * Client engine name.
+         */
+        clientEngine: string;
+        /**
+         * Client engine version.
+         */
+        clientEngineVersion: string;
+        /**
+         * Device name.
+         */
+        deviceName: string;
+        /**
+         * Device brand name.
+         */
+        deviceBrand: string;
+        /**
+         * Device model name.
+         */
+        deviceModel: string;
+        /**
+         * Country two-character ISO 3166-1 alpha code.
+         */
+        countryCode: string;
+        /**
+         * Country name.
+         */
+        countryName: string;
+    };
+
+    /**
+     * QR Token Approval
+     */
+    export type QrTokenApproval = {
+        /**
+         * QR token ID.
+         */
+        tokenId: string;
+        /**
+         * QR token status. Possible values are: `pending`, `approved`, `rejected`, or `expired`.
+         */
+        status: string;
+        /**
+         * ID of the user who approved the token. Empty unless the token is approved.
+         */
+        userId: string;
+    };
+
+    /**
      * Passkey
      */
     export type Passkey = {
@@ -11100,6 +11320,10 @@ export namespace Models {
          */
         value: number;
         /**
+         * Number of base units in one billed unit, such as bytes in a GB. Set only for resources measured in a smaller unit than they are billed in.
+         */
+        multiplier?: number | null;
+        /**
          * Description on invoice
          */
         invoiceDesc: string;
@@ -12280,7 +12504,7 @@ export namespace Models {
          */
         supportsDedicatedDatabases: boolean;
         /**
-         * Does plan support the AI service.
+         * Does plan support the AI and Gateway services.
          */
         supportsAI: boolean;
         /**
@@ -12541,6 +12765,10 @@ export namespace Models {
          * Whether the plan supports the Single sign-on addon (organization-level)
          */
         ssoOrg: boolean;
+        /**
+         * Whether the plan supports the backup and recovery addon
+         */
+        backup_recovery: boolean;
         /**
          * Whether the plan supports the LDAP addon (project-level)
          */
@@ -14696,6 +14924,10 @@ export namespace Models {
          */
         state?: string | null;
         /**
+         * Billing address of the payment method: the one Appwrite stores for it, or else the one at the payment provider. Only returned when getting a single payment method; null when it has none, and always null when listing.
+         */
+        billingAddress?: BillingAddress | null;
+        /**
          * Last payment error associated with the payment method.
          */
         lastError?: string | null;
@@ -15102,7 +15334,7 @@ export namespace Models {
          */
         specification: string;
         /**
-         * Sandbox status. Possible values: creating, ready, failed, deleting.
+         * Sandbox status. Possible values: creating, ready, failed, stopping, stopped, starting, deleting. A stopped sandbox keeps its files and starts again on the next call that uses it.
          */
         status: string;
         /**
@@ -15114,9 +15346,17 @@ export namespace Models {
          */
         timeout: number;
         /**
-         * Seconds without traffic after which the sandbox is deleted.
+         * Seconds without traffic after which the sandbox is stopped.
          */
         idleTimeout: number;
+        /**
+         * When the sandbox was last stopped, in ISO 8601 format. Empty while it runs.
+         */
+        stoppedAt?: string | null;
+        /**
+         * Size in bytes of the files the sandbox saved when it last stopped.
+         */
+        storage: number;
     };
 
     /**
@@ -15229,6 +15469,20 @@ export namespace Models {
          * Exit code once the process has exited. Null while it runs.
          */
         exitCode?: number | null;
+    };
+
+    /**
+     * Sandbox port
+     */
+    export type SandboxPort = {
+        /**
+         * TCP port something in the sandbox listens on.
+         */
+        port: number;
+        /**
+         * Public preview URL of the port. It carries its own token, separate from the sandbox URL, so sharing it never grants access to commands in the sandbox. Empty where the region serves no previews.
+         */
+        url: string;
     };
 
     /**
@@ -15569,6 +15823,58 @@ export namespace Models {
          * Credits additional resources
          */
         credits?: AdditionalResource | null;
+        /**
+         * Analytics event additional resources
+         */
+        analyticsEvents?: AdditionalResource | null;
+        /**
+         * Review credit additional resources
+         */
+        reviewCredits?: AdditionalResource | null;
+        /**
+         * Generated screenshot additional resources
+         */
+        screenshotsGenerated?: AdditionalResource | null;
+        /**
+         * Database write additional resources
+         */
+        databasesWrites?: AdditionalResource | null;
+        /**
+         * Database read additional resources
+         */
+        databasesReads?: AdditionalResource | null;
+        /**
+         * Nomic text embedding token additional resources
+         */
+        embeddingsNomicTokens?: AdditionalResource | null;
+        /**
+         * MiniLM text embedding token additional resources
+         */
+        embeddingsMinilmTokens?: AdditionalResource | null;
+        /**
+         * Dedicated database storage additional resources
+         */
+        dedicatedDbStorage?: AdditionalResource | null;
+        /**
+         * Dedicated database bandwidth additional resources
+         */
+        dedicatedDbBandwidth?: AdditionalResource | null;
+        /**
+         * Dedicated database replica additional resources
+         */
+        dedicatedDbReplica?: AdditionalResource | null;
+        /**
+         * Dedicated database cross-region replica additional resources
+         */
+        dedicatedDbCrossRegionReplica?: AdditionalResource | null;
+        /**
+         * Dedicated database point-in-time recovery additional resources
+         */
+        dedicatedDbPitr?: AdditionalResource | null;
+        /**
+         * Dedicated database extension additional resources
+         */
+        dedicatedDbExtensions?: AdditionalResource | null;
     };
 
     /**
@@ -17065,6 +17371,20 @@ export namespace Models {
          * List of processes.
          */
         processes: SandboxProcess[];
+    };
+
+    /**
+     * Sandbox ports list
+     */
+    export type SandboxPortList = {
+        /**
+         * Total number of ports that matched your query.
+         */
+        total: number;
+        /**
+         * List of ports.
+         */
+        ports: SandboxPort[];
     };
 
     /**

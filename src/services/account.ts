@@ -12,6 +12,7 @@ import { AuthenticatorType } from '../enums/authenticator-type';
 import { AuthenticationFactor } from '../enums/authentication-factor';
 import { IdTokenProvider } from '../enums/id-token-provider';
 import { OAuthProvider } from '../enums/o-auth-provider';
+import { QRTokenStatus } from '../enums/qr-token-status';
 export class Account {
     client: Client;
 
@@ -5133,6 +5134,191 @@ export class Account {
     }
 
     /**
+     * Set the billing address of a payment method. Organizations whose default payment method this is are billed to the new address. The address is also set on your payment provider customer; the card's own details at the provider are left unchanged.
+     *
+     *
+     * @param {string} params.paymentMethodId - Unique ID of payment method
+     * @param {string} params.country - Country
+     * @param {string} params.city - City
+     * @param {string} params.streetAddress - Street address
+     * @param {string | null} params.addressLine2 - Address line 2
+     * @param {string | null} params.state - State or province
+     * @param {string | null} params.postalCode - Postal code
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.PaymentMethod>}
+     */
+    updatePaymentMethodBillingAddress(params: {
+        paymentMethodId: string;
+        country: string;
+        city: string;
+        streetAddress: string;
+        addressLine2?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+    }): Promise<Models.PaymentMethod>;
+    /**
+     * Set the billing address of a payment method. Organizations whose default payment method this is are billed to the new address. The address is also set on your payment provider customer; the card's own details at the provider are left unchanged.
+     *
+     *
+     * @param {string} paymentMethodId - Unique ID of payment method
+     * @param {string} country - Country
+     * @param {string} city - City
+     * @param {string} streetAddress - Street address
+     * @param {string | null} addressLine2 - Address line 2
+     * @param {string | null} state - State or province
+     * @param {string | null} postalCode - Postal code
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.PaymentMethod>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updatePaymentMethodBillingAddress(
+        paymentMethodId: string,
+        country: string,
+        city: string,
+        streetAddress: string,
+        addressLine2?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+    ): Promise<Models.PaymentMethod>;
+    updatePaymentMethodBillingAddress(
+        paramsOrFirst:
+            | {
+                  paymentMethodId: string;
+                  country: string;
+                  city: string;
+                  streetAddress: string;
+                  addressLine2?: string | null;
+                  state?: string | null;
+                  postalCode?: string | null;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string?,
+            string?,
+            (string | null)?,
+            (string | null)?,
+            (string | null)?,
+        ]
+    ): Promise<Models.PaymentMethod> {
+        let params: {
+            paymentMethodId: string;
+            country: string;
+            city: string;
+            streetAddress: string;
+            addressLine2?: string | null;
+            state?: string | null;
+            postalCode?: string | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                paymentMethodId: string;
+                country: string;
+                city: string;
+                streetAddress: string;
+                addressLine2?: string | null;
+                state?: string | null;
+                postalCode?: string | null;
+            };
+        } else {
+            params = {
+                paymentMethodId: paramsOrFirst as string,
+                country: rest[0] as string,
+                city: rest[1] as string,
+                streetAddress: rest[2] as string,
+                addressLine2: rest[3] as string | null,
+                state: rest[4] as string | null,
+                postalCode: rest[5] as string | null,
+            };
+        }
+
+        const paymentMethodId = params.paymentMethodId;
+        const country = params.country;
+        const city = params.city;
+        const streetAddress = params.streetAddress;
+        const addressLine2 = params.addressLine2;
+        const state = params.state;
+        const postalCode = params.postalCode;
+
+        if (typeof paymentMethodId === 'undefined' || paymentMethodId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "paymentMethodId"',
+            );
+        }
+        if (typeof country === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "country"',
+            );
+        }
+        if (typeof city === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "city"');
+        }
+        if (typeof streetAddress === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "streetAddress"',
+            );
+        }
+        const apiPath =
+            '/account/payment-methods/{paymentMethodId}/billing-address'.replace(
+                '{paymentMethodId}',
+                encodePath(paymentMethodId),
+            );
+        const apiPayload: Payload = {};
+        if (typeof country !== 'undefined') {
+            apiPayload['country'] = country;
+        }
+        if (typeof city !== 'undefined') {
+            apiPayload['city'] = city;
+        }
+        if (typeof streetAddress !== 'undefined') {
+            apiPayload['streetAddress'] = streetAddress;
+        }
+        if (typeof addressLine2 !== 'undefined') {
+            apiPayload['addressLine2'] = addressLine2;
+        }
+        if (typeof state !== 'undefined') {
+            apiPayload['state'] = state;
+        }
+        if (typeof postalCode !== 'undefined') {
+            apiPayload['postalCode'] = postalCode;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'paymentMethod',
+            models: {
+                paymentMethod: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        providerMethodId: '',
+                        clientSecret: '',
+                        providerUserId: '',
+                        userId: '',
+                        default: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Update payment method provider.
      *
      * @param {string} params.paymentMethodId - Unique ID of payment method
@@ -8725,6 +8911,394 @@ export class Account {
                         secret: '',
                         expire: '',
                         phrase: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Start signing in on this device by approving the sign-in from another device where the user is already signed in. Show the returned `url` as a QR code, for example with the [QR code avatar](/docs/references/cloud/client-web/avatars#getQR), and keep the returned `secret` on this device. The signed-in device scans the code, reads the request with [Get QR token](/docs/references/cloud/client-web/account#getQRToken) and approves or rejects it with [Update QR token status](/docs/references/cloud/client-web/account#updateQRTokenStatus). Meanwhile, poll [Get QR token status](/docs/references/cloud/client-web/account#getQRTokenStatus) with the token ID and secret, or subscribe to the `qrTokens.{tokenId}` [Realtime](/docs/apis/realtime) channel. Once the status is `approved`, exchange the token ID and secret for a session with [Create session](/docs/references/cloud/client-web/account#createSession). The token expires after 5 minutes.
+     *
+     * @param {string} params.url - URL the QR code opens on the signed-in device. The token ID is added to it as the `tokenId` query parameter. Only URLs from hostnames in your project platform list are allowed. This requirement helps to prevent an [open redirect](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) attack against your project API.
+     * @param {boolean} params.phrase - Toggle for security phrase. If enabled, a randomly generated phrase is included in the response and shown to the user who approves the sign-in. Confirming phrases match increases the security of your authentication flow.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     */
+    createQRToken(params: {
+        url: string;
+        phrase?: boolean;
+    }): Promise<Models.QrToken>;
+    /**
+     * Start signing in on this device by approving the sign-in from another device where the user is already signed in. Show the returned `url` as a QR code, for example with the [QR code avatar](/docs/references/cloud/client-web/avatars#getQR), and keep the returned `secret` on this device. The signed-in device scans the code, reads the request with [Get QR token](/docs/references/cloud/client-web/account#getQRToken) and approves or rejects it with [Update QR token status](/docs/references/cloud/client-web/account#updateQRTokenStatus). Meanwhile, poll [Get QR token status](/docs/references/cloud/client-web/account#getQRTokenStatus) with the token ID and secret, or subscribe to the `qrTokens.{tokenId}` [Realtime](/docs/apis/realtime) channel. Once the status is `approved`, exchange the token ID and secret for a session with [Create session](/docs/references/cloud/client-web/account#createSession). The token expires after 5 minutes.
+     *
+     * @param {string} url - URL the QR code opens on the signed-in device. The token ID is added to it as the `tokenId` query parameter. Only URLs from hostnames in your project platform list are allowed. This requirement helps to prevent an [open redirect](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) attack against your project API.
+     * @param {boolean} phrase - Toggle for security phrase. If enabled, a randomly generated phrase is included in the response and shown to the user who approves the sign-in. Confirming phrases match increases the security of your authentication flow.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createQRToken(url: string, phrase?: boolean): Promise<Models.QrToken>;
+    createQRToken(
+        paramsOrFirst: { url: string; phrase?: boolean } | string,
+        ...rest: [boolean?]
+    ): Promise<Models.QrToken> {
+        let params: { url: string; phrase?: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { url: string; phrase?: boolean };
+        } else {
+            params = {
+                url: paramsOrFirst as string,
+                phrase: rest[0] as boolean,
+            };
+        }
+
+        const url = params.url;
+        const phrase = params.phrase;
+
+        if (typeof url === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "url"');
+        }
+        const apiPath = '/account/tokens/qr';
+        const apiPayload: Payload = {};
+        if (typeof url !== 'undefined') {
+            apiPayload['url'] = url;
+        }
+        if (typeof phrase !== 'undefined') {
+            apiPayload['phrase'] = phrase;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'qrToken',
+            models: {
+                qrToken: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        secret: '',
+                        url: '',
+                        phrase: '',
+                        status: 'pending',
+                        expire: '',
+                        ip: '',
+                        osCode: '',
+                        osName: '',
+                        osVersion: '',
+                        clientType: '',
+                        clientCode: '',
+                        clientName: '',
+                        clientVersion: '',
+                        clientEngine: '',
+                        clientEngineVersion: '',
+                        deviceName: '',
+                        deviceBrand: '',
+                        deviceModel: '',
+                        countryCode: '',
+                        countryName: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get a QR token by its unique ID, as the signed-in user who scanned its QR code. The response describes the device asking to be signed in, its IP, country, browser and operating system, and the security phrase if one was requested. Show these to the user before they approve or reject the sign-in with [Update QR token status](/docs/references/cloud/client-web/account#updateQRTokenStatus). The secret is never included.
+     *
+     * @param {string} params.tokenId - QR token ID, the `tokenId` query parameter of the scanned URL.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     */
+    getQRToken(params: { tokenId: string }): Promise<Models.QrToken>;
+    /**
+     * Get a QR token by its unique ID, as the signed-in user who scanned its QR code. The response describes the device asking to be signed in, its IP, country, browser and operating system, and the security phrase if one was requested. Show these to the user before they approve or reject the sign-in with [Update QR token status](/docs/references/cloud/client-web/account#updateQRTokenStatus). The secret is never included.
+     *
+     * @param {string} tokenId - QR token ID, the `tokenId` query parameter of the scanned URL.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getQRToken(tokenId: string): Promise<Models.QrToken>;
+    getQRToken(
+        paramsOrFirst: { tokenId: string } | string,
+    ): Promise<Models.QrToken> {
+        let params: { tokenId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { tokenId: string };
+        } else {
+            params = {
+                tokenId: paramsOrFirst as string,
+            };
+        }
+
+        const tokenId = params.tokenId;
+
+        if (typeof tokenId === 'undefined' || tokenId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "tokenId"',
+            );
+        }
+        const apiPath = '/account/tokens/qr/{tokenId}'.replace(
+            '{tokenId}',
+            encodePath(tokenId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'qrToken',
+            models: {
+                qrToken: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        secret: '',
+                        url: '',
+                        phrase: '',
+                        status: 'pending',
+                        expire: '',
+                        ip: '',
+                        osCode: '',
+                        osName: '',
+                        osVersion: '',
+                        clientType: '',
+                        clientCode: '',
+                        clientName: '',
+                        clientVersion: '',
+                        clientEngine: '',
+                        clientEngineVersion: '',
+                        deviceName: '',
+                        deviceBrand: '',
+                        deviceModel: '',
+                        countryCode: '',
+                        countryName: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get the status of a QR token from the device that created it, using the token ID and the secret returned by [Create QR token](/docs/references/cloud/client-web/account#createQRToken). Poll this endpoint every few seconds while the QR code is shown, or subscribe to the `qrTokens.{tokenId}` [Realtime](/docs/apis/realtime) channel and call it once after each time you connect, to catch a decision made before you were listening. The status is `pending` until the signed-in user decides, then `approved` or `rejected`, and `expired` if nobody decided in time. Once it is `approved`, the response includes the ID of the user who approved, and the token ID and secret can be exchanged for a session with [Create session](/docs/references/cloud/client-web/account#createSession).
+     *
+     * @param {string} params.tokenId - QR token ID.
+     * @param {string} params.secret - QR token secret, returned when the token was created.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrTokenApproval>}
+     */
+    getQRTokenStatus(params: {
+        tokenId: string;
+        secret: string;
+    }): Promise<Models.QrTokenApproval>;
+    /**
+     * Get the status of a QR token from the device that created it, using the token ID and the secret returned by [Create QR token](/docs/references/cloud/client-web/account#createQRToken). Poll this endpoint every few seconds while the QR code is shown, or subscribe to the `qrTokens.{tokenId}` [Realtime](/docs/apis/realtime) channel and call it once after each time you connect, to catch a decision made before you were listening. The status is `pending` until the signed-in user decides, then `approved` or `rejected`, and `expired` if nobody decided in time. Once it is `approved`, the response includes the ID of the user who approved, and the token ID and secret can be exchanged for a session with [Create session](/docs/references/cloud/client-web/account#createSession).
+     *
+     * @param {string} tokenId - QR token ID.
+     * @param {string} secret - QR token secret, returned when the token was created.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrTokenApproval>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getQRTokenStatus(
+        tokenId: string,
+        secret: string,
+    ): Promise<Models.QrTokenApproval>;
+    getQRTokenStatus(
+        paramsOrFirst: { tokenId: string; secret: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.QrTokenApproval> {
+        let params: { tokenId: string; secret: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                tokenId: string;
+                secret: string;
+            };
+        } else {
+            params = {
+                tokenId: paramsOrFirst as string,
+                secret: rest[0] as string,
+            };
+        }
+
+        const tokenId = params.tokenId;
+        const secret = params.secret;
+
+        if (typeof tokenId === 'undefined' || tokenId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "tokenId"',
+            );
+        }
+        if (typeof secret === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "secret"');
+        }
+        const apiPath = '/account/tokens/qr/{tokenId}/status'.replace(
+            '{tokenId}',
+            encodePath(tokenId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof secret !== 'undefined') {
+            apiPayload['secret'] = secret;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'qrTokenApproval',
+            models: {
+                qrTokenApproval: {
+                    defaults: {
+                        tokenId: '',
+                        status: 'pending',
+                        userId: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Approve or reject a QR token as the signed-in user. Approving lets the device that created the token sign in as this user: it exchanges the token ID and its secret for a session with [Create session](/docs/references/cloud/client-web/account#createSession). If the user has MFA enabled, they can only approve from a session that completed it, and the new session does not ask for a second factor again. Only a pending token that has not expired can be updated, and the first decision is final. Before approving, show the user the device details from [Get QR token](/docs/references/cloud/client-web/account#getQRToken).
+     *
+     * @param {string} params.tokenId - QR token ID, the `tokenId` query parameter of the scanned URL.
+     * @param {QRTokenStatus} params.status - New status of the QR token. Can be one of: approved, rejected.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     */
+    updateQRTokenStatus(params: {
+        tokenId: string;
+        status: QRTokenStatus;
+    }): Promise<Models.QrToken>;
+    /**
+     * Approve or reject a QR token as the signed-in user. Approving lets the device that created the token sign in as this user: it exchanges the token ID and its secret for a session with [Create session](/docs/references/cloud/client-web/account#createSession). If the user has MFA enabled, they can only approve from a session that completed it, and the new session does not ask for a second factor again. Only a pending token that has not expired can be updated, and the first decision is final. Before approving, show the user the device details from [Get QR token](/docs/references/cloud/client-web/account#getQRToken).
+     *
+     * @param {string} tokenId - QR token ID, the `tokenId` query parameter of the scanned URL.
+     * @param {QRTokenStatus} status - New status of the QR token. Can be one of: approved, rejected.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.QrToken>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateQRTokenStatus(
+        tokenId: string,
+        status: QRTokenStatus,
+    ): Promise<Models.QrToken>;
+    updateQRTokenStatus(
+        paramsOrFirst: { tokenId: string; status: QRTokenStatus } | string,
+        ...rest: [QRTokenStatus?]
+    ): Promise<Models.QrToken> {
+        let params: { tokenId: string; status: QRTokenStatus };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                tokenId: string;
+                status: QRTokenStatus;
+            };
+        } else {
+            params = {
+                tokenId: paramsOrFirst as string,
+                status: rest[0] as QRTokenStatus,
+            };
+        }
+
+        const tokenId = params.tokenId;
+        const status = params.status;
+
+        if (typeof tokenId === 'undefined' || tokenId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "tokenId"',
+            );
+        }
+        if (typeof status === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "status"');
+        }
+        const apiPath = '/account/tokens/qr/{tokenId}/status'.replace(
+            '{tokenId}',
+            encodePath(tokenId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'qrToken',
+            models: {
+                qrToken: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        secret: '',
+                        url: '',
+                        phrase: '',
+                        status: 'pending',
+                        expire: '',
+                        ip: '',
+                        osCode: '',
+                        osName: '',
+                        osVersion: '',
+                        clientType: '',
+                        clientCode: '',
+                        clientName: '',
+                        clientVersion: '',
+                        clientEngine: '',
+                        clientEngineVersion: '',
+                        deviceName: '',
+                        deviceBrand: '',
+                        deviceModel: '',
+                        countryCode: '',
+                        countryName: '',
                     },
                 },
             },

@@ -1,5 +1,25 @@
 # Change Log
 
+## 26.0.0
+
+* Breaking: Removed `image` from `sandboxes.create` and the `SandboxImage` enum, so positional calls passing later arguments shift
+* Added: `admin.createNotification` and the `NotificationType` enum
+* Added: `admin.createOrganizationMembership` and `admin.updateOrganizationMembership`
+* Added: `admin.listRules`, `getRule` and `deleteRule`, and create and update methods for bypass, challenge, deny, rate-limit and redirect WAF rules
+* Added: `account.createQRToken`, `getQRToken`, `getQRTokenStatus` and `updateQRTokenStatus`, the `QrToken` and `QrTokenApproval` models, the `QRTokenStatus` enum, and `Qr` on `ProjectAuthMethodId`
+* Added: `account.updatePaymentMethodBillingAddress`, `billingAddress` on `PaymentMethod`, and `paymentMethod` and `paymentMethods` on `Account`
+* Added: `functions.listFrameworks`, the `FunctionFramework` and `FunctionFrameworkList` models, and `framework` on `functions.create`, `functions.update`, `Function` and `DetectionRuntime`
+* Added: `sandboxes.listPorts` and `sandboxes.updateStatus`, the `SandboxPort` and `SandboxPortList` models, and `stoppedAt` and `storage` on `Sandbox`
+* Added: `score` on `organizations.createDowngradeFeedback`
+* Added: location and network fields on `Session`, including `city`, `postalCode`, `timeZone`, `isp` and `autonomousSystemNumber`
+* Added: `multiplier` on `AdditionalResource`, `backup_recovery` on `BillingPlanSupportedAddons`, and 13 metered fields on `UsageBillingPlan`
+* Added: `Dotnet11` on `Runtime` and `BuildRuntime`, `GatewayProvidersRead` and `GatewayProvidersWrite` on `ProjectKeyScopes`, and `SandboxesStorage` on `UsageGaugeMetric`
+* Added: `BillingInvoiceLeases`, `BillingInvoiceTransitions`, `ProjectStints` and `GatewayProviders` on `QuerySuggestionResource`
+* Added: `client.setFingerprint()`, which sends the `X-Appwrite-Console-Fingerprint` header
+* Updated: `enabled` on the database `update` methods, and `enabled`, `tls` and `authUsername` on `webhooks.update`, accept `null` to keep the current value
+* Updated: Deprecated `billingAddressId` on `organizations.create` and `organizations.updatePlan`; the payment method's own billing address is used
+* Updated: `maximumFileSize` on `storage.createBucket` and `storage.updateBucket` accepts `0` for the server or plan limit
+
 ## 25.1.0
 
 * Updated the ESM build so bundlers can omit unused SDK services and enums.
@@ -27,7 +47,7 @@
 * Added: `sandboxes` service to create, list, get and delete sandboxes, run executions and processes, and manage their files, with the `Sandbox*` models and the `SandboxImage` enum
 * Added: the `AIRegion` enum, `ai.generations.*` and `sandboxes.*` key scopes, `ProjectPolicyId.Aidata`, AI usage metrics on `UsageEventMetric`, and more metrics on `AlertMetric`
 * Updated: `page` and `perPage` on `Query` must be integers
-* Updated: requests send `X-Appwrite-Response-Format: 2.8.0`
+* Updated: requests send `X-Appwrite-Response-Format: 2.7.5`
 
 ## 24.0.0
 

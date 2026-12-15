@@ -8,7 +8,6 @@ import {
 } from '../client';
 import type { Models } from '../models';
 
-import { SandboxImage } from '../enums/sandbox-image';
 export class Sandboxes {
     client: Client;
 
@@ -105,6 +104,7 @@ export class Sandboxes {
                         url: '',
                         timeout: 0,
                         idleTimeout: 0,
+                        storage: 0,
                     },
                 },
             },
@@ -114,41 +114,37 @@ export class Sandboxes {
     }
 
     /**
-     * Create an isolated sandbox and wait until it is ready. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is deleted after `idleTimeout` seconds without traffic.
+     * Create an isolated sandbox and wait until it is ready. Every sandbox runs the same prepared image, with Node.js, Bun, Deno, Python, Go and Rust installed through mise, and the Appwrite CLI, git, gh and common build tools. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is stopped after `idleTimeout` seconds without traffic: its files, including packages installed anywhere in it, are saved and the sandbox starts again on the next call that uses it. Running processes do not survive a stop.
      *
      * @param {string} params.sandboxId - Sandbox ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
-     * @param {SandboxImage} params.image - Image the sandbox runs.
      * @param {string} params.specification - CPU and memory size of the sandbox.
      * @param {number} params.timeout - Maximum duration of one request to the sandbox URL, in seconds. 0 means no limit. Defaults to 300.
-     * @param {number} params.idleTimeout - Seconds without traffic after which the sandbox is deleted. Your plan sets the maximum. Defaults to 900.
-     * @param {object} params.variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are never stored or returned.
+     * @param {number} params.idleTimeout - Seconds without traffic after which the sandbox is stopped. Your plan sets the maximum. Defaults to 900.
+     * @param {object} params.variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are stored encrypted, to set again when the sandbox starts after a stop, and never returned.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Sandbox>}
      */
     create(params: {
         sandboxId: string;
-        image: SandboxImage;
         specification?: string;
         timeout?: number;
         idleTimeout?: number;
         variables?: object;
     }): Promise<Models.Sandbox>;
     /**
-     * Create an isolated sandbox and wait until it is ready. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is deleted after `idleTimeout` seconds without traffic.
+     * Create an isolated sandbox and wait until it is ready. Every sandbox runs the same prepared image, with Node.js, Bun, Deno, Python, Go and Rust installed through mise, and the Appwrite CLI, git, gh and common build tools. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is stopped after `idleTimeout` seconds without traffic: its files, including packages installed anywhere in it, are saved and the sandbox starts again on the next call that uses it. Running processes do not survive a stop.
      *
      * @param {string} sandboxId - Sandbox ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
-     * @param {SandboxImage} image - Image the sandbox runs.
      * @param {string} specification - CPU and memory size of the sandbox.
      * @param {number} timeout - Maximum duration of one request to the sandbox URL, in seconds. 0 means no limit. Defaults to 300.
-     * @param {number} idleTimeout - Seconds without traffic after which the sandbox is deleted. Your plan sets the maximum. Defaults to 900.
-     * @param {object} variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are never stored or returned.
+     * @param {number} idleTimeout - Seconds without traffic after which the sandbox is stopped. Your plan sets the maximum. Defaults to 900.
+     * @param {object} variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are stored encrypted, to set again when the sandbox starts after a stop, and never returned.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Sandbox>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     create(
         sandboxId: string,
-        image: SandboxImage,
         specification?: string,
         timeout?: number,
         idleTimeout?: number,
@@ -158,18 +154,16 @@ export class Sandboxes {
         paramsOrFirst:
             | {
                   sandboxId: string;
-                  image: SandboxImage;
                   specification?: string;
                   timeout?: number;
                   idleTimeout?: number;
                   variables?: object;
               }
             | string,
-        ...rest: [SandboxImage?, string?, number?, number?, object?]
+        ...rest: [string?, number?, number?, object?]
     ): Promise<Models.Sandbox> {
         let params: {
             sandboxId: string;
-            image: SandboxImage;
             specification?: string;
             timeout?: number;
             idleTimeout?: number;
@@ -183,7 +177,6 @@ export class Sandboxes {
         ) {
             params = (paramsOrFirst || {}) as {
                 sandboxId: string;
-                image: SandboxImage;
                 specification?: string;
                 timeout?: number;
                 idleTimeout?: number;
@@ -192,16 +185,14 @@ export class Sandboxes {
         } else {
             params = {
                 sandboxId: paramsOrFirst as string,
-                image: rest[0] as SandboxImage,
-                specification: rest[1] as string,
-                timeout: rest[2] as number,
-                idleTimeout: rest[3] as number,
-                variables: rest[4] as object,
+                specification: rest[0] as string,
+                timeout: rest[1] as number,
+                idleTimeout: rest[2] as number,
+                variables: rest[3] as object,
             };
         }
 
         const sandboxId = params.sandboxId;
-        const image = params.image;
         const specification = params.specification;
         const timeout = params.timeout;
         const idleTimeout = params.idleTimeout;
@@ -212,16 +203,10 @@ export class Sandboxes {
                 'Missing required parameter: "sandboxId"',
             );
         }
-        if (typeof image === 'undefined') {
-            throw new AppwriteException('Missing required parameter: "image"');
-        }
         const apiPath = '/sandboxes';
         const apiPayload: Payload = {};
         if (typeof sandboxId !== 'undefined') {
             apiPayload['sandboxId'] = sandboxId;
-        }
-        if (typeof image !== 'undefined') {
-            apiPayload['image'] = image;
         }
         if (typeof specification !== 'undefined') {
             apiPayload['specification'] = specification;
@@ -258,6 +243,7 @@ export class Sandboxes {
                         url: '',
                         timeout: 0,
                         idleTimeout: 0,
+                        storage: 0,
                     },
                 },
             },
@@ -334,6 +320,7 @@ export class Sandboxes {
                         url: '',
                         timeout: 0,
                         idleTimeout: 0,
+                        storage: 0,
                     },
                 },
             },
@@ -343,7 +330,7 @@ export class Sandboxes {
     }
 
     /**
-     * Delete a sandbox. Its URL stops working immediately and its files are discarded.
+     * Delete a sandbox, running or stopped. Its URL stops working immediately and its files are discarded: a stopped sandbox's saved files can no longer be started from.
      *
      * @param {string} params.sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -351,7 +338,7 @@ export class Sandboxes {
      */
     delete(params: { sandboxId: string }): Promise<{}>;
     /**
-     * Delete a sandbox. Its URL stops working immediately and its files are discarded.
+     * Delete a sandbox, running or stopped. Its URL stops working immediately and its files are discarded: a stopped sandbox's saved files can no longer be started from.
      *
      * @param {string} sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -854,6 +841,86 @@ export class Sandboxes {
         }
 
         return uri.toString();
+    }
+
+    /**
+     * List the TCP ports something in a sandbox listens on, such as a dev server, each with its public preview URL. Nothing has to be declared: a server shows up as soon as it listens. Anyone holding a preview URL can open that port, and change the port in it to reach the sandbox's other ports, but never run commands in the sandbox. Like an execution, this answers 409 while another execution runs.
+     *
+     * @param {string} params.sandboxId - Sandbox ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SandboxPortList>}
+     */
+    listPorts(params: { sandboxId: string }): Promise<Models.SandboxPortList>;
+    /**
+     * List the TCP ports something in a sandbox listens on, such as a dev server, each with its public preview URL. Nothing has to be declared: a server shows up as soon as it listens. Anyone holding a preview URL can open that port, and change the port in it to reach the sandbox's other ports, but never run commands in the sandbox. Like an execution, this answers 409 while another execution runs.
+     *
+     * @param {string} sandboxId - Sandbox ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SandboxPortList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listPorts(sandboxId: string): Promise<Models.SandboxPortList>;
+    listPorts(
+        paramsOrFirst: { sandboxId: string } | string,
+    ): Promise<Models.SandboxPortList> {
+        let params: { sandboxId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { sandboxId: string };
+        } else {
+            params = {
+                sandboxId: paramsOrFirst as string,
+            };
+        }
+
+        const sandboxId = params.sandboxId;
+
+        if (typeof sandboxId === 'undefined' || sandboxId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "sandboxId"',
+            );
+        }
+        const apiPath = '/sandboxes/{sandboxId}/ports'.replace(
+            '{sandboxId}',
+            encodePath(sandboxId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'sandboxPortList',
+            models: {
+                sandboxPortList: {
+                    defaults: {
+                        total: 0,
+                        ports: [],
+                    },
+                    properties: {
+                        ports: {
+                            items: 'sandboxPort',
+                        },
+                    },
+                },
+                sandboxPort: {
+                    defaults: {
+                        port: 0,
+                        url: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
     }
 
     /**
@@ -1580,6 +1647,101 @@ export class Sandboxes {
                         cols: 0,
                         rows: 0,
                         startedAt: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Stop or start a sandbox. Stopping saves every file in the sandbox, including packages installed anywhere in it, then frees its compute. A stop answers at once with the sandbox `stopping`, and it becomes `stopped` when its files are saved; it cannot be started again until then. If the save fails, the sandbox keeps running and returns to `ready`. A stopped sandbox does not count toward your plan's running sandboxes. Starting brings it back with its files, variables and preview URLs, at a new sandbox URL. Running processes do not survive a stop. A stopped sandbox also starts by itself on the next call that runs a command, starts a process or works on its files. Calls on an existing process, and listing processes or ports, never start it: a stopped sandbox has no processes and no listening ports.
+     *
+     * @param {string} params.sandboxId - Sandbox ID.
+     * @param {string} params.status - Status to move the sandbox to: `stopped` to stop it, `ready` to start it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Sandbox>}
+     */
+    updateStatus(params: {
+        sandboxId: string;
+        status: string;
+    }): Promise<Models.Sandbox>;
+    /**
+     * Stop or start a sandbox. Stopping saves every file in the sandbox, including packages installed anywhere in it, then frees its compute. A stop answers at once with the sandbox `stopping`, and it becomes `stopped` when its files are saved; it cannot be started again until then. If the save fails, the sandbox keeps running and returns to `ready`. A stopped sandbox does not count toward your plan's running sandboxes. Starting brings it back with its files, variables and preview URLs, at a new sandbox URL. Running processes do not survive a stop. A stopped sandbox also starts by itself on the next call that runs a command, starts a process or works on its files. Calls on an existing process, and listing processes or ports, never start it: a stopped sandbox has no processes and no listening ports.
+     *
+     * @param {string} sandboxId - Sandbox ID.
+     * @param {string} status - Status to move the sandbox to: `stopped` to stop it, `ready` to start it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Sandbox>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateStatus(sandboxId: string, status: string): Promise<Models.Sandbox>;
+    updateStatus(
+        paramsOrFirst: { sandboxId: string; status: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.Sandbox> {
+        let params: { sandboxId: string; status: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                sandboxId: string;
+                status: string;
+            };
+        } else {
+            params = {
+                sandboxId: paramsOrFirst as string,
+                status: rest[0] as string,
+            };
+        }
+
+        const sandboxId = params.sandboxId;
+        const status = params.status;
+
+        if (typeof sandboxId === 'undefined' || sandboxId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "sandboxId"',
+            );
+        }
+        if (typeof status === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "status"');
+        }
+        const apiPath = '/sandboxes/{sandboxId}/status'.replace(
+            '{sandboxId}',
+            encodePath(sandboxId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'sandbox',
+            models: {
+                sandbox: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        image: '',
+                        specification: '',
+                        status: '',
+                        url: '',
+                        timeout: 0,
+                        idleTimeout: 0,
+                        storage: 0,
                     },
                 },
             },

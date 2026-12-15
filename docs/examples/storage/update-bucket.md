@@ -19,7 +19,7 @@ const result = await storage.updateBucket({
     permissions: [Permission.read(Role.any())], // optional
     fileSecurity: false, // optional
     enabled: false, // optional
-    maximumFileSize: 1, // optional
+    maximumFileSize: 0, // optional
     allowedFileExtensions: [], // optional
     compression: Compression.None, // optional
     encryption: false, // optional
