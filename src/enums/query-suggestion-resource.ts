@@ -116,6 +116,7 @@ export enum QuerySuggestionResource {
     AnalyticsProperties = 'analyticsproperties',
     AnalyticsAnnotations = 'analyticsannotations',
     AnalyticsGoals = 'analyticsgoals',
+    AiGuardrails = 'aiguardrails',
     Sandboxes = 'sandboxes',
     DedicatedDatabases = 'dedicateddatabases',
     DedicatedDatabaseConfigs = 'dedicateddatabaseconfigs',

@@ -14218,7 +14218,7 @@
                 "tags": [
                     "ai"
                 ],
-                "description": "Send messages to a model and get its answer. The model starts with the ID of the project's AI provider to send it through, as `<providerId>\/<model>`. Through a provider with the project's own API key, the provider bills its owner and Appwrite charges nothing for it. The provider ID `appwrite` needs no key: it sends the request to a model Appwrite offers itself.\n\nSend a `schema` to get the answer as JSON that follows it, or set `format` to `json` for any JSON object. The answer is checked, and small mistakes, such as a code fence around the JSON or a trailing comma, are repaired for free, without asking the model again. Set `maxRepairs` to ask the model again, with what was wrong, when the answer is still not valid.\n\nThe model can ask to call the `tools` you describe. Appwrite never runs them: run the `toolCalls` of the answer yourself, then send the conversation again with the answer as an `assistant` message and each result as a `tool` message.\n\nSet `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event.",
+                "description": "Send messages to a model and get its answer. The model starts with the ID of the project's AI provider to send it through, as `<providerId>\/<model>`. Through a provider with the project's own API key, the provider bills its owner and Appwrite charges nothing for it. The provider ID `appwrite` needs no key: it sends the request to a model Appwrite offers itself.\n\nSend a `schema` to get the answer as JSON that follows it, or set `format` to `json` for any JSON object. The answer is checked, and small mistakes, such as a code fence around the JSON or a trailing comma, are repaired for free, without asking the model again. Set `maxRepairs` to ask the model again, with what was wrong, when the answer is still not valid.\n\nThe model can ask to call the `tools` you describe. Appwrite never runs them: run the `toolCalls` of the answer yourself, then send the conversation again with the answer as an `assistant` message and each result as a `tool` message.\n\nThe guardrails of the API key that sends the request check the messages before the model and the answer after it: the ones the key names in its `guardrailIds`, in that order. A function or site that sends it with the key it runs with is checked by the `guardrailIds` of the function or site. The IDs of those that found something are in `guardrailIds`, and a guardrail that blocks the messages refuses the request before anything reaches the model. Any other request, such as one from the Console, is not checked.\n\nSet `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event. The guardrails there are when the request is sent check an `async` generation when it runs: one they block ends `failed`, with the error `ai_guardrail_blocked`.",
                 "responses": {
                     "200": {
                         "description": "AI Generation Text",
@@ -15244,6 +15244,1400 @@
                         "schema": {
                             "type": "string",
                             "example": "<GENERATION_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
+        "\/ai\/guardrails": {
+            "get": {
+                "summary": "List AI guardrails",
+                "operationId": "aiListGuardrails",
+                "tags": [
+                    "ai"
+                ],
+                "description": "List the project's guardrails, in the order they were created. Filter them with queries on `name`, `type` and `action`.",
+                "responses": {
+                    "200": {
+                        "description": "AI guardrails list",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrailList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/list-guardrails.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.read",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "queries",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, action",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "default": []
+                        },
+                        "in": "query"
+                    },
+                    {
+                        "name": "total",
+                        "description": "When set to false, the total count returned will be 0 and will not be calculated.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "example": false,
+                            "default": true
+                        },
+                        "in": "query"
+                    }
+                ]
+            }
+        },
+        "\/ai\/guardrails\/personal-data": {
+            "post": {
+                "summary": "Create AI personal data guardrail",
+                "operationId": "aiCreatePersonalDataGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Create a guardrail that finds the personal data (PII) its `personalDataTypes` name, such as emails, phone numbers and card numbers, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.\n\nA guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.\n\nA guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.",
+                "responses": {
+                    "201": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/create-personal-data-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "guardrailId": {
+                                        "description": "Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.",
+                                        "type": "string",
+                                        "example": "<GUARDRAIL_ID>"
+                                    },
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "personalDataTypes": {
+                                        "description": "Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailPersonalDataType",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "email"
+                                                    ],
+                                                    "title": "email"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "phone"
+                                                    ],
+                                                    "title": "phone"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "creditCard"
+                                                    ],
+                                                    "title": "creditCard"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "iban"
+                                                    ],
+                                                    "title": "iban"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bankAccount"
+                                                    ],
+                                                    "title": "bankAccount"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ipAddress"
+                                                    ],
+                                                    "title": "ipAddress"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "url"
+                                                    ],
+                                                    "title": "url"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "nationalId"
+                                                    ],
+                                                    "title": "nationalId"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "passport"
+                                                    ],
+                                                    "title": "passport"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "dateOfBirth"
+                                                    ],
+                                                    "title": "dateOfBirth"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ]
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `[\"input\"]`.",
+                                        "type": "array",
+                                        "default": [
+                                            "input"
+                                        ],
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "guardrailId",
+                                    "name",
+                                    "personalDataTypes",
+                                    "action"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/personal-data\/{guardrailId}": {
+            "patch": {
+                "summary": "Update AI personal data guardrail",
+                "operationId": "aiUpdatePersonalDataGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Update a personal data guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.\n\nThe change applies to the next request of every API key, function and site that names the guardrail.",
+                "responses": {
+                    "200": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/update-personal-data-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>",
+                                        "nullable": true
+                                    },
+                                    "personalDataTypes": {
+                                        "description": "Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailPersonalDataType",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "email"
+                                                    ],
+                                                    "title": "email"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "phone"
+                                                    ],
+                                                    "title": "phone"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "creditCard"
+                                                    ],
+                                                    "title": "creditCard"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "iban"
+                                                    ],
+                                                    "title": "iban"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bankAccount"
+                                                    ],
+                                                    "title": "bankAccount"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ipAddress"
+                                                    ],
+                                                    "title": "ipAddress"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "url"
+                                                    ],
+                                                    "title": "url"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "nationalId"
+                                                    ],
+                                                    "title": "nationalId"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "passport"
+                                                    ],
+                                                    "title": "passport"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "dateOfBirth"
+                                                    ],
+                                                    "title": "dateOfBirth"
+                                                }
+                                            ]
+                                        },
+                                        "nullable": true
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        },
+                                        "nullable": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/regex": {
+            "post": {
+                "summary": "Create AI regex guardrail",
+                "operationId": "aiCreateRegexGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Create a guardrail that finds what the regular expressions in its `regexPatterns` match, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.\n\nA guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.\n\nA guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.",
+                "responses": {
+                    "201": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/create-regex-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "guardrailId": {
+                                        "description": "Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.",
+                                        "type": "string",
+                                        "example": "<GUARDRAIL_ID>"
+                                    },
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "regexPatterns": {
+                                        "description": "Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ]
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `[\"input\"]`.",
+                                        "type": "array",
+                                        "default": [
+                                            "input"
+                                        ],
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "guardrailId",
+                                    "name",
+                                    "regexPatterns",
+                                    "action"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/regex\/{guardrailId}": {
+            "patch": {
+                "summary": "Update AI regex guardrail",
+                "operationId": "aiUpdateRegexGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Update a regex guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.\n\nThe change applies to the next request of every API key, function and site that names the guardrail.",
+                "responses": {
+                    "200": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/update-regex-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>",
+                                        "nullable": true
+                                    },
+                                    "regexPatterns": {
+                                        "description": "Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        },
+                                        "nullable": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/secrets": {
+            "post": {
+                "summary": "Create AI secrets guardrail",
+                "operationId": "aiCreateSecretsGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Create a guardrail that finds secrets: API keys and tokens of AWS, Stripe, GitHub, Slack, Google, OpenAI and Anthropic, JWTs, private keys, and passwords in URLs such as `postgres:\/\/user:password@host`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.\n\nA guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.\n\nA guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.",
+                "responses": {
+                    "201": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/create-secrets-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "guardrailId": {
+                                        "description": "Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.",
+                                        "type": "string",
+                                        "example": "<GUARDRAIL_ID>"
+                                    },
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ]
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `[\"input\"]`.",
+                                        "type": "array",
+                                        "default": [
+                                            "input"
+                                        ],
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "guardrailId",
+                                    "name",
+                                    "action"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/secrets\/{guardrailId}": {
+            "patch": {
+                "summary": "Update AI secrets guardrail",
+                "operationId": "aiUpdateSecretsGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Update a secrets guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.\n\nThe change applies to the next request of every API key, function and site that names the guardrail.",
+                "responses": {
+                    "200": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/update-secrets-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>",
+                                        "nullable": true
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        },
+                                        "nullable": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/words": {
+            "post": {
+                "summary": "Create AI words guardrail",
+                "operationId": "aiCreateWordsGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Create a guardrail that finds the words in its `wordsList`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.\n\nA guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.\n\nA guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.",
+                "responses": {
+                    "201": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/create-words-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "guardrailId": {
+                                        "description": "Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.",
+                                        "type": "string",
+                                        "example": "<GUARDRAIL_ID>"
+                                    },
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "wordsList": {
+                                        "description": "Words the guardrail looks for, such as `[\"Acme Cloud\", \"Globex\"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ]
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `[\"input\"]`.",
+                                        "type": "array",
+                                        "default": [
+                                            "input"
+                                        ],
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "guardrailId",
+                                    "name",
+                                    "wordsList",
+                                    "action"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/words\/{guardrailId}": {
+            "patch": {
+                "summary": "Update AI words guardrail",
+                "operationId": "aiUpdateWordsGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Update a words guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.\n\nThe change applies to the next request of every API key, function and site that names the guardrail.",
+                "responses": {
+                    "200": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/update-words-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Guardrail name. Max length: 128 chars.",
+                                        "type": "string",
+                                        "example": "<NAME>",
+                                        "nullable": true
+                                    },
+                                    "wordsList": {
+                                        "description": "Words the guardrail looks for, such as `[\"Acme Cloud\", \"Globex\"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "action": {
+                                        "description": "What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.",
+                                        "type": "string",
+                                        "example": "flag",
+                                        "title": "AIGuardrailAction",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flag"
+                                                ],
+                                                "title": "flag"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "redact"
+                                                ],
+                                                "title": "redact"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "block"
+                                                ],
+                                                "title": "block"
+                                            }
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "targets": {
+                                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.",
+                                        "type": "array",
+                                        "items": {
+                                            "title": "AIGuardrailTarget",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "input"
+                                                    ],
+                                                    "title": "input"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "output"
+                                                    ],
+                                                    "title": "output"
+                                                }
+                                            ]
+                                        },
+                                        "nullable": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/ai\/guardrails\/{guardrailId}": {
+            "get": {
+                "summary": "Get AI guardrail",
+                "operationId": "aiGetGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Get a guardrail by its ID.",
+                "responses": {
+                    "200": {
+                        "description": "AI Guardrail",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/aiGuardrail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/get-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.read",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            },
+            "delete": {
+                "summary": "Delete AI guardrail",
+                "operationId": "aiDeleteGuardrail",
+                "tags": [
+                    "ai"
+                ],
+                "description": "Delete a guardrail by its ID. It is taken off every API key, function and site that names it, so their requests are no longer checked by it.",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "guardrails",
+                    "demo": "ai\/delete-guardrail.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "ai.guardrails.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "guardrailId",
+                        "description": "Guardrail ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<GUARDRAIL_ID>"
                         },
                         "in": "path"
                     }
@@ -30469,6 +31863,13 @@
                                         "analyticsgoals"
                                     ],
                                     "title": "analytics_goals"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "aiguardrails"
+                                    ],
+                                    "title": "ai_guardrails"
                                 },
                                 {
                                     "type": "string",
@@ -50534,6 +51935,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -50691,6 +52106,14 @@
                                         "type": "string",
                                         "default": "",
                                         "example": ""
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.",
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -53762,6 +55185,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -53925,6 +55362,14 @@
                                         "description": "Enable inbound email triggering for this function. When false or omitted on create, SMTP recipients are rejected. Opt-in; default is off.",
                                         "type": "boolean",
                                         "example": false,
+                                        "nullable": true
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
                                         "nullable": true
                                     }
                                 },
@@ -79355,6 +80800,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -80463,6 +81922,20 @@
                                                         "ai.generations.write"
                                                     ],
                                                     "title": "ai.generations.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
                                                 },
                                                 {
                                                     "type": "string",
@@ -81652,6 +83125,20 @@
                                                         "ai.generations.write"
                                                     ],
                                                     "title": "ai.generations.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
                                                 },
                                                 {
                                                     "type": "string",
@@ -91540,6 +93027,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -91608,6 +93109,14 @@
                                         "type": "string",
                                         "default": "",
                                         "example": "<DESCRIPTION>"
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.",
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -92632,6 +94141,20 @@
                                                         "ai.generations.write"
                                                     ],
                                                     "title": "ai.generations.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
                                                 },
                                                 {
                                                     "type": "string",
@@ -93797,6 +95320,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -93864,6 +95401,14 @@
                                         "description": "Optional description for the key.",
                                         "type": "string",
                                         "example": "<DESCRIPTION>",
+                                        "nullable": true
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
                                         "nullable": true
                                     }
                                 },
@@ -113992,6 +115537,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -114071,6 +115630,14 @@
                                         "type": "boolean",
                                         "default": true,
                                         "example": false
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.",
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -116656,6 +118223,20 @@
                                                 {
                                                     "type": "string",
                                                     "enum": [
+                                                        "ai.guardrails.read"
+                                                    ],
+                                                    "title": "ai.guardrails.read"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ai.guardrails.write"
+                                                    ],
+                                                    "title": "ai.guardrails.write"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
                                                         "ai.providers.read"
                                                     ],
                                                     "title": "ai.providers.read"
@@ -116735,6 +118316,14 @@
                                         "description": "Report the build status on each commit for the repo linked to the site. Ignored in silent mode.",
                                         "type": "boolean",
                                         "example": false,
+                                        "nullable": true
+                                    },
+                                    "guardrailIds": {
+                                        "description": "IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
                                         "nullable": true
                                     }
                                 },
@@ -132367,6 +133956,13 @@
                                                     "ai.tokens.output"
                                                 ],
                                                 "title": "ai.tokens.output"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "ai.guardrails.hits"
+                                                ],
+                                                "title": "ai.guardrails.hits"
                                             }
                                         ]
                                     },
@@ -158959,6 +160555,17 @@
                         "description": "ID of the analytics property the site reports to. Kept when analytics is turned off, so turning it back on resumes the same property.",
                         "example": "5e5ea5c16897e",
                         "default": ""
+                    },
+                    "guardrailIds": {
+                        "type": "array",
+                        "description": "IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Empty when the site has none.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "support-bot"
+                        ],
+                        "default": []
                     }
                 },
                 "required": [
@@ -159002,7 +160609,8 @@
                     "adapter",
                     "fallbackFile",
                     "analyticsEnabled",
-                    "analyticsPropertyId"
+                    "analyticsPropertyId",
+                    "guardrailIds"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -159051,7 +160659,10 @@
                     "adapter": "static",
                     "fallbackFile": "index.html",
                     "analyticsEnabled": false,
-                    "analyticsPropertyId": "5e5ea5c16897e"
+                    "analyticsPropertyId": "5e5ea5c16897e",
+                    "guardrailIds": [
+                        "support-bot"
+                    ]
                 }
             },
             "templateSite": {
@@ -159541,6 +161152,17 @@
                         "description": "Whether inbound email (SMTP) may trigger this function. Opt-in; default is false. When disabled, recipients for this function are rejected.",
                         "example": false,
                         "default": false
+                    },
+                    "guardrailIds": {
+                        "type": "array",
+                        "description": "IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Empty when the function has none.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "support-bot"
+                        ],
+                        "default": []
                     }
                 },
                 "required": [
@@ -159581,7 +161203,8 @@
                     "providerPaths",
                     "buildSpecification",
                     "runtimeSpecification",
-                    "emailEnabled"
+                    "emailEnabled",
+                    "guardrailIds"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -159628,7 +161251,10 @@
                     ],
                     "buildSpecification": "s-1vcpu-512mb",
                     "runtimeSpecification": "s-1vcpu-512mb",
-                    "emailEnabled": false
+                    "emailEnabled": false,
+                    "guardrailIds": [
+                        "support-bot"
+                    ]
                 }
             },
             "templateFunction": {
@@ -164121,6 +165747,17 @@
                         "example": [
                             "appwrite:flutter"
                         ]
+                    },
+                    "guardrailIds": {
+                        "type": "array",
+                        "description": "IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Empty when the key has none. A key of an organization or an account never has any.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "support-bot"
+                        ],
+                        "default": []
                     }
                 },
                 "required": [
@@ -164133,7 +165770,8 @@
                     "scopes",
                     "secret",
                     "accessedAt",
-                    "sdks"
+                    "sdks",
+                    "guardrailIds"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -164145,7 +165783,10 @@
                     "scopes": "users.read",
                     "secret": "919c2d18fb5d4...a2ae413da83346ad2",
                     "accessedAt": "2020-10-15T06:38:00.000+00:00",
-                    "sdks": "appwrite:flutter"
+                    "sdks": "appwrite:flutter",
+                    "guardrailIds": [
+                        "support-bot"
+                    ]
                 }
             },
             "transfer": {
@@ -176013,11 +177654,13 @@
                     },
                     "guardrailIds": {
                         "type": "array",
-                        "description": "IDs of the guardrails that found something in the generation, each once.",
+                        "description": "IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.",
                         "items": {
                             "type": "string"
                         },
-                        "example": [],
+                        "example": [
+                            "support-emails"
+                        ],
                         "default": []
                     },
                     "content": {
@@ -176043,7 +177686,7 @@
                     },
                     "toolCalls": {
                         "type": "array",
-                        "description": "Tools the model asked to call. Appwrite never runs them: run them yourself and send each result back in a `tool` message. Empty when the answer was cut off, as a call may be incomplete then. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.",
+                        "description": "Tools the model asked to call. Appwrite never runs them: run them yourself and send each result back in a `tool` message. Empty when the answer was cut off, as a call may be incomplete then, or a guardrail blocked it. Calls a guardrail redacted are left out. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.",
                         "items": {
                             "$ref": "#\/components\/schemas\/aiToolCall"
                         },
@@ -176051,7 +177694,7 @@
                     },
                     "logprobs": {
                         "type": "array",
-                        "description": "Tokens of the answer in the order the model wrote them, each with its log probability. Empty unless the request set `logprobs`, and when the model returned none. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.",
+                        "description": "Tokens of the answer in the order the model wrote them, each with its log probability. Empty unless the request set `logprobs`, when the model returned none, and when a guardrail blocked or redacted the answer. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.",
                         "items": {
                             "$ref": "#\/components\/schemas\/aiLogprob"
                         },
@@ -176224,7 +177867,9 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [],
+                    "guardrailIds": [
+                        "support-emails"
+                    ],
                     "content": "Hello! How can I help?",
                     "reasoning": "",
                     "json": {
@@ -176342,11 +177987,13 @@
                     },
                     "guardrailIds": {
                         "type": "array",
-                        "description": "IDs of the guardrails that found something in the generation, each once.",
+                        "description": "IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.",
                         "items": {
                             "type": "string"
                         },
-                        "example": [],
+                        "example": [
+                            "support-emails"
+                        ],
                         "default": []
                     },
                     "bucketId": {
@@ -176445,7 +178092,9 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [],
+                    "guardrailIds": [
+                        "support-emails"
+                    ],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "size": "1024x1024",
@@ -176552,11 +178201,13 @@
                     },
                     "guardrailIds": {
                         "type": "array",
-                        "description": "IDs of the guardrails that found something in the generation, each once.",
+                        "description": "IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.",
                         "items": {
                             "type": "string"
                         },
-                        "example": [],
+                        "example": [
+                            "support-emails"
+                        ],
                         "default": []
                     },
                     "bucketId": {
@@ -176692,7 +178343,9 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [],
+                    "guardrailIds": [
+                        "support-emails"
+                    ],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "voice": "coral",
@@ -176802,11 +178455,13 @@
                     },
                     "guardrailIds": {
                         "type": "array",
-                        "description": "IDs of the guardrails that found something in the generation, each once.",
+                        "description": "IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.",
                         "items": {
                             "type": "string"
                         },
-                        "example": [],
+                        "example": [
+                            "support-emails"
+                        ],
                         "default": []
                     },
                     "bucketId": {
@@ -176915,7 +178570,9 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [],
+                    "guardrailIds": [
+                        "support-emails"
+                    ],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "seconds": 8,
@@ -177076,6 +178733,290 @@
                 "example": {
                     "token": " Hi",
                     "logprob": -1.42
+                }
+            },
+            "aiGuardrail": {
+                "description": "AI Guardrail",
+                "type": "object",
+                "properties": {
+                    "$id": {
+                        "type": "string",
+                        "description": "Guardrail ID.",
+                        "example": "support-emails",
+                        "default": ""
+                    },
+                    "$createdAt": {
+                        "type": "string",
+                        "description": "Guardrail creation time in ISO 8601 format.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "default": ""
+                    },
+                    "$updatedAt": {
+                        "type": "string",
+                        "description": "Guardrail update time in ISO 8601 format.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "default": ""
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Guardrail name.",
+                        "example": "Emails in support chats",
+                        "default": ""
+                    },
+                    "type": {
+                        "description": "What the guardrail looks for, in the text sent to a model and in the text of its answer: `secrets` for keys, tokens and passwords, `personalData` for personal data (PII) such as emails and card numbers, `regex` for what its patterns match, and `words` for the words of its list.",
+                        "example": "personalData",
+                        "title": "AIGuardrailType",
+                        "type": "string",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "secrets"
+                                ],
+                                "title": "secrets"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "personalData"
+                                ],
+                                "title": "personalData"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "regex"
+                                ],
+                                "title": "regex"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "words"
+                                ],
+                                "title": "words"
+                            }
+                        ]
+                    },
+                    "action": {
+                        "description": "What the guardrail does with what it finds: `flag` to only report it, `redact` to replace it, or `block` to refuse the messages or leave the answer without text. A `personalData` redaction of the messages puts a numbered placeholder such as `[EMAIL_1]` in place of each value, and the answer gets the values back.",
+                        "example": "redact",
+                        "title": "AIGuardrailAction",
+                        "type": "string",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "flag"
+                                ],
+                                "title": "flag"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "redact"
+                                ],
+                                "title": "redact"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "block"
+                                ],
+                                "title": "block"
+                            }
+                        ]
+                    },
+                    "targets": {
+                        "type": "array",
+                        "description": "Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.",
+                        "items": {
+                            "title": "AIGuardrailTarget",
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "input"
+                                    ],
+                                    "title": "input"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "output"
+                                    ],
+                                    "title": "output"
+                                }
+                            ]
+                        },
+                        "example": [
+                            "input"
+                        ],
+                        "default": []
+                    },
+                    "personalDataTypes": {
+                        "type": "array",
+                        "description": "Types of personal data (PII) a `personalData` guardrail looks for, such as `email` and `creditCard`. Empty for other types.",
+                        "items": {
+                            "title": "AIGuardrailPersonalDataType",
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "email"
+                                    ],
+                                    "title": "email"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "phone"
+                                    ],
+                                    "title": "phone"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "creditCard"
+                                    ],
+                                    "title": "creditCard"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "iban"
+                                    ],
+                                    "title": "iban"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "bankAccount"
+                                    ],
+                                    "title": "bankAccount"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "ipAddress"
+                                    ],
+                                    "title": "ipAddress"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "url"
+                                    ],
+                                    "title": "url"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "nationalId"
+                                    ],
+                                    "title": "nationalId"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "passport"
+                                    ],
+                                    "title": "passport"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "dateOfBirth"
+                                    ],
+                                    "title": "dateOfBirth"
+                                }
+                            ]
+                        },
+                        "example": [
+                            "email",
+                            "creditCard"
+                        ],
+                        "default": []
+                    },
+                    "regexPatterns": {
+                        "type": "array",
+                        "description": "Regular expressions a `regex` guardrail looks for, in PCRE syntax. Empty for other types.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [],
+                        "default": []
+                    },
+                    "wordsList": {
+                        "type": "array",
+                        "description": "Words a `words` guardrail looks for, whole and in any case. Empty for other types.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [],
+                        "default": []
+                    }
+                },
+                "required": [
+                    "$id",
+                    "$createdAt",
+                    "$updatedAt",
+                    "name",
+                    "type",
+                    "action",
+                    "targets",
+                    "personalDataTypes",
+                    "regexPatterns",
+                    "wordsList"
+                ],
+                "example": {
+                    "$id": "support-emails",
+                    "$createdAt": "2020-10-15T06:38:00.000+00:00",
+                    "$updatedAt": "2020-10-15T06:38:00.000+00:00",
+                    "name": "Emails in support chats",
+                    "type": "personalData",
+                    "action": "redact",
+                    "targets": [
+                        "input"
+                    ],
+                    "personalDataTypes": [
+                        "email",
+                        "creditCard"
+                    ],
+                    "regexPatterns": [],
+                    "wordsList": []
+                }
+            },
+            "aiGuardrailList": {
+                "description": "AI guardrails list",
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of guardrails that matched your query.",
+                        "format": "int32",
+                        "example": 5,
+                        "default": 0
+                    },
+                    "guardrails": {
+                        "type": "array",
+                        "description": "List of guardrails.",
+                        "items": {
+                            "$ref": "#\/components\/schemas\/aiGuardrail"
+                        },
+                        "example": []
+                    }
+                },
+                "required": [
+                    "total",
+                    "guardrails"
+                ],
+                "example": {
+                    "total": 5,
+                    "guardrails": ""
                 }
             },
             "analyticsProperty": {

@@ -156,6 +156,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -213,6 +214,7 @@ export class Sites {
      * @param {boolean} params.providerComments - Post a build summary on pull requests for the repo linked to the site. Commit statuses are still reported when disabled. Ignored in silent mode.
      * @param {boolean} params.providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the site. When disabled, deploy manually.
      * @param {boolean} params.providerStatuses - Report the build status on each commit for the repo linked to the site. Ignored in silent mode.
+     * @param {string[]} params.guardrailIds - IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Site>}
      */
@@ -245,6 +247,7 @@ export class Sites {
         providerComments?: boolean;
         providerDeployments?: boolean;
         providerStatuses?: boolean;
+        guardrailIds?: string[];
     }): Promise<Models.Site>;
     /**
      * Create a new site.
@@ -277,6 +280,7 @@ export class Sites {
      * @param {boolean} providerComments - Post a build summary on pull requests for the repo linked to the site. Commit statuses are still reported when disabled. Ignored in silent mode.
      * @param {boolean} providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the site. When disabled, deploy manually.
      * @param {boolean} providerStatuses - Report the build status on each commit for the repo linked to the site. Ignored in silent mode.
+     * @param {string[]} guardrailIds - IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Site>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -310,6 +314,7 @@ export class Sites {
         providerComments?: boolean,
         providerDeployments?: boolean,
         providerStatuses?: boolean,
+        guardrailIds?: string[],
     ): Promise<Models.Site>;
     create(
         paramsOrFirst:
@@ -342,6 +347,7 @@ export class Sites {
                   providerComments?: boolean;
                   providerDeployments?: boolean;
                   providerStatuses?: boolean;
+                  guardrailIds?: string[];
               }
             | string,
         ...rest: [
@@ -372,6 +378,7 @@ export class Sites {
             boolean?,
             boolean?,
             boolean?,
+            string[]?,
         ]
     ): Promise<Models.Site> {
         let params: {
@@ -403,6 +410,7 @@ export class Sites {
             providerComments?: boolean;
             providerDeployments?: boolean;
             providerStatuses?: boolean;
+            guardrailIds?: string[];
         };
 
         if (
@@ -439,6 +447,7 @@ export class Sites {
                 providerComments?: boolean;
                 providerDeployments?: boolean;
                 providerStatuses?: boolean;
+                guardrailIds?: string[];
             };
         } else {
             params = {
@@ -470,6 +479,7 @@ export class Sites {
                 providerComments: rest[24] as boolean,
                 providerDeployments: rest[25] as boolean,
                 providerStatuses: rest[26] as boolean,
+                guardrailIds: rest[27] as string[],
             };
         }
 
@@ -501,6 +511,7 @@ export class Sites {
         const providerComments = params.providerComments;
         const providerDeployments = params.providerDeployments;
         const providerStatuses = params.providerStatuses;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof siteId === 'undefined') {
             throw new AppwriteException('Missing required parameter: "siteId"');
@@ -604,6 +615,9 @@ export class Sites {
         if (typeof providerStatuses !== 'undefined') {
             apiPayload['providerStatuses'] = providerStatuses;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -657,6 +671,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -1276,6 +1291,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -1333,6 +1349,7 @@ export class Sites {
      * @param {boolean | null} params.providerComments - Post a build summary on pull requests for the repo linked to the site. Commit statuses are still reported when disabled. Ignored in silent mode.
      * @param {boolean | null} params.providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the site. When disabled, deploy manually.
      * @param {boolean | null} params.providerStatuses - Report the build status on each commit for the repo linked to the site. Ignored in silent mode.
+     * @param {string[] | null} params.guardrailIds - IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Site>}
      */
@@ -1365,6 +1382,7 @@ export class Sites {
         providerComments?: boolean | null;
         providerDeployments?: boolean | null;
         providerStatuses?: boolean | null;
+        guardrailIds?: string[] | null;
     }): Promise<Models.Site>;
     /**
      * Update site by its unique ID.
@@ -1397,6 +1415,7 @@ export class Sites {
      * @param {boolean | null} providerComments - Post a build summary on pull requests for the repo linked to the site. Commit statuses are still reported when disabled. Ignored in silent mode.
      * @param {boolean | null} providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the site. When disabled, deploy manually.
      * @param {boolean | null} providerStatuses - Report the build status on each commit for the repo linked to the site. Ignored in silent mode.
+     * @param {string[] | null} guardrailIds - IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Site>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -1430,6 +1449,7 @@ export class Sites {
         providerComments?: boolean | null,
         providerDeployments?: boolean | null,
         providerStatuses?: boolean | null,
+        guardrailIds?: string[] | null,
     ): Promise<Models.Site>;
     update(
         paramsOrFirst:
@@ -1462,6 +1482,7 @@ export class Sites {
                   providerComments?: boolean | null;
                   providerDeployments?: boolean | null;
                   providerStatuses?: boolean | null;
+                  guardrailIds?: string[] | null;
               }
             | string,
         ...rest: [
@@ -1492,6 +1513,7 @@ export class Sites {
             (boolean | null)?,
             (boolean | null)?,
             (boolean | null)?,
+            (string[] | null)?,
         ]
     ): Promise<Models.Site> {
         let params: {
@@ -1523,6 +1545,7 @@ export class Sites {
             providerComments?: boolean | null;
             providerDeployments?: boolean | null;
             providerStatuses?: boolean | null;
+            guardrailIds?: string[] | null;
         };
 
         if (
@@ -1559,6 +1582,7 @@ export class Sites {
                 providerComments?: boolean | null;
                 providerDeployments?: boolean | null;
                 providerStatuses?: boolean | null;
+                guardrailIds?: string[] | null;
             };
         } else {
             params = {
@@ -1590,6 +1614,7 @@ export class Sites {
                 providerComments: rest[24] as boolean | null,
                 providerDeployments: rest[25] as boolean | null,
                 providerStatuses: rest[26] as boolean | null,
+                guardrailIds: rest[27] as string[] | null,
             };
         }
 
@@ -1621,6 +1646,7 @@ export class Sites {
         const providerComments = params.providerComments;
         const providerDeployments = params.providerDeployments;
         const providerStatuses = params.providerStatuses;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof siteId === 'undefined' || siteId === '') {
             throw new AppwriteException('Missing required parameter: "siteId"');
@@ -1719,6 +1745,9 @@ export class Sites {
         if (typeof providerStatuses !== 'undefined') {
             apiPayload['providerStatuses'] = providerStatuses;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1772,6 +1801,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -1967,6 +1997,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -2112,6 +2143,7 @@ export class Sites {
                         buildRuntime: '',
                         analyticsEnabled: false,
                         analyticsPropertyId: '',
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {

@@ -154,6 +154,7 @@ export class Functions {
                         buildSpecification: 's-1vcpu-512mb',
                         runtimeSpecification: 's-1vcpu-512mb',
                         emailEnabled: false,
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -211,6 +212,7 @@ export class Functions {
      * @param {boolean} params.providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the function. When disabled, deploy manually.
      * @param {boolean} params.providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} params.framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
+     * @param {string[]} params.guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      */
@@ -243,6 +245,7 @@ export class Functions {
         providerDeployments?: boolean;
         providerStatuses?: boolean;
         framework?: string;
+        guardrailIds?: string[];
     }): Promise<Models.Function>;
     /**
      * Create a new function. You can pass a list of [permissions](https://appwrite.io/docs/permissions) to allow different project users or team with access to execute the function using the client API.
@@ -275,6 +278,7 @@ export class Functions {
      * @param {boolean} providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the function. When disabled, deploy manually.
      * @param {boolean} providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
+     * @param {string[]} guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -308,6 +312,7 @@ export class Functions {
         providerDeployments?: boolean,
         providerStatuses?: boolean,
         framework?: string,
+        guardrailIds?: string[],
     ): Promise<Models.Function>;
     create(
         paramsOrFirst:
@@ -340,6 +345,7 @@ export class Functions {
                   providerDeployments?: boolean;
                   providerStatuses?: boolean;
                   framework?: string;
+                  guardrailIds?: string[];
               }
             | string,
         ...rest: [
@@ -370,6 +376,7 @@ export class Functions {
             boolean?,
             boolean?,
             string?,
+            string[]?,
         ]
     ): Promise<Models.Function> {
         let params: {
@@ -401,6 +408,7 @@ export class Functions {
             providerDeployments?: boolean;
             providerStatuses?: boolean;
             framework?: string;
+            guardrailIds?: string[];
         };
 
         if (
@@ -437,6 +445,7 @@ export class Functions {
                 providerDeployments?: boolean;
                 providerStatuses?: boolean;
                 framework?: string;
+                guardrailIds?: string[];
             };
         } else {
             params = {
@@ -468,6 +477,7 @@ export class Functions {
                 providerDeployments: rest[24] as boolean,
                 providerStatuses: rest[25] as boolean,
                 framework: rest[26] as string,
+                guardrailIds: rest[27] as string[],
             };
         }
 
@@ -499,6 +509,7 @@ export class Functions {
         const providerDeployments = params.providerDeployments;
         const providerStatuses = params.providerStatuses;
         const framework = params.framework;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof functionId === 'undefined') {
             throw new AppwriteException(
@@ -599,6 +610,9 @@ export class Functions {
         if (typeof framework !== 'undefined') {
             apiPayload['framework'] = framework;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -651,6 +665,7 @@ export class Functions {
                         buildSpecification: 's-1vcpu-512mb',
                         runtimeSpecification: 's-1vcpu-512mb',
                         emailEnabled: false,
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -1361,6 +1376,7 @@ export class Functions {
                         buildSpecification: 's-1vcpu-512mb',
                         runtimeSpecification: 's-1vcpu-512mb',
                         emailEnabled: false,
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -1419,6 +1435,7 @@ export class Functions {
      * @param {boolean | null} params.providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string | null} params.framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Set to an empty string for a function written for the Appwrite runtime.
      * @param {boolean | null} params.emailEnabled - Enable inbound email triggering for this function. When false or omitted on create, SMTP recipients are rejected. Opt-in; default is off.
+     * @param {string[] | null} params.guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      */
@@ -1452,6 +1469,7 @@ export class Functions {
         providerStatuses?: boolean | null;
         framework?: string | null;
         emailEnabled?: boolean | null;
+        guardrailIds?: string[] | null;
     }): Promise<Models.Function>;
     /**
      * Update function by its unique ID.
@@ -1485,6 +1503,7 @@ export class Functions {
      * @param {boolean | null} providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string | null} framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Set to an empty string for a function written for the Appwrite runtime.
      * @param {boolean | null} emailEnabled - Enable inbound email triggering for this function. When false or omitted on create, SMTP recipients are rejected. Opt-in; default is off.
+     * @param {string[] | null} guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -1519,6 +1538,7 @@ export class Functions {
         providerStatuses?: boolean | null,
         framework?: string | null,
         emailEnabled?: boolean | null,
+        guardrailIds?: string[] | null,
     ): Promise<Models.Function>;
     update(
         paramsOrFirst:
@@ -1552,6 +1572,7 @@ export class Functions {
                   providerStatuses?: boolean | null;
                   framework?: string | null;
                   emailEnabled?: boolean | null;
+                  guardrailIds?: string[] | null;
               }
             | string,
         ...rest: [
@@ -1583,6 +1604,7 @@ export class Functions {
             (boolean | null)?,
             (string | null)?,
             (boolean | null)?,
+            (string[] | null)?,
         ]
     ): Promise<Models.Function> {
         let params: {
@@ -1615,6 +1637,7 @@ export class Functions {
             providerStatuses?: boolean | null;
             framework?: string | null;
             emailEnabled?: boolean | null;
+            guardrailIds?: string[] | null;
         };
 
         if (
@@ -1652,6 +1675,7 @@ export class Functions {
                 providerStatuses?: boolean | null;
                 framework?: string | null;
                 emailEnabled?: boolean | null;
+                guardrailIds?: string[] | null;
             };
         } else {
             params = {
@@ -1684,6 +1708,7 @@ export class Functions {
                 providerStatuses: rest[25] as boolean | null,
                 framework: rest[26] as string | null,
                 emailEnabled: rest[27] as boolean | null,
+                guardrailIds: rest[28] as string[] | null,
             };
         }
 
@@ -1716,6 +1741,7 @@ export class Functions {
         const providerStatuses = params.providerStatuses;
         const framework = params.framework;
         const emailEnabled = params.emailEnabled;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof functionId === 'undefined' || functionId === '') {
             throw new AppwriteException(
@@ -1814,6 +1840,9 @@ export class Functions {
         if (typeof emailEnabled !== 'undefined') {
             apiPayload['emailEnabled'] = emailEnabled;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1866,6 +1895,7 @@ export class Functions {
                         buildSpecification: 's-1vcpu-512mb',
                         runtimeSpecification: 's-1vcpu-512mb',
                         emailEnabled: false,
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
@@ -2067,6 +2097,7 @@ export class Functions {
                         buildSpecification: 's-1vcpu-512mb',
                         runtimeSpecification: 's-1vcpu-512mb',
                         emailEnabled: false,
+                        guardrailIds: [],
                     },
                     properties: {
                         vars: {
