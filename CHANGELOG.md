@@ -3,6 +3,7 @@
 ## 26.0.0
 
 * Breaking: Removed `image` from `sandboxes.create` and the `SandboxImage` enum, so positional calls passing later arguments shift
+* Breaking: `functions.update` takes `framework` before `emailEnabled`, so positional calls passing `emailEnabled` shift
 * Added: `ai` service to generate text, images, speech and video, and to manage AI providers and models
 * Added: `ai.createTextGenerationStream`, which streams the answer; read its events with `for await`
 * Added: `client.stream()` and the `StreamEvent` type for server-sent events
@@ -58,7 +59,7 @@
 * Added: `sandboxes` service to create, list, get and delete sandboxes, run executions and processes, and manage their files, with the `Sandbox*` models and the `SandboxImage` enum
 * Added: the `AIRegion` enum, `ai.generations.*` and `sandboxes.*` key scopes, `ProjectPolicyId.Aidata`, AI usage metrics on `UsageEventMetric`, and more metrics on `AlertMetric`
 * Updated: `page` and `perPage` on `Query` must be integers
-* Updated: requests send `X-Appwrite-Response-Format: 2.7.5`
+* Updated: requests send `X-Appwrite-Response-Format: 2.8.0`
 
 ## 24.0.0
 
