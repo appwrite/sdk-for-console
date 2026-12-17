@@ -1,5 +1,16 @@
 # Change Log
 
+## 26.1.0
+
+* Added: AI guardrails, which flag, redact or block what they find in the text sent to a model and in its answer
+* Added: `ai.createSecretsGuardrail`, `createPersonalDataGuardrail`, `createRegexGuardrail` and `createWordsGuardrail`, and an update method for each
+* Added: `ai.listGuardrails`, `getGuardrail` and `deleteGuardrail`
+* Added: `guardrailIds` on the create and update methods of `functions` and `sites`, and on `project.createKey` and `project.updateKey`
+* Added: `AiGuardrail` and `AiGuardrailList` models, and `guardrailIds` on `Function`, `Site` and `Key`
+* Added: `AIGuardrailType`, `AIGuardrailAction`, `AIGuardrailTarget` and `AIGuardrailPersonalDataType` enums
+* Added: `AiGuardrailsRead` and `AiGuardrailsWrite` on `ProjectKeyScopes`
+* Added: `AiGuardrails` on `QuerySuggestionResource`, and `AiGuardrailsHits` on `UsageEventMetric`
+
 ## 26.0.0
 
 * Breaking: Removed `image` from `sandboxes.create` and the `SandboxImage` enum, so positional calls passing later arguments shift

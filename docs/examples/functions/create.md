@@ -41,6 +41,7 @@ const result = await functions.create({
     providerDeployments: false, // optional
     providerStatuses: false, // optional
     framework: undefined, // optional
+    guardrailIds: [], // optional
 });
 
 console.log(result);

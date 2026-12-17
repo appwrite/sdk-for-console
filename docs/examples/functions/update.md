@@ -42,6 +42,7 @@ const result = await functions.update({
     providerStatuses: false, // optional
     framework: undefined, // optional
     emailEnabled: false, // optional
+    guardrailIds: [], // optional
 });
 
 console.log(result);

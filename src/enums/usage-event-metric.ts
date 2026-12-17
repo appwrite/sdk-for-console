@@ -69,4 +69,5 @@ export enum UsageEventMetric {
     AiTokensInput = 'ai.tokens.input',
     AiTokensInputCached = 'ai.tokens.input.cached',
     AiTokensOutput = 'ai.tokens.output',
+    AiGuardrailsHits = 'ai.guardrails.hits',
 }

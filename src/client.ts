@@ -514,7 +514,7 @@ class Client {
         'x-sdk-name': 'Console',
         'x-sdk-platform': 'console',
         'x-sdk-language': 'web',
-        'x-sdk-version': '26.0.0',
+        'x-sdk-version': '26.1.0',
         'X-Appwrite-Response-Format': '2.8.0',
     };
 

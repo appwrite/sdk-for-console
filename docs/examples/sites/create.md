@@ -43,6 +43,7 @@ const result = await sites.create({
     providerComments: false, // optional
     providerDeployments: false, // optional
     providerStatuses: false, // optional
+    guardrailIds: [], // optional
 });
 
 console.log(result);

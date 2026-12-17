@@ -53,6 +53,10 @@ import { AIImageQuality } from './enums/ai-image-quality';
 import { AISpeechFormat } from './enums/ai-speech-format';
 import { AIVideoResolution } from './enums/ai-video-resolution';
 import { AIVideoAspectRatio } from './enums/ai-video-aspect-ratio';
+import { AIGuardrailType } from './enums/ai-guardrail-type';
+import { AIGuardrailAction } from './enums/ai-guardrail-action';
+import { AIGuardrailTarget } from './enums/ai-guardrail-target';
+import { AIGuardrailPersonalDataType } from './enums/ai-guardrail-personal-data-type';
 import { AnalyticsPropertyType } from './enums/analytics-property-type';
 import { BillingPlanGroup } from './enums/billing-plan-group';
 import { SsoDomainStatus } from './enums/sso-domain-status';
@@ -4895,6 +4899,10 @@ export namespace Models {
          * ID of the analytics property the site reports to. Kept when analytics is turned off, so turning it back on resumes the same property.
          */
         analyticsPropertyId: string;
+        /**
+         * IDs of the AI guardrails that check what this site sends to a model and what it gets back, in the order they run. Empty when the site has none.
+         */
+        guardrailIds: string[];
     };
 
     /**
@@ -5161,6 +5169,10 @@ export namespace Models {
          * Whether inbound email (SMTP) may trigger this function. Opt-in; default is false. When disabled, recipients for this function are rejected.
          */
         emailEnabled: boolean;
+        /**
+         * IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Empty when the function has none.
+         */
+        guardrailIds: string[];
     };
 
     /**
@@ -6635,6 +6647,10 @@ export namespace Models {
          * List of SDK user agents that used this key.
          */
         sdks: string[];
+        /**
+         * IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Empty when the key has none. A key of an organization or an account never has any.
+         */
+        guardrailIds: string[];
     };
 
     /**
@@ -11932,7 +11948,7 @@ export namespace Models {
          */
         apiKeyId: string;
         /**
-         * IDs of the guardrails that found something in the generation, each once.
+         * IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.
          */
         guardrailIds: string[];
         /**
@@ -11948,11 +11964,11 @@ export namespace Models {
          */
         json?: object | null;
         /**
-         * Tools the model asked to call. Appwrite never runs them: run them yourself and send each result back in a `tool` message. Empty when the answer was cut off, as a call may be incomplete then. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         * Tools the model asked to call. Appwrite never runs them: run them yourself and send each result back in a `tool` message. Empty when the answer was cut off, as a call may be incomplete then, or a guardrail blocked it. Calls a guardrail redacted are left out. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
          */
         toolCalls: AiToolCall[];
         /**
-         * Tokens of the answer in the order the model wrote them, each with its log probability. Empty unless the request set `logprobs`, and when the model returned none. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         * Tokens of the answer in the order the model wrote them, each with its log probability. Empty unless the request set `logprobs`, when the model returned none, and when a guardrail blocked or redacted the answer. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
          */
         logprobs: AiLogprob[];
         /**
@@ -12042,7 +12058,7 @@ export namespace Models {
          */
         apiKeyId: string;
         /**
-         * IDs of the guardrails that found something in the generation, each once.
+         * IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.
          */
         guardrailIds: string[];
         /**
@@ -12116,7 +12132,7 @@ export namespace Models {
          */
         apiKeyId: string;
         /**
-         * IDs of the guardrails that found something in the generation, each once.
+         * IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.
          */
         guardrailIds: string[];
         /**
@@ -12202,7 +12218,7 @@ export namespace Models {
          */
         apiKeyId: string;
         /**
-         * IDs of the guardrails that found something in the generation, each once.
+         * IDs of the guardrails that found something in the messages or in the answer of a text generation, whatever their action, each once, in the order they ran. A guardrail does one check, so its ID says what was found. They are among the guardrails of the API key, function or site that asked for the generation. Empty when none did, when no guardrails check who asked, such as the Console, and for image, speech and video generations, which guardrails don't check. What they found is never logged.
          */
         guardrailIds: string[];
         /**
@@ -12298,6 +12314,66 @@ export namespace Models {
          * Log probability of the token.
          */
         logprob: number;
+    };
+
+    /**
+     * AI Guardrail
+     */
+    export type AiGuardrail = {
+        /**
+         * Guardrail ID.
+         */
+        $id: string;
+        /**
+         * Guardrail creation time in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Guardrail update time in ISO 8601 format.
+         */
+        $updatedAt: string;
+        /**
+         * Guardrail name.
+         */
+        name: string;
+        /**
+         * What the guardrail looks for, in the text sent to a model and in the text of its answer: `secrets` for keys, tokens and passwords, `personalData` for personal data (PII) such as emails and card numbers, `regex` for what its patterns match, and `words` for the words of its list.
+         */
+        type: AIGuardrailType;
+        /**
+         * What the guardrail does with what it finds: `flag` to only report it, `redact` to replace it, or `block` to refuse the messages or leave the answer without text. A `personalData` redaction of the messages puts a numbered placeholder such as `[EMAIL_1]` in place of each value, and the answer gets the values back.
+         */
+        action: AIGuardrailAction;
+        /**
+         * Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+         */
+        targets: AIGuardrailTarget[];
+        /**
+         * Types of personal data (PII) a `personalData` guardrail looks for, such as `email` and `creditCard`. Empty for other types.
+         */
+        personalDataTypes: AIGuardrailPersonalDataType[];
+        /**
+         * Regular expressions a `regex` guardrail looks for, in PCRE syntax. Empty for other types.
+         */
+        regexPatterns: string[];
+        /**
+         * Words a `words` guardrail looks for, whole and in any case. Empty for other types.
+         */
+        wordsList: string[];
+    };
+
+    /**
+     * AI guardrails list
+     */
+    export type AiGuardrailList = {
+        /**
+         * Total number of guardrails that matched your query.
+         */
+        total: number;
+        /**
+         * List of guardrails.
+         */
+        guardrails: AiGuardrail[];
     };
 
     /**

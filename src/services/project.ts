@@ -873,6 +873,7 @@ export class Project {
                         secret: '',
                         accessedAt: '',
                         sdks: [],
+                        guardrailIds: [],
                     },
                 },
             },
@@ -891,6 +892,7 @@ export class Project {
      * @param {ProjectKeyScopes[]} params.scopes - Key scopes list. Maximum of 200 scopes are allowed.
      * @param {string | null} params.expire - Expiration time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Use null for unlimited expiration.
      * @param {string} params.description - Optional description for the key.
+     * @param {string[]} params.guardrailIds - IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Key>}
      */
@@ -900,6 +902,7 @@ export class Project {
         scopes: ProjectKeyScopes[];
         expire?: string | null;
         description?: string;
+        guardrailIds?: string[];
     }): Promise<Models.Key>;
     /**
      * Create a new API key. It's recommended to have multiple API keys with strict scopes for separate functions within your project.
@@ -911,6 +914,7 @@ export class Project {
      * @param {ProjectKeyScopes[]} scopes - Key scopes list. Maximum of 200 scopes are allowed.
      * @param {string | null} expire - Expiration time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Use null for unlimited expiration.
      * @param {string} description - Optional description for the key.
+     * @param {string[]} guardrailIds - IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Key>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -921,6 +925,7 @@ export class Project {
         scopes: ProjectKeyScopes[],
         expire?: string | null,
         description?: string,
+        guardrailIds?: string[],
     ): Promise<Models.Key>;
     createKey(
         paramsOrFirst:
@@ -930,9 +935,16 @@ export class Project {
                   scopes: ProjectKeyScopes[];
                   expire?: string | null;
                   description?: string;
+                  guardrailIds?: string[];
               }
             | string,
-        ...rest: [string?, ProjectKeyScopes[]?, (string | null)?, string?]
+        ...rest: [
+            string?,
+            ProjectKeyScopes[]?,
+            (string | null)?,
+            string?,
+            string[]?,
+        ]
     ): Promise<Models.Key> {
         let params: {
             keyId: string;
@@ -940,6 +952,7 @@ export class Project {
             scopes: ProjectKeyScopes[];
             expire?: string | null;
             description?: string;
+            guardrailIds?: string[];
         };
 
         if (
@@ -953,6 +966,7 @@ export class Project {
                 scopes: ProjectKeyScopes[];
                 expire?: string | null;
                 description?: string;
+                guardrailIds?: string[];
             };
         } else {
             params = {
@@ -961,6 +975,7 @@ export class Project {
                 scopes: rest[1] as ProjectKeyScopes[],
                 expire: rest[2] as string | null,
                 description: rest[3] as string,
+                guardrailIds: rest[4] as string[],
             };
         }
 
@@ -969,6 +984,7 @@ export class Project {
         const scopes = params.scopes;
         const expire = params.expire;
         const description = params.description;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof keyId === 'undefined') {
             throw new AppwriteException('Missing required parameter: "keyId"');
@@ -996,6 +1012,9 @@ export class Project {
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1020,6 +1039,7 @@ export class Project {
                         secret: '',
                         accessedAt: '',
                         sdks: [],
+                        guardrailIds: [],
                     },
                 },
             },
@@ -1198,6 +1218,7 @@ export class Project {
                         secret: '',
                         accessedAt: '',
                         sdks: [],
+                        guardrailIds: [],
                     },
                 },
             },
@@ -1214,6 +1235,7 @@ export class Project {
      * @param {ProjectKeyScopes[]} params.scopes - Key scopes list. Maximum of 200 scopes are allowed.
      * @param {string | null} params.expire - Expiration time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Use null for unlimited expiration.
      * @param {string | null} params.description - Optional description for the key.
+     * @param {string[] | null} params.guardrailIds - IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Key>}
      */
@@ -1223,6 +1245,7 @@ export class Project {
         scopes: ProjectKeyScopes[];
         expire?: string | null;
         description?: string | null;
+        guardrailIds?: string[] | null;
     }): Promise<Models.Key>;
     /**
      * Update a key by its unique ID. Use this endpoint to update the name, scopes, or expiration time of an API key.
@@ -1232,6 +1255,7 @@ export class Project {
      * @param {ProjectKeyScopes[]} scopes - Key scopes list. Maximum of 200 scopes are allowed.
      * @param {string | null} expire - Expiration time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Use null for unlimited expiration.
      * @param {string | null} description - Optional description for the key.
+     * @param {string[] | null} guardrailIds - IDs of the AI guardrails that check what a request with this key sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed. Leave it out to keep the guardrails there are, and send an empty array to remove them all.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Key>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -1242,6 +1266,7 @@ export class Project {
         scopes: ProjectKeyScopes[],
         expire?: string | null,
         description?: string | null,
+        guardrailIds?: string[] | null,
     ): Promise<Models.Key>;
     updateKey(
         paramsOrFirst:
@@ -1251,6 +1276,7 @@ export class Project {
                   scopes: ProjectKeyScopes[];
                   expire?: string | null;
                   description?: string | null;
+                  guardrailIds?: string[] | null;
               }
             | string,
         ...rest: [
@@ -1258,6 +1284,7 @@ export class Project {
             ProjectKeyScopes[]?,
             (string | null)?,
             (string | null)?,
+            (string[] | null)?,
         ]
     ): Promise<Models.Key> {
         let params: {
@@ -1266,6 +1293,7 @@ export class Project {
             scopes: ProjectKeyScopes[];
             expire?: string | null;
             description?: string | null;
+            guardrailIds?: string[] | null;
         };
 
         if (
@@ -1279,6 +1307,7 @@ export class Project {
                 scopes: ProjectKeyScopes[];
                 expire?: string | null;
                 description?: string | null;
+                guardrailIds?: string[] | null;
             };
         } else {
             params = {
@@ -1287,6 +1316,7 @@ export class Project {
                 scopes: rest[1] as ProjectKeyScopes[],
                 expire: rest[2] as string | null,
                 description: rest[3] as string | null,
+                guardrailIds: rest[4] as string[] | null,
             };
         }
 
@@ -1295,6 +1325,7 @@ export class Project {
         const scopes = params.scopes;
         const expire = params.expire;
         const description = params.description;
+        const guardrailIds = params.guardrailIds;
 
         if (typeof keyId === 'undefined' || keyId === '') {
             throw new AppwriteException('Missing required parameter: "keyId"');
@@ -1322,6 +1353,9 @@ export class Project {
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
+        if (typeof guardrailIds !== 'undefined') {
+            apiPayload['guardrailIds'] = guardrailIds;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1346,6 +1380,7 @@ export class Project {
                         secret: '',
                         accessedAt: '',
                         sdks: [],
+                        guardrailIds: [],
                     },
                 },
             },

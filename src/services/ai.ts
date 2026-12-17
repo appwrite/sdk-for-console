@@ -16,6 +16,9 @@ import { AITextVerbosity } from '../enums/ai-text-verbosity';
 import { AIReasoningEffort } from '../enums/ai-reasoning-effort';
 import { AIVideoResolution } from '../enums/ai-video-resolution';
 import { AIVideoAspectRatio } from '../enums/ai-video-aspect-ratio';
+import { AIGuardrailPersonalDataType } from '../enums/ai-guardrail-personal-data-type';
+import { AIGuardrailAction } from '../enums/ai-guardrail-action';
+import { AIGuardrailTarget } from '../enums/ai-guardrail-target';
 import { AIRegion } from '../enums/ai-region';
 export class Ai {
     client: Client;
@@ -570,7 +573,9 @@ export class Ai {
      *
      * The model can ask to call the `tools` you describe. Appwrite never runs them: run the `toolCalls` of the answer yourself, then send the conversation again with the answer as an `assistant` message and each result as a `tool` message.
      *
-     * Set `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event.
+     * The guardrails of the API key that sends the request check the messages before the model and the answer after it: the ones the key names in its `guardrailIds`, in that order. A function or site that sends it with the key it runs with is checked by the `guardrailIds` of the function or site. The IDs of those that found something are in `guardrailIds`, and a guardrail that blocks the messages refuses the request before anything reaches the model. Any other request, such as one from the Console, is not checked.
+     *
+     * Set `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event. The guardrails there are when the request is sent check an `async` generation when it runs: one they block ends `failed`, with the error `ai_guardrail_blocked`.
      *
      * @param {string} params.model - Provider ID and model as `<providerId>/<model>`, such as `anthropic/claude-sonnet-5-5` or `openai/gpt-6.1-terra`. Everything after the first `/` goes to the provider as it is, so through an OpenRouter provider the model is one of OpenRouter's IDs: `openrouter/anthropic/claude-sonnet-5.5`. Without a key of your own, use one of the models Appwrite offers under `appwrite/`, such as `appwrite/gpt-5.2`.
      * @param {object[]} params.messages - Conversation so far, oldest first. Each message has a `role` (`system`, `user`, `assistant` or `tool`) and its `content`: a string, or a list of parts. A part is text, as `{"type": "text", "text": "Hello!"}`, or, in user messages, an image, as `{"type": "image", "url": "https://..."}`, a file, as `{"type": "file", "url": "data:application/pdf;base64,..."}` with an optional `name`, audio, as `{"type": "audio", "url": "data:audio/wav;base64,..."}`, or a video, as `{"type": "video", "url": "https://..."}`. An image `url` is an HTTPS URL the model's provider can fetch, such as the URL of a Storage file with a file token, or a `data:` URL with the image in base64. A request takes up to 20 images, as PNG, JPEG, WebP or GIF, and up to 5 MB each in a data URL. A file is a PDF, or a text file such as CSV, JSON or Markdown, which the model gets as text. Audio is WAV or MP3. Files and audio come in a `data:` URL only, up to 8 MB each, and a request takes up to 20 files and 20 audio clips. A video is MP4, MPEG, MOV or WebM, by HTTPS URL or in a `data:` URL up to 8 MB, and a request takes up to 10. Not every model reads PDFs, audio or video: some refuse them. An `assistant` message can carry the `toolCalls` the model made, and a `tool` message is the result of the one its `toolCallId` names, with its `content` as a string.
@@ -638,7 +643,9 @@ export class Ai {
      *
      * The model can ask to call the `tools` you describe. Appwrite never runs them: run the `toolCalls` of the answer yourself, then send the conversation again with the answer as an `assistant` message and each result as a `tool` message.
      *
-     * Set `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event.
+     * The guardrails of the API key that sends the request check the messages before the model and the answer after it: the ones the key names in its `guardrailIds`, in that order. A function or site that sends it with the key it runs with is checked by the `guardrailIds` of the function or site. The IDs of those that found something are in `guardrailIds`, and a guardrail that blocks the messages refuses the request before anything reaches the model. Any other request, such as one from the Console, is not checked.
+     *
+     * Set `async` to `true` to get the generation right away, with status code 202 and `status` set to `processing`, while it runs in the background. Get its answer with `getGeneration` once its `status` is `completed`, or listen to the `generations.[generationId].update` event. The guardrails there are when the request is sent check an `async` generation when it runs: one they block ends `failed`, with the error `ai_guardrail_blocked`.
      *
      * @param {string} model - Provider ID and model as `<providerId>/<model>`, such as `anthropic/claude-sonnet-5-5` or `openai/gpt-6.1-terra`. Everything after the first `/` goes to the provider as it is, so through an OpenRouter provider the model is one of OpenRouter's IDs: `openrouter/anthropic/claude-sonnet-5.5`. Without a key of your own, use one of the models Appwrite offers under `appwrite/`, such as `appwrite/gpt-5.2`.
      * @param {object[]} messages - Conversation so far, oldest first. Each message has a `role` (`system`, `user`, `assistant` or `tool`) and its `content`: a string, or a list of parts. A part is text, as `{"type": "text", "text": "Hello!"}`, or, in user messages, an image, as `{"type": "image", "url": "https://..."}`, a file, as `{"type": "file", "url": "data:application/pdf;base64,..."}` with an optional `name`, audio, as `{"type": "audio", "url": "data:audio/wav;base64,..."}`, or a video, as `{"type": "video", "url": "https://..."}`. An image `url` is an HTTPS URL the model's provider can fetch, such as the URL of a Storage file with a file token, or a `data:` URL with the image in base64. A request takes up to 20 images, as PNG, JPEG, WebP or GIF, and up to 5 MB each in a data URL. A file is a PDF, or a text file such as CSV, JSON or Markdown, which the model gets as text. Audio is WAV or MP3. Files and audio come in a `data:` URL only, up to 8 MB each, and a request takes up to 20 files and 20 audio clips. A video is MP4, MPEG, MOV or WebM, by HTTPS URL or in a `data:` URL up to 8 MB, and a request takes up to 10. Not every model reads PDFs, audio or video: some refuse them. An `assistant` message can carry the `toolCalls` the model made, and a `tool` message is the result of the one its `toolCallId` names, with its `content` as a string.
@@ -1774,6 +1781,1420 @@ export class Ai {
         const apiPath = '/ai/generations/{generationId}'.replace(
             '{generationId}',
             encodePath(generationId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * List the project's guardrails, in the order they were created. Filter them with queries on `name`, `type` and `action`.
+     *
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, action
+     * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrailList>}
+     */
+    listGuardrails(params?: {
+        queries?: string[];
+        total?: boolean;
+    }): Promise<Models.AiGuardrailList>;
+    /**
+     * List the project's guardrails, in the order they were created. Filter them with queries on `name`, `type` and `action`.
+     *
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, action
+     * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrailList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listGuardrails(
+        queries?: string[],
+        total?: boolean,
+    ): Promise<Models.AiGuardrailList>;
+    listGuardrails(
+        paramsOrFirst?: { queries?: string[]; total?: boolean } | string[],
+        ...rest: [boolean?]
+    ): Promise<Models.AiGuardrailList> {
+        let params: { queries?: string[]; total?: boolean };
+
+        if (
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
+            (paramsOrFirst &&
+                typeof paramsOrFirst === 'object' &&
+                !Array.isArray(paramsOrFirst))
+        ) {
+            params = (paramsOrFirst || {}) as {
+                queries?: string[];
+                total?: boolean;
+            };
+        } else {
+            params = {
+                queries: paramsOrFirst as string[],
+                total: rest[0] as boolean,
+            };
+        }
+
+        const queries = params.queries;
+        const total = params.total;
+
+        const apiPath = '/ai/guardrails';
+        const apiPayload: Payload = {};
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
+        }
+        if (typeof total !== 'undefined') {
+            apiPayload['total'] = total;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrailList',
+            models: {
+                aiGuardrailList: {
+                    defaults: {
+                        total: 0,
+                        guardrails: [],
+                    },
+                    properties: {
+                        guardrails: {
+                            items: 'aiGuardrail',
+                        },
+                    },
+                },
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a guardrail that finds the personal data (PII) its `personalDataTypes` name, such as emails, phone numbers and card numbers, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} params.guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} params.name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailPersonalDataType[]} params.personalDataTypes - Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.
+     * @param {AIGuardrailAction} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.
+     * @param {AIGuardrailTarget[]} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    createPersonalDataGuardrail(params: {
+        guardrailId: string;
+        name: string;
+        personalDataTypes: AIGuardrailPersonalDataType[];
+        action: AIGuardrailAction;
+        targets?: AIGuardrailTarget[];
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Create a guardrail that finds the personal data (PII) its `personalDataTypes` name, such as emails, phone numbers and card numbers, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailPersonalDataType[]} personalDataTypes - Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.
+     * @param {AIGuardrailAction} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.
+     * @param {AIGuardrailTarget[]} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createPersonalDataGuardrail(
+        guardrailId: string,
+        name: string,
+        personalDataTypes: AIGuardrailPersonalDataType[],
+        action: AIGuardrailAction,
+        targets?: AIGuardrailTarget[],
+    ): Promise<Models.AiGuardrail>;
+    createPersonalDataGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name: string;
+                  personalDataTypes: AIGuardrailPersonalDataType[];
+                  action: AIGuardrailAction;
+                  targets?: AIGuardrailTarget[];
+              }
+            | string,
+        ...rest: [
+            string?,
+            AIGuardrailPersonalDataType[]?,
+            AIGuardrailAction?,
+            AIGuardrailTarget[]?,
+        ]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name: string;
+            personalDataTypes: AIGuardrailPersonalDataType[];
+            action: AIGuardrailAction;
+            targets?: AIGuardrailTarget[];
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name: string;
+                personalDataTypes: AIGuardrailPersonalDataType[];
+                action: AIGuardrailAction;
+                targets?: AIGuardrailTarget[];
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string,
+                personalDataTypes: rest[1] as AIGuardrailPersonalDataType[],
+                action: rest[2] as AIGuardrailAction,
+                targets: rest[3] as AIGuardrailTarget[],
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const personalDataTypes = params.personalDataTypes;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof personalDataTypes === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "personalDataTypes"',
+            );
+        }
+        if (typeof action === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "action"');
+        }
+        const apiPath = '/ai/guardrails/personal-data';
+        const apiPayload: Payload = {};
+        if (typeof guardrailId !== 'undefined') {
+            apiPayload['guardrailId'] = guardrailId;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof personalDataTypes !== 'undefined') {
+            apiPayload['personalDataTypes'] = personalDataTypes;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update a personal data guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @param {string | null} params.name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailPersonalDataType[] | null} params.personalDataTypes - Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.
+     * @param {AIGuardrailAction | null} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.
+     * @param {AIGuardrailTarget[] | null} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    updatePersonalDataGuardrail(params: {
+        guardrailId: string;
+        name?: string | null;
+        personalDataTypes?: AIGuardrailPersonalDataType[] | null;
+        action?: AIGuardrailAction | null;
+        targets?: AIGuardrailTarget[] | null;
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Update a personal data guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @param {string | null} name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailPersonalDataType[] | null} personalDataTypes - Types of personal data (PII) the guardrail looks for: `email`, `phone`, `creditCard`, `iban`, `bankAccount`, `ipAddress`, `url`, `nationalId`, `passport` and `dateOfBirth`, each found by its shape. Values with a check of their own, such as card numbers and IBANs, are found only when they pass it. At least one.
+     * @param {AIGuardrailAction | null} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction of the messages keeps the data from the model: it sees a numbered placeholder such as `[EMAIL_1]`, and the answer gets the value back. In the answer, a placeholder such as `[EMAIL]`.
+     * @param {AIGuardrailTarget[] | null} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updatePersonalDataGuardrail(
+        guardrailId: string,
+        name?: string | null,
+        personalDataTypes?: AIGuardrailPersonalDataType[] | null,
+        action?: AIGuardrailAction | null,
+        targets?: AIGuardrailTarget[] | null,
+    ): Promise<Models.AiGuardrail>;
+    updatePersonalDataGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name?: string | null;
+                  personalDataTypes?: AIGuardrailPersonalDataType[] | null;
+                  action?: AIGuardrailAction | null;
+                  targets?: AIGuardrailTarget[] | null;
+              }
+            | string,
+        ...rest: [
+            (string | null)?,
+            (AIGuardrailPersonalDataType[] | null)?,
+            (AIGuardrailAction | null)?,
+            (AIGuardrailTarget[] | null)?,
+        ]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name?: string | null;
+            personalDataTypes?: AIGuardrailPersonalDataType[] | null;
+            action?: AIGuardrailAction | null;
+            targets?: AIGuardrailTarget[] | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name?: string | null;
+                personalDataTypes?: AIGuardrailPersonalDataType[] | null;
+                action?: AIGuardrailAction | null;
+                targets?: AIGuardrailTarget[] | null;
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string | null,
+                personalDataTypes: rest[1] as AIGuardrailPersonalDataType[] | null,
+                action: rest[2] as AIGuardrailAction | null,
+                targets: rest[3] as AIGuardrailTarget[] | null,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const personalDataTypes = params.personalDataTypes;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/personal-data/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof personalDataTypes !== 'undefined') {
+            apiPayload['personalDataTypes'] = personalDataTypes;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a guardrail that finds what the regular expressions in its `regexPatterns` match, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} params.guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} params.name - Guardrail name. Max length: 128 chars.
+     * @param {string[]} params.regexPatterns - Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.
+     * @param {AIGuardrailAction} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    createRegexGuardrail(params: {
+        guardrailId: string;
+        name: string;
+        regexPatterns: string[];
+        action: AIGuardrailAction;
+        targets?: AIGuardrailTarget[];
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Create a guardrail that finds what the regular expressions in its `regexPatterns` match, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} name - Guardrail name. Max length: 128 chars.
+     * @param {string[]} regexPatterns - Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.
+     * @param {AIGuardrailAction} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createRegexGuardrail(
+        guardrailId: string,
+        name: string,
+        regexPatterns: string[],
+        action: AIGuardrailAction,
+        targets?: AIGuardrailTarget[],
+    ): Promise<Models.AiGuardrail>;
+    createRegexGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name: string;
+                  regexPatterns: string[];
+                  action: AIGuardrailAction;
+                  targets?: AIGuardrailTarget[];
+              }
+            | string,
+        ...rest: [string?, string[]?, AIGuardrailAction?, AIGuardrailTarget[]?]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name: string;
+            regexPatterns: string[];
+            action: AIGuardrailAction;
+            targets?: AIGuardrailTarget[];
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name: string;
+                regexPatterns: string[];
+                action: AIGuardrailAction;
+                targets?: AIGuardrailTarget[];
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string,
+                regexPatterns: rest[1] as string[],
+                action: rest[2] as AIGuardrailAction,
+                targets: rest[3] as AIGuardrailTarget[],
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const regexPatterns = params.regexPatterns;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof regexPatterns === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "regexPatterns"',
+            );
+        }
+        if (typeof action === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "action"');
+        }
+        const apiPath = '/ai/guardrails/regex';
+        const apiPayload: Payload = {};
+        if (typeof guardrailId !== 'undefined') {
+            apiPayload['guardrailId'] = guardrailId;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof regexPatterns !== 'undefined') {
+            apiPayload['regexPatterns'] = regexPatterns;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update a regex guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @param {string | null} params.name - Guardrail name. Max length: 128 chars.
+     * @param {string[] | null} params.regexPatterns - Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.
+     * @param {AIGuardrailAction | null} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    updateRegexGuardrail(params: {
+        guardrailId: string;
+        name?: string | null;
+        regexPatterns?: string[] | null;
+        action?: AIGuardrailAction | null;
+        targets?: AIGuardrailTarget[] | null;
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Update a regex guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @param {string | null} name - Guardrail name. Max length: 128 chars.
+     * @param {string[] | null} regexPatterns - Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.
+     * @param {AIGuardrailAction | null} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateRegexGuardrail(
+        guardrailId: string,
+        name?: string | null,
+        regexPatterns?: string[] | null,
+        action?: AIGuardrailAction | null,
+        targets?: AIGuardrailTarget[] | null,
+    ): Promise<Models.AiGuardrail>;
+    updateRegexGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name?: string | null;
+                  regexPatterns?: string[] | null;
+                  action?: AIGuardrailAction | null;
+                  targets?: AIGuardrailTarget[] | null;
+              }
+            | string,
+        ...rest: [
+            (string | null)?,
+            (string[] | null)?,
+            (AIGuardrailAction | null)?,
+            (AIGuardrailTarget[] | null)?,
+        ]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name?: string | null;
+            regexPatterns?: string[] | null;
+            action?: AIGuardrailAction | null;
+            targets?: AIGuardrailTarget[] | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name?: string | null;
+                regexPatterns?: string[] | null;
+                action?: AIGuardrailAction | null;
+                targets?: AIGuardrailTarget[] | null;
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string | null,
+                regexPatterns: rest[1] as string[] | null,
+                action: rest[2] as AIGuardrailAction | null,
+                targets: rest[3] as AIGuardrailTarget[] | null,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const regexPatterns = params.regexPatterns;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/regex/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof regexPatterns !== 'undefined') {
+            apiPayload['regexPatterns'] = regexPatterns;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a guardrail that finds secrets: API keys and tokens of AWS, Stripe, GitHub, Slack, Google, OpenAI and Anthropic, JWTs, private keys, and passwords in URLs such as `postgres://user:password@host`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} params.guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} params.name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailAction} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    createSecretsGuardrail(params: {
+        guardrailId: string;
+        name: string;
+        action: AIGuardrailAction;
+        targets?: AIGuardrailTarget[];
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Create a guardrail that finds secrets: API keys and tokens of AWS, Stripe, GitHub, Slack, Google, OpenAI and Anthropic, JWTs, private keys, and passwords in URLs such as `postgres://user:password@host`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailAction} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createSecretsGuardrail(
+        guardrailId: string,
+        name: string,
+        action: AIGuardrailAction,
+        targets?: AIGuardrailTarget[],
+    ): Promise<Models.AiGuardrail>;
+    createSecretsGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name: string;
+                  action: AIGuardrailAction;
+                  targets?: AIGuardrailTarget[];
+              }
+            | string,
+        ...rest: [string?, AIGuardrailAction?, AIGuardrailTarget[]?]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name: string;
+            action: AIGuardrailAction;
+            targets?: AIGuardrailTarget[];
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name: string;
+                action: AIGuardrailAction;
+                targets?: AIGuardrailTarget[];
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string,
+                action: rest[1] as AIGuardrailAction,
+                targets: rest[2] as AIGuardrailTarget[],
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof action === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "action"');
+        }
+        const apiPath = '/ai/guardrails/secrets';
+        const apiPayload: Payload = {};
+        if (typeof guardrailId !== 'undefined') {
+            apiPayload['guardrailId'] = guardrailId;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update a secrets guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @param {string | null} params.name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailAction | null} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    updateSecretsGuardrail(params: {
+        guardrailId: string;
+        name?: string | null;
+        action?: AIGuardrailAction | null;
+        targets?: AIGuardrailTarget[] | null;
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Update a secrets guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @param {string | null} name - Guardrail name. Max length: 128 chars.
+     * @param {AIGuardrailAction | null} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateSecretsGuardrail(
+        guardrailId: string,
+        name?: string | null,
+        action?: AIGuardrailAction | null,
+        targets?: AIGuardrailTarget[] | null,
+    ): Promise<Models.AiGuardrail>;
+    updateSecretsGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name?: string | null;
+                  action?: AIGuardrailAction | null;
+                  targets?: AIGuardrailTarget[] | null;
+              }
+            | string,
+        ...rest: [
+            (string | null)?,
+            (AIGuardrailAction | null)?,
+            (AIGuardrailTarget[] | null)?,
+        ]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name?: string | null;
+            action?: AIGuardrailAction | null;
+            targets?: AIGuardrailTarget[] | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name?: string | null;
+                action?: AIGuardrailAction | null;
+                targets?: AIGuardrailTarget[] | null;
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string | null,
+                action: rest[1] as AIGuardrailAction | null,
+                targets: rest[2] as AIGuardrailTarget[] | null,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/secrets/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a guardrail that finds the words in its `wordsList`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} params.guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} params.name - Guardrail name. Max length: 128 chars.
+     * @param {string[]} params.wordsList - Words the guardrail looks for, such as `["Acme Cloud", "Globex"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.
+     * @param {AIGuardrailAction} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    createWordsGuardrail(params: {
+        guardrailId: string;
+        name: string;
+        wordsList: string[];
+        action: AIGuardrailAction;
+        targets?: AIGuardrailTarget[];
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Create a guardrail that finds the words in its `wordsList`, in the text sent to a model and in the text of its answer. Its `action` says what it does with what it finds.
+     *
+     * A guardrail checks nothing on its own. It checks the requests of the API keys, functions and sites that name it: add its ID to the `guardrailIds` of a key, a function or a site. Any other request, such as one from the Console, is never checked.
+     *
+     * A guardrail does one check. For more, name several guardrails: they run in the order the `guardrailIds` list them, each sees the text as the ones before it left it, and the first that blocks ends the check. List a guardrail that has to see the text whole, such as one for secrets, before any that redacts. The IDs of the guardrails that found something are in the text generation's `guardrailIds`.
+     *
+     * @param {string} guardrailId - Guardrail ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} name - Guardrail name. Max length: 128 chars.
+     * @param {string[]} wordsList - Words the guardrail looks for, such as `["Acme Cloud", "Globex"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.
+     * @param {AIGuardrailAction} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[]} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it. Defaults to `["input"]`.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createWordsGuardrail(
+        guardrailId: string,
+        name: string,
+        wordsList: string[],
+        action: AIGuardrailAction,
+        targets?: AIGuardrailTarget[],
+    ): Promise<Models.AiGuardrail>;
+    createWordsGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name: string;
+                  wordsList: string[];
+                  action: AIGuardrailAction;
+                  targets?: AIGuardrailTarget[];
+              }
+            | string,
+        ...rest: [string?, string[]?, AIGuardrailAction?, AIGuardrailTarget[]?]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name: string;
+            wordsList: string[];
+            action: AIGuardrailAction;
+            targets?: AIGuardrailTarget[];
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name: string;
+                wordsList: string[];
+                action: AIGuardrailAction;
+                targets?: AIGuardrailTarget[];
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string,
+                wordsList: rest[1] as string[],
+                action: rest[2] as AIGuardrailAction,
+                targets: rest[3] as AIGuardrailTarget[],
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const wordsList = params.wordsList;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof wordsList === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "wordsList"',
+            );
+        }
+        if (typeof action === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "action"');
+        }
+        const apiPath = '/ai/guardrails/words';
+        const apiPayload: Payload = {};
+        if (typeof guardrailId !== 'undefined') {
+            apiPayload['guardrailId'] = guardrailId;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof wordsList !== 'undefined') {
+            apiPayload['wordsList'] = wordsList;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update a words guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @param {string | null} params.name - Guardrail name. Max length: 128 chars.
+     * @param {string[] | null} params.wordsList - Words the guardrail looks for, such as `["Acme Cloud", "Globex"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.
+     * @param {AIGuardrailAction | null} params.action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} params.targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    updateWordsGuardrail(params: {
+        guardrailId: string;
+        name?: string | null;
+        wordsList?: string[] | null;
+        action?: AIGuardrailAction | null;
+        targets?: AIGuardrailTarget[] | null;
+    }): Promise<Models.AiGuardrail>;
+    /**
+     * Update a words guardrail by its ID. Only what you send changes. A guardrail of another type is updated with the method of its own type.
+     *
+     * The change applies to the next request of every API key, function and site that names the guardrail.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @param {string | null} name - Guardrail name. Max length: 128 chars.
+     * @param {string[] | null} wordsList - Words the guardrail looks for, such as `["Acme Cloud", "Globex"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.
+     * @param {AIGuardrailAction | null} action - What the guardrail does with what it finds: `flag` lets the text generation through and reports it, `redact` replaces what was found, and `block` refuses the messages, or leaves the answer without text. A redaction puts `[REDACTED]` in place of each match.
+     * @param {AIGuardrailTarget[] | null} targets - Where the guardrail looks: `input` for the messages, before they reach the model, and `output` for the answer, after it.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateWordsGuardrail(
+        guardrailId: string,
+        name?: string | null,
+        wordsList?: string[] | null,
+        action?: AIGuardrailAction | null,
+        targets?: AIGuardrailTarget[] | null,
+    ): Promise<Models.AiGuardrail>;
+    updateWordsGuardrail(
+        paramsOrFirst:
+            | {
+                  guardrailId: string;
+                  name?: string | null;
+                  wordsList?: string[] | null;
+                  action?: AIGuardrailAction | null;
+                  targets?: AIGuardrailTarget[] | null;
+              }
+            | string,
+        ...rest: [
+            (string | null)?,
+            (string[] | null)?,
+            (AIGuardrailAction | null)?,
+            (AIGuardrailTarget[] | null)?,
+        ]
+    ): Promise<Models.AiGuardrail> {
+        let params: {
+            guardrailId: string;
+            name?: string | null;
+            wordsList?: string[] | null;
+            action?: AIGuardrailAction | null;
+            targets?: AIGuardrailTarget[] | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                guardrailId: string;
+                name?: string | null;
+                wordsList?: string[] | null;
+                action?: AIGuardrailAction | null;
+                targets?: AIGuardrailTarget[] | null;
+            };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+                name: rest[0] as string | null,
+                wordsList: rest[1] as string[] | null,
+                action: rest[2] as AIGuardrailAction | null,
+                targets: rest[3] as AIGuardrailTarget[] | null,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+        const name = params.name;
+        const wordsList = params.wordsList;
+        const action = params.action;
+        const targets = params.targets;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/words/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof wordsList !== 'undefined') {
+            apiPayload['wordsList'] = wordsList;
+        }
+        if (typeof action !== 'undefined') {
+            apiPayload['action'] = action;
+        }
+        if (typeof targets !== 'undefined') {
+            apiPayload['targets'] = targets;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get a guardrail by its ID.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     */
+    getGuardrail(params: { guardrailId: string }): Promise<Models.AiGuardrail>;
+    /**
+     * Get a guardrail by its ID.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AiGuardrail>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getGuardrail(guardrailId: string): Promise<Models.AiGuardrail>;
+    getGuardrail(
+        paramsOrFirst: { guardrailId: string } | string,
+    ): Promise<Models.AiGuardrail> {
+        let params: { guardrailId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { guardrailId: string };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'aiGuardrail',
+            models: {
+                aiGuardrail: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        targets: [],
+                        personalDataTypes: [],
+                        regexPatterns: [],
+                        wordsList: [],
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Delete a guardrail by its ID. It is taken off every API key, function and site that names it, so their requests are no longer checked by it.
+     *
+     * @param {string} params.guardrailId - Guardrail ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteGuardrail(params: { guardrailId: string }): Promise<{}>;
+    /**
+     * Delete a guardrail by its ID. It is taken off every API key, function and site that names it, so their requests are no longer checked by it.
+     *
+     * @param {string} guardrailId - Guardrail ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteGuardrail(guardrailId: string): Promise<{}>;
+    deleteGuardrail(
+        paramsOrFirst: { guardrailId: string } | string,
+    ): Promise<{}> {
+        let params: { guardrailId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { guardrailId: string };
+        } else {
+            params = {
+                guardrailId: paramsOrFirst as string,
+            };
+        }
+
+        const guardrailId = params.guardrailId;
+
+        if (typeof guardrailId === 'undefined' || guardrailId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "guardrailId"',
+            );
+        }
+        const apiPath = '/ai/guardrails/{guardrailId}'.replace(
+            '{guardrailId}',
+            encodePath(guardrailId),
         );
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
