@@ -3,6 +3,8 @@ export enum UsageEventMetric {
     AnalyticsPageviews = 'analytics.pageviews',
     AnalyticsBotsEvents = 'analytics.bots.events',
     SandboxesCreated = 'sandboxes.created',
+    SandboxesCompute = 'sandboxes.compute',
+    SandboxesMbSeconds = 'sandboxes.mbSeconds',
     NetworkRequests = 'network.requests',
     NetworkInbound = 'network.inbound',
     NetworkOutbound = 'network.outbound',

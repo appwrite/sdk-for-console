@@ -357,6 +357,22 @@ type Realtime = {
 };
 
 /**
+ * One event of a streamed response.
+ */
+type StreamEvent = {
+    /**
+     * Name of the event, `message` when the server sent none.
+     */
+    name: string;
+
+    /**
+     * Data of the event, parsed from JSON. Data that is not JSON is kept as
+     * the text the server sent.
+     */
+    data: any;
+};
+
+/**
  * Type representing upload progress information.
  */
 type UploadProgress = {
@@ -465,6 +481,7 @@ class Client {
         impersonateuseremail: string;
         impersonateuserphone: string;
         platform: string;
+        fingerprint: string;
         selfSigned: boolean;
         credentials: RequestCredentials;
     } = {
@@ -486,6 +503,7 @@ class Client {
         impersonateuseremail: '',
         impersonateuserphone: '',
         platform: '',
+        fingerprint: '',
         selfSigned: false,
         credentials: 'include',
     };
@@ -496,7 +514,7 @@ class Client {
         'x-sdk-name': 'Console',
         'x-sdk-platform': 'console',
         'x-sdk-language': 'web',
-        'x-sdk-version': '25.1.0',
+        'x-sdk-version': '26.0.0',
         'X-Appwrite-Response-Format': '2.8.0',
     };
 
@@ -863,6 +881,20 @@ class Client {
     setPlatform(value: string): this {
         this.headers['X-Appwrite-Platform'] = value;
         this.config.platform = value;
+        return this;
+    }
+    /**
+     * Set Fingerprint
+     *
+     * A token the Console generates in the browser to prove a request comes from it
+     *
+     * @param value string
+     *
+     * @return {this}
+     */
+    setFingerprint(value: string): this {
+        this.headers['X-Appwrite-Console-Fingerprint'] = value;
+        this.config.fingerprint = value;
         return this;
     }
 
@@ -1582,6 +1614,154 @@ class Client {
         return data;
     }
 
+    /**
+     * Call an endpoint that answers with server-sent events, and yield each
+     * event as it arrives. The request is sent when the first event is read.
+     * Leaving the loop closes the connection, and so does calling `return()`,
+     * also while the loop waits for an event.
+     *
+     * @throws {AppwriteException} When the request is refused, or the stream sends an `error` event
+     */
+    stream(
+        method: string,
+        url: URL,
+        headers: Headers = {},
+        params: Payload = {},
+    ): AsyncGenerator<StreamEvent, void, undefined> {
+        const controller = new AbortController();
+        const events = this.readEvents(
+            method,
+            url,
+            headers,
+            params,
+            controller,
+        );
+        const end = events.return.bind(events);
+
+        // A generator queues return() behind a read that waits for the next
+        // event, so the request is ended first.
+        events.return = (value) => {
+            controller.abort();
+            return end(value);
+        };
+
+        return events;
+    }
+
+    private async *readEvents(
+        method: string,
+        url: URL,
+        headers: Headers,
+        params: Payload,
+        controller: AbortController,
+    ): AsyncGenerator<StreamEvent, void, undefined> {
+        const { uri, options } = this.prepareRequest(
+            method,
+            url,
+            headers,
+            params,
+        );
+
+        try {
+            const response = await fetch(uri, {
+                ...options,
+                signal: controller.signal,
+            });
+
+            if (400 <= response.status) {
+                throw Client.streamError(
+                    await response.text(),
+                    response.status,
+                );
+            }
+
+            const reader = response.body?.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let name = '';
+            let data: string[] = [];
+
+            while (reader) {
+                const chunk = await reader.read();
+                if (chunk.done) {
+                    break;
+                }
+                buffer += decoder.decode(chunk.value, { stream: true });
+
+                for (
+                    let end = buffer.indexOf('\n');
+                    end !== -1;
+                    end = buffer.indexOf('\n')
+                ) {
+                    const line = buffer.slice(0, end).replace(/\r$/, '');
+                    buffer = buffer.slice(end + 1);
+
+                    if (line === '') {
+                        // A blank line ends the event; one without data is skipped.
+                        if (data.length > 0) {
+                            const text = data.join('\n');
+                            if (name === 'error') {
+                                throw Client.streamError(text);
+                            }
+                            yield {
+                                name: name || 'message',
+                                data: Client.streamData(text),
+                            };
+                        }
+                        name = '';
+                        data = [];
+                        continue;
+                    }
+
+                    // A line that starts with a colon is a comment, sent to keep the connection open.
+                    if (line.startsWith(':')) {
+                        continue;
+                    }
+
+                    const colon = line.indexOf(':');
+                    const field = colon === -1 ? line : line.slice(0, colon);
+                    const value =
+                        colon === -1
+                            ? ''
+                            : line.slice(colon + 1).replace(/^ /, '');
+
+                    if (field === 'event') {
+                        name = value;
+                    } else if (field === 'data') {
+                        data.push(value);
+                    }
+                }
+            }
+        } catch (error) {
+            // Aborted by return(), which ends the stream rather than failing it.
+            if (!controller.signal.aborted) {
+                throw error;
+            }
+        } finally {
+            controller.abort();
+        }
+    }
+
+    private static streamData(text: string): any {
+        try {
+            return JSONbig.parse(text);
+        } catch {
+            return text;
+        }
+    }
+
+    private static streamError(text: string, status = 0): AppwriteException {
+        const data = Client.streamData(text);
+        const error = data !== null && typeof data === 'object' ? data : {};
+
+        return new AppwriteException(
+            typeof error.message === 'string' ? error.message : text,
+            status || (typeof error.code === 'number' ? error.code : 0),
+            typeof error.type === 'string' ? error.type : '',
+            text,
+        );
+    }
+
     static flatten(data: Payload, prefix = ''): Payload {
         let output: Payload = {};
 
@@ -1600,6 +1780,6 @@ class Client {
 
 export { Client, AppwriteException };
 export { Query, QueryBuilder, flattenParam } from './query';
-export type { Models, Payload, UploadProgress };
+export type { Models, Payload, StreamEvent, UploadProgress };
 export type { RealtimeResponseEvent };
 export type { QueryTypes, QueryTypesList, QueryInput } from './query';

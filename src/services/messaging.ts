@@ -7834,6 +7834,283 @@ export class Messaging {
     }
 
     /**
+     * Create a new Telnyx provider.
+     *
+     * @param {string} params.providerId - Provider ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} params.name - Provider name.
+     * @param {string} params.from - Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
+     * @param {string} params.apiKey - Telnyx API key.
+     * @param {boolean | null} params.enabled - Set as enabled.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Provider>}
+     */
+    createTelnyxProvider(params: {
+        providerId: string;
+        name: string;
+        from?: string;
+        apiKey?: string;
+        enabled?: boolean | null;
+    }): Promise<Models.Provider>;
+    /**
+     * Create a new Telnyx provider.
+     *
+     * @param {string} providerId - Provider ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @param {string} name - Provider name.
+     * @param {string} from - Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
+     * @param {string} apiKey - Telnyx API key.
+     * @param {boolean | null} enabled - Set as enabled.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Provider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createTelnyxProvider(
+        providerId: string,
+        name: string,
+        from?: string,
+        apiKey?: string,
+        enabled?: boolean | null,
+    ): Promise<Models.Provider>;
+    createTelnyxProvider(
+        paramsOrFirst:
+            | {
+                  providerId: string;
+                  name: string;
+                  from?: string;
+                  apiKey?: string;
+                  enabled?: boolean | null;
+              }
+            | string,
+        ...rest: [string?, string?, string?, (boolean | null)?]
+    ): Promise<Models.Provider> {
+        let params: {
+            providerId: string;
+            name: string;
+            from?: string;
+            apiKey?: string;
+            enabled?: boolean | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                providerId: string;
+                name: string;
+                from?: string;
+                apiKey?: string;
+                enabled?: boolean | null;
+            };
+        } else {
+            params = {
+                providerId: paramsOrFirst as string,
+                name: rest[0] as string,
+                from: rest[1] as string,
+                apiKey: rest[2] as string,
+                enabled: rest[3] as boolean | null,
+            };
+        }
+
+        const providerId = params.providerId;
+        const name = params.name;
+        const from = params.from;
+        const apiKey = params.apiKey;
+        const enabled = params.enabled;
+
+        if (typeof providerId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        const apiPath = '/messaging/providers/telnyx';
+        const apiPayload: Payload = {};
+        if (typeof providerId !== 'undefined') {
+            apiPayload['providerId'] = providerId;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof apiKey !== 'undefined') {
+            apiPayload['apiKey'] = apiKey;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'provider',
+            models: {
+                provider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        provider: '',
+                        enabled: true,
+                        type: '',
+                        credentials: {},
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update the Telnyx provider.
+     *
+     * @param {string} params.providerId - Provider ID.
+     * @param {string} params.name - Provider name.
+     * @param {boolean | null} params.enabled - Set as enabled.
+     * @param {string} params.apiKey - Telnyx API key.
+     * @param {string} params.from - Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Provider>}
+     */
+    updateTelnyxProvider(params: {
+        providerId: string;
+        name?: string;
+        enabled?: boolean | null;
+        apiKey?: string;
+        from?: string;
+    }): Promise<Models.Provider>;
+    /**
+     * Update the Telnyx provider.
+     *
+     * @param {string} providerId - Provider ID.
+     * @param {string} name - Provider name.
+     * @param {boolean | null} enabled - Set as enabled.
+     * @param {string} apiKey - Telnyx API key.
+     * @param {string} from - Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Provider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateTelnyxProvider(
+        providerId: string,
+        name?: string,
+        enabled?: boolean | null,
+        apiKey?: string,
+        from?: string,
+    ): Promise<Models.Provider>;
+    updateTelnyxProvider(
+        paramsOrFirst:
+            | {
+                  providerId: string;
+                  name?: string;
+                  enabled?: boolean | null;
+                  apiKey?: string;
+                  from?: string;
+              }
+            | string,
+        ...rest: [string?, (boolean | null)?, string?, string?]
+    ): Promise<Models.Provider> {
+        let params: {
+            providerId: string;
+            name?: string;
+            enabled?: boolean | null;
+            apiKey?: string;
+            from?: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                providerId: string;
+                name?: string;
+                enabled?: boolean | null;
+                apiKey?: string;
+                from?: string;
+            };
+        } else {
+            params = {
+                providerId: paramsOrFirst as string,
+                name: rest[0] as string,
+                enabled: rest[1] as boolean | null,
+                apiKey: rest[2] as string,
+                from: rest[3] as string,
+            };
+        }
+
+        const providerId = params.providerId;
+        const name = params.name;
+        const enabled = params.enabled;
+        const apiKey = params.apiKey;
+        const from = params.from;
+
+        if (typeof providerId === 'undefined' || providerId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        const apiPath = '/messaging/providers/telnyx/{providerId}'.replace(
+            '{providerId}',
+            encodePath(providerId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        if (typeof apiKey !== 'undefined') {
+            apiPayload['apiKey'] = apiKey;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'provider',
+            models: {
+                provider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        provider: '',
+                        enabled: true,
+                        type: '',
+                        credentials: {},
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Create a new Textmagic provider.
      *
      * @param {string} params.providerId - Provider ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.

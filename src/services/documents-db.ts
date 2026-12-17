@@ -924,7 +924,7 @@ export class DocumentsDB {
      *
      * @param {string} params.databaseId - Database ID.
      * @param {string} params.name - Database name. Max length: 128 chars.
-     * @param {boolean} params.enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+     * @param {boolean | null} params.enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
      * @param {string | null} params.description - Optional description for the database.
      * @param {string | null} params.specification - Database specification. Resizing between dedicated specifications changes cpu, memory, storage and the connection ceiling via a rolling cutover with zero downtime. Moving a `serverless` database onto a dedicated specification is a data migration, not a resize.
      * @param {number | null} params.replicas - Number of high availability replicas (0-5) for the dedicated database backing this database. Only valid when the database is backed by a dedicated specification. High availability is enabled when greater than 0.
@@ -935,7 +935,7 @@ export class DocumentsDB {
     update(params: {
         databaseId: string;
         name: string;
-        enabled?: boolean;
+        enabled?: boolean | null;
         description?: string | null;
         specification?: string | null;
         replicas?: number | null;
@@ -946,7 +946,7 @@ export class DocumentsDB {
      *
      * @param {string} databaseId - Database ID.
      * @param {string} name - Database name. Max length: 128 chars.
-     * @param {boolean} enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+     * @param {boolean | null} enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
      * @param {string | null} description - Optional description for the database.
      * @param {string | null} specification - Database specification. Resizing between dedicated specifications changes cpu, memory, storage and the connection ceiling via a rolling cutover with zero downtime. Moving a `serverless` database onto a dedicated specification is a data migration, not a resize.
      * @param {number | null} replicas - Number of high availability replicas (0-5) for the dedicated database backing this database. Only valid when the database is backed by a dedicated specification. High availability is enabled when greater than 0.
@@ -958,7 +958,7 @@ export class DocumentsDB {
     update(
         databaseId: string,
         name: string,
-        enabled?: boolean,
+        enabled?: boolean | null,
         description?: string | null,
         specification?: string | null,
         replicas?: number | null,
@@ -969,7 +969,7 @@ export class DocumentsDB {
             | {
                   databaseId: string;
                   name: string;
-                  enabled?: boolean;
+                  enabled?: boolean | null;
                   description?: string | null;
                   specification?: string | null;
                   replicas?: number | null;
@@ -978,7 +978,7 @@ export class DocumentsDB {
             | string,
         ...rest: [
             string?,
-            boolean?,
+            (boolean | null)?,
             (string | null)?,
             (string | null)?,
             (number | null)?,
@@ -988,7 +988,7 @@ export class DocumentsDB {
         let params: {
             databaseId: string;
             name: string;
-            enabled?: boolean;
+            enabled?: boolean | null;
             description?: string | null;
             specification?: string | null;
             replicas?: number | null;
@@ -1003,7 +1003,7 @@ export class DocumentsDB {
             params = (paramsOrFirst || {}) as {
                 databaseId: string;
                 name: string;
-                enabled?: boolean;
+                enabled?: boolean | null;
                 description?: string | null;
                 specification?: string | null;
                 replicas?: number | null;
@@ -1013,7 +1013,7 @@ export class DocumentsDB {
             params = {
                 databaseId: paramsOrFirst as string,
                 name: rest[0] as string,
-                enabled: rest[1] as boolean,
+                enabled: rest[1] as boolean | null,
                 description: rest[2] as string | null,
                 specification: rest[3] as string | null,
                 replicas: rest[4] as number | null,

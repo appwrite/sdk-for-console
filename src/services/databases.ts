@@ -945,7 +945,7 @@ export class Databases {
      *
      * @param {string} params.databaseId - Database ID.
      * @param {string} params.name - Database name. Max length: 128 chars.
-     * @param {boolean} params.enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+     * @param {boolean | null} params.enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
      * @param {string | null} params.description - Optional description for the database.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Database>}
@@ -954,7 +954,7 @@ export class Databases {
     update(params: {
         databaseId: string;
         name?: string;
-        enabled?: boolean;
+        enabled?: boolean | null;
         description?: string | null;
     }): Promise<Models.Database>;
     /**
@@ -962,7 +962,7 @@ export class Databases {
      *
      * @param {string} databaseId - Database ID.
      * @param {string} name - Database name. Max length: 128 chars.
-     * @param {boolean} enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+     * @param {boolean | null} enabled - Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
      * @param {string | null} description - Optional description for the database.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Database>}
@@ -971,7 +971,7 @@ export class Databases {
     update(
         databaseId: string,
         name?: string,
-        enabled?: boolean,
+        enabled?: boolean | null,
         description?: string | null,
     ): Promise<Models.Database>;
     update(
@@ -979,16 +979,16 @@ export class Databases {
             | {
                   databaseId: string;
                   name?: string;
-                  enabled?: boolean;
+                  enabled?: boolean | null;
                   description?: string | null;
               }
             | string,
-        ...rest: [string?, boolean?, (string | null)?]
+        ...rest: [string?, (boolean | null)?, (string | null)?]
     ): Promise<Models.Database> {
         let params: {
             databaseId: string;
             name?: string;
-            enabled?: boolean;
+            enabled?: boolean | null;
             description?: string | null;
         };
 
@@ -1000,14 +1000,14 @@ export class Databases {
             params = (paramsOrFirst || {}) as {
                 databaseId: string;
                 name?: string;
-                enabled?: boolean;
+                enabled?: boolean | null;
                 description?: string | null;
             };
         } else {
             params = {
                 databaseId: paramsOrFirst as string,
                 name: rest[0] as string,
-                enabled: rest[1] as boolean,
+                enabled: rest[1] as boolean | null,
                 description: rest[2] as string | null,
             };
         }
@@ -11306,7 +11306,8 @@ export class Databases {
 
     /**
      * Creates an index on the attributes listed. Your index should include all the attributes you will query in a single request.
-     * Attributes can be `key`, `fulltext`, `unique`, `spatial`, and `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+     * Type can be `key`, `fulltext`, `unique`, `spatial`, or `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+     * Relationship attributes can be indexed only on the side that stores the related ID on this collection: either side of a one-to-one, the parent side of a many-to-one, or the child side of a one-to-many. Many-to-many relationships, the parent side of a one-to-many, and the child side of a many-to-one store nothing on this collection and cannot be indexed.
      *
      * @param {string} params.databaseId - Database ID.
      * @param {string} params.collectionId - Collection ID. You can create a new collection using the Database service [server integration](https://appwrite.io/docs/server/databases#databasesCreateCollection).
@@ -11332,7 +11333,8 @@ export class Databases {
     }): Promise<Models.Index>;
     /**
      * Creates an index on the attributes listed. Your index should include all the attributes you will query in a single request.
-     * Attributes can be `key`, `fulltext`, `unique`, `spatial`, and `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+     * Type can be `key`, `fulltext`, `unique`, `spatial`, or `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+     * Relationship attributes can be indexed only on the side that stores the related ID on this collection: either side of a one-to-one, the parent side of a many-to-one, or the child side of a one-to-many. Many-to-many relationships, the parent side of a one-to-many, and the child side of a many-to-one store nothing on this collection and cannot be indexed.
      *
      * @param {string} databaseId - Database ID.
      * @param {string} collectionId - Collection ID. You can create a new collection using the Database service [server integration](https://appwrite.io/docs/server/databases#databasesCreateCollection).

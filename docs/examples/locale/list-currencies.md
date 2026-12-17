@@ -9,6 +9,7 @@ const locale = new Locale(client);
 
 const result = await locale.listCurrencies({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

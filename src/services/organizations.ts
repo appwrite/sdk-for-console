@@ -145,7 +145,7 @@ export class Organizations {
      * @param {string} params.name - Organization name. Max length: 128 chars.
      * @param {string} params.billingPlan - Organization billing plan chosen
      * @param {string | null} params.paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
-     * @param {string | null} params.billingAddressId - Unique ID of billing address
+     * @param {string | null} params.billingAddressId - Unique ID of billing address. Deprecated: the payment method's own billing address is used when it has one.
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
      * @param {string | null} params.taxId - Tax Id associated to billing.
@@ -178,7 +178,7 @@ export class Organizations {
      * @param {string} name - Organization name. Max length: 128 chars.
      * @param {string} billingPlan - Organization billing plan chosen
      * @param {string | null} paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
-     * @param {string | null} billingAddressId - Unique ID of billing address
+     * @param {string | null} billingAddressId - Unique ID of billing address. Deprecated: the payment method's own billing address is used when it has one.
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
      * @param {string | null} taxId - Tax Id associated to billing.
@@ -3173,6 +3173,7 @@ export class Organizations {
      * @param {string} params.message - Feedback message
      * @param {string} params.fromPlanId - Plan downgrading from
      * @param {string} params.toPlanId - Plan downgrading to
+     * @param {number | null} params.score - How likely the user is to recommend Appwrite, from 1 to 5.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DowngradeFeedback>}
      */
@@ -3182,6 +3183,7 @@ export class Organizations {
         message: string;
         fromPlanId: string;
         toPlanId: string;
+        score?: number | null;
     }): Promise<Models.DowngradeFeedback>;
     /**
      * Submit feedback about downgrading from a paid plan to a lower tier. This helps the team understand user experience and improve the platform.
@@ -3192,6 +3194,7 @@ export class Organizations {
      * @param {string} message - Feedback message
      * @param {string} fromPlanId - Plan downgrading from
      * @param {string} toPlanId - Plan downgrading to
+     * @param {number | null} score - How likely the user is to recommend Appwrite, from 1 to 5.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DowngradeFeedback>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -3202,6 +3205,7 @@ export class Organizations {
         message: string,
         fromPlanId: string,
         toPlanId: string,
+        score?: number | null,
     ): Promise<Models.DowngradeFeedback>;
     createDowngradeFeedback(
         paramsOrFirst:
@@ -3211,9 +3215,10 @@ export class Organizations {
                   message: string;
                   fromPlanId: string;
                   toPlanId: string;
+                  score?: number | null;
               }
             | string,
-        ...rest: [string?, string?, string?, string?]
+        ...rest: [string?, string?, string?, string?, (number | null)?]
     ): Promise<Models.DowngradeFeedback> {
         let params: {
             organizationId: string;
@@ -3221,6 +3226,7 @@ export class Organizations {
             message: string;
             fromPlanId: string;
             toPlanId: string;
+            score?: number | null;
         };
 
         if (
@@ -3234,6 +3240,7 @@ export class Organizations {
                 message: string;
                 fromPlanId: string;
                 toPlanId: string;
+                score?: number | null;
             };
         } else {
             params = {
@@ -3242,6 +3249,7 @@ export class Organizations {
                 message: rest[1] as string,
                 fromPlanId: rest[2] as string,
                 toPlanId: rest[3] as string,
+                score: rest[4] as number | null,
             };
         }
 
@@ -3250,6 +3258,7 @@ export class Organizations {
         const message = params.message;
         const fromPlanId = params.fromPlanId;
         const toPlanId = params.toPlanId;
+        const score = params.score;
 
         if (typeof organizationId === 'undefined' || organizationId === '') {
             throw new AppwriteException(
@@ -3291,6 +3300,9 @@ export class Organizations {
         }
         if (typeof toPlanId !== 'undefined') {
             apiPayload['toPlanId'] = toPlanId;
+        }
+        if (typeof score !== 'undefined') {
+            apiPayload['score'] = score;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -4989,7 +5001,7 @@ export class Organizations {
      * @param {string} params.organizationId - Organization Unique ID
      * @param {string} params.billingPlan - Organization billing plan chosen
      * @param {string | null} params.paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
-     * @param {string} params.billingAddressId - Unique ID of billing address
+     * @param {string} params.billingAddressId - Unique ID of billing address. Deprecated: an organization without a billing address takes the payment method's own.
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
      * @param {string | null} params.taxId - Tax Id associated to billing.
@@ -5015,7 +5027,7 @@ export class Organizations {
      * @param {string} organizationId - Organization Unique ID
      * @param {string} billingPlan - Organization billing plan chosen
      * @param {string | null} paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
-     * @param {string} billingAddressId - Unique ID of billing address
+     * @param {string} billingAddressId - Unique ID of billing address. Deprecated: an organization without a billing address takes the payment method's own.
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
      * @param {string | null} taxId - Tax Id associated to billing.

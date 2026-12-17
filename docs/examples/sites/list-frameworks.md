@@ -9,6 +9,7 @@ const sites = new Sites(client);
 
 const result = await sites.listFrameworks({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

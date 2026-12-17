@@ -18,6 +18,7 @@ export { Account } from './services/account';
 export { Activities } from './services/activities';
 export { Admin } from './services/admin';
 export { Affiliates } from './services/affiliates';
+export { Ai } from './services/ai';
 export { Alerts } from './services/alerts';
 export { Analytics } from './services/analytics';
 export { Apps } from './services/apps';
@@ -69,6 +70,7 @@ export type {
     Models,
     Payload,
     RealtimeResponseEvent,
+    StreamEvent,
     UploadProgress,
 } from './client';
 export type { RealtimeSubscription } from './services/realtime';
@@ -97,14 +99,25 @@ export { AuthenticatorType } from './enums/authenticator-type';
 export { AuthenticationFactor } from './enums/authentication-factor';
 export { IdTokenProvider } from './enums/id-token-provider';
 export { OAuthProvider } from './enums/o-auth-provider';
+export { QRTokenStatus } from './enums/qr-token-status';
 export { BlockResourceType } from './enums/block-resource-type';
 export { BlockMode } from './enums/block-mode';
 export { PlatformResourceType } from './enums/platform-resource-type';
 export { ProjectResourceType } from './enums/project-resource-type';
 export { CreditStatus } from './enums/credit-status';
+export { NotificationType } from './enums/notification-type';
 export { PlanEffective } from './enums/plan-effective';
 export { ThreatResourceType } from './enums/threat-resource-type';
 export { ThreatStatus } from './enums/threat-status';
+export { AIImageQuality } from './enums/ai-image-quality';
+export { AISpeechFormat } from './enums/ai-speech-format';
+export { AITextFormat } from './enums/ai-text-format';
+export { AITextToolChoice } from './enums/ai-text-tool-choice';
+export { AITextVerbosity } from './enums/ai-text-verbosity';
+export { AIReasoningEffort } from './enums/ai-reasoning-effort';
+export { AIVideoResolution } from './enums/ai-video-resolution';
+export { AIVideoAspectRatio } from './enums/ai-video-aspect-ratio';
+export { AIRegion } from './enums/ai-region';
 export { AnalyticsPropertyType } from './enums/analytics-property-type';
 export { AnalyticsGoalType } from './enums/analytics-goal-type';
 export { AnalyticsInterval } from './enums/analytics-interval';
@@ -179,7 +192,6 @@ export { Status } from './enums/status';
 export { InvalidationType } from './enums/invalidation-type';
 export { StatusCode } from './enums/status-code';
 export { ProxyResourceType } from './enums/proxy-resource-type';
-export { SandboxImage } from './enums/sandbox-image';
 export { Framework } from './enums/framework';
 export { BuildRuntime } from './enums/build-runtime';
 export { Adapter } from './enums/adapter';
@@ -236,10 +248,13 @@ export { MessageStatus } from './enums/message-status';
 export { VideoTimelineStatus } from './enums/video-timeline-status';
 export { VideoRenditionStatus } from './enums/video-rendition-status';
 export { VideoCaptionStatus } from './enums/video-caption-status';
+export { AIProviderType } from './enums/ai-provider-type';
+export { AIGenerationStatus } from './enums/ai-generation-status';
+export { AITextFinishReason } from './enums/ai-text-finish-reason';
+export { AITextRepairStatus } from './enums/ai-text-repair-status';
 export { BillingPlanGroup } from './enums/billing-plan-group';
 export { SsoDomainStatus } from './enums/sso-domain-status';
 export { SsoProviderType } from './enums/sso-provider-type';
 export { DomainTransferStatusEnum } from './enums/domain-transfer-status-enum';
 export { DomainPurchaseStatus } from './enums/domain-purchase-status';
-export { AIRegion } from './enums/ai-region';
 export { WafRuleAction } from './enums/waf-rule-action';

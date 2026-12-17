@@ -9,6 +9,7 @@ const xconsole = new Console(client);
 
 const result = await xconsole.listOrganizationScopes({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

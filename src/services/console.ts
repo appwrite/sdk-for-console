@@ -181,7 +181,7 @@ export class Console {
      * Get a list of all the project's databases. You can use the query params to filter your results. This returns every database across all types and product APIs in a single call.
      *
      *
-     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type
      * @param {string} params.search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
@@ -196,7 +196,7 @@ export class Console {
      * Get a list of all the project's databases. You can use the query params to filter your results. This returns every database across all types and product APIs in a single call.
      *
      *
-     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type
      * @param {string} search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
@@ -326,47 +326,60 @@ export class Console {
      * List all OAuth2 providers supported by the Appwrite server, along with the parameters required to configure each provider. The response excludes mock providers but includes sandbox providers.
      *
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleOAuth2ProviderList>}
      */
     listOAuth2Providers(params?: {
         total?: boolean;
+        queries?: string[];
     }): Promise<Models.ConsoleOAuth2ProviderList>;
     /**
      * List all OAuth2 providers supported by the Appwrite server, along with the parameters required to configure each provider. The response excludes mock providers but includes sandbox providers.
      *
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleOAuth2ProviderList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     listOAuth2Providers(
         total?: boolean,
+        queries?: string[],
     ): Promise<Models.ConsoleOAuth2ProviderList>;
     listOAuth2Providers(
-        paramsOrFirst?: { total?: boolean } | boolean,
+        paramsOrFirst?: { total?: boolean; queries?: string[] } | boolean,
+        ...rest: [string[]?]
     ): Promise<Models.ConsoleOAuth2ProviderList> {
-        let params: { total?: boolean };
+        let params: { total?: boolean; queries?: string[] };
 
         if (
-            typeof paramsOrFirst === 'undefined' ||
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
                 !Array.isArray(paramsOrFirst))
         ) {
-            params = (paramsOrFirst || {}) as { total?: boolean };
+            params = (paramsOrFirst || {}) as {
+                total?: boolean;
+                queries?: string[];
+            };
         } else {
             params = {
                 total: paramsOrFirst as boolean,
+                queries: rest[0] as string[],
             };
         }
 
         const total = params.total;
+        const queries = params.queries;
 
         const apiPath = '/console/oauth2-providers';
         const apiPayload: Payload = {};
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;
+        }
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1038,47 +1051,60 @@ export class Console {
      * List all scopes available for organization API keys, along with a description for each scope.
      *
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: description, category, deprecated
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleKeyScopeList>}
      */
     listOrganizationScopes(params?: {
         total?: boolean;
+        queries?: string[];
     }): Promise<Models.ConsoleKeyScopeList>;
     /**
      * List all scopes available for organization API keys, along with a description for each scope.
      *
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: description, category, deprecated
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleKeyScopeList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     listOrganizationScopes(
         total?: boolean,
+        queries?: string[],
     ): Promise<Models.ConsoleKeyScopeList>;
     listOrganizationScopes(
-        paramsOrFirst?: { total?: boolean } | boolean,
+        paramsOrFirst?: { total?: boolean; queries?: string[] } | boolean,
+        ...rest: [string[]?]
     ): Promise<Models.ConsoleKeyScopeList> {
-        let params: { total?: boolean };
+        let params: { total?: boolean; queries?: string[] };
 
         if (
-            typeof paramsOrFirst === 'undefined' ||
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
                 !Array.isArray(paramsOrFirst))
         ) {
-            params = (paramsOrFirst || {}) as { total?: boolean };
+            params = (paramsOrFirst || {}) as {
+                total?: boolean;
+                queries?: string[];
+            };
         } else {
             params = {
                 total: paramsOrFirst as boolean,
+                queries: rest[0] as string[],
             };
         }
 
         const total = params.total;
+        const queries = params.queries;
 
         const apiPath = '/console/scopes/organization';
         const apiPayload: Payload = {};
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;
+        }
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1120,45 +1146,60 @@ export class Console {
      * List all scopes available for project API keys, along with a description for each scope.
      *
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: description, category, deprecated
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleKeyScopeList>}
      */
     listProjectScopes(params?: {
         total?: boolean;
+        queries?: string[];
     }): Promise<Models.ConsoleKeyScopeList>;
     /**
      * List all scopes available for project API keys, along with a description for each scope.
      *
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: description, category, deprecated
      * @throws {AppwriteException}
      * @returns {Promise<Models.ConsoleKeyScopeList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    listProjectScopes(total?: boolean): Promise<Models.ConsoleKeyScopeList>;
     listProjectScopes(
-        paramsOrFirst?: { total?: boolean } | boolean,
+        total?: boolean,
+        queries?: string[],
+    ): Promise<Models.ConsoleKeyScopeList>;
+    listProjectScopes(
+        paramsOrFirst?: { total?: boolean; queries?: string[] } | boolean,
+        ...rest: [string[]?]
     ): Promise<Models.ConsoleKeyScopeList> {
-        let params: { total?: boolean };
+        let params: { total?: boolean; queries?: string[] };
 
         if (
-            typeof paramsOrFirst === 'undefined' ||
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
                 !Array.isArray(paramsOrFirst))
         ) {
-            params = (paramsOrFirst || {}) as { total?: boolean };
+            params = (paramsOrFirst || {}) as {
+                total?: boolean;
+                queries?: string[];
+            };
         } else {
             params = {
                 total: paramsOrFirst as boolean,
+                queries: rest[0] as string[],
             };
         }
 
         const total = params.total;
+        const queries = params.queries;
 
         const apiPath = '/console/scopes/project';
         const apiPayload: Payload = {};
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;
+        }
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

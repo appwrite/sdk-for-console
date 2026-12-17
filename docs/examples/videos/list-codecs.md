@@ -7,7 +7,10 @@ const client = new Client()
 
 const videos = new Videos(client);
 
-const result = await videos.listCodecs();
+const result = await videos.listCodecs({
+    queries: [], // optional
+    total: false, // optional
+});
 
 console.log(result);
 ```

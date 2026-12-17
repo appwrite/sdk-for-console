@@ -9,6 +9,7 @@ const xconsole = new Console(client);
 
 const result = await xconsole.listOAuth2Providers({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);
