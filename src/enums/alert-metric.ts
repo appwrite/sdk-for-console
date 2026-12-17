@@ -46,5 +46,9 @@ export enum AlertMetric {
     FilesImagesTransformed = 'files.imagesTransformed',
     AnalyticsEvents = 'analytics.events',
     AnalyticsPageviews = 'analytics.pageviews',
+    SandboxesMbSeconds = 'sandboxes.mbSeconds',
+    SandboxesCreated = 'sandboxes.created',
+    Sandboxes = 'sandboxes',
+    SandboxesStorage = 'sandboxes.storage',
     BillingBudgetUsed = 'billing.budgetUsed',
 }

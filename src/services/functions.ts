@@ -777,43 +777,60 @@ export class Functions {
      * Get a list of all runtimes that are currently active on your instance.
      *
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports
      * @throws {AppwriteException}
      * @returns {Promise<Models.RuntimeList>}
      */
-    listRuntimes(params?: { total?: boolean }): Promise<Models.RuntimeList>;
+    listRuntimes(params?: {
+        total?: boolean;
+        queries?: string[];
+    }): Promise<Models.RuntimeList>;
     /**
      * Get a list of all runtimes that are currently active on your instance.
      *
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports
      * @throws {AppwriteException}
      * @returns {Promise<Models.RuntimeList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    listRuntimes(total?: boolean): Promise<Models.RuntimeList>;
     listRuntimes(
-        paramsOrFirst?: { total?: boolean } | boolean,
+        total?: boolean,
+        queries?: string[],
+    ): Promise<Models.RuntimeList>;
+    listRuntimes(
+        paramsOrFirst?: { total?: boolean; queries?: string[] } | boolean,
+        ...rest: [string[]?]
     ): Promise<Models.RuntimeList> {
-        let params: { total?: boolean };
+        let params: { total?: boolean; queries?: string[] };
 
         if (
-            typeof paramsOrFirst === 'undefined' ||
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
                 !Array.isArray(paramsOrFirst))
         ) {
-            params = (paramsOrFirst || {}) as { total?: boolean };
+            params = (paramsOrFirst || {}) as {
+                total?: boolean;
+                queries?: string[];
+            };
         } else {
             params = {
                 total: paramsOrFirst as boolean,
+                queries: rest[0] as string[],
             };
         }
 
         const total = params.total;
+        const queries = params.queries;
 
         const apiPath = '/functions/runtimes';
         const apiPayload: Payload = {};
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;
+        }
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -6199,9 +6199,9 @@ export class Account {
     }
 
     /**
-     * Claim the credits for a community action from the Console's onboarding, such as starring Appwrite on GitHub. Each reward can be claimed once per account and once per organization, by an owner of an organization created in the last 30 days. The credits are added to the organization and apply to its invoices once it is on a paid plan, such as Pro. They expire 6 months after the claim.
+     * Claim the credits for an action from the Console's onboarding: a community action, such as starring Appwrite on GitHub ($2), or activation, connecting a coding agent over MCP or a project's first API request ($5 each). Activation is checked before it pays. Each reward can be claimed once per account and once per organization, by an owner of an organization created in the last 30 days, and an organization earns community or activation rewards, not both. The credits are added to the organization and apply to its invoices once it is on a paid plan, such as Pro. They expire 6 months after the claim.
      *
-     * @param {string} params.rewardId - Reward ID. One of: github, discord, x, linkedin, youtube.
+     * @param {string} params.rewardId - Reward ID. One of: github, discord, x, linkedin, youtube, mcp, api.
      * @param {string} params.organizationId - Organization ID to add the credits to. You must be an owner of it.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Credit>}
@@ -6211,9 +6211,9 @@ export class Account {
         organizationId: string;
     }): Promise<Models.Credit>;
     /**
-     * Claim the credits for a community action from the Console's onboarding, such as starring Appwrite on GitHub. Each reward can be claimed once per account and once per organization, by an owner of an organization created in the last 30 days. The credits are added to the organization and apply to its invoices once it is on a paid plan, such as Pro. They expire 6 months after the claim.
+     * Claim the credits for an action from the Console's onboarding: a community action, such as starring Appwrite on GitHub ($2), or activation, connecting a coding agent over MCP or a project's first API request ($5 each). Activation is checked before it pays. Each reward can be claimed once per account and once per organization, by an owner of an organization created in the last 30 days, and an organization earns community or activation rewards, not both. The credits are added to the organization and apply to its invoices once it is on a paid plan, such as Pro. They expire 6 months after the claim.
      *
-     * @param {string} rewardId - Reward ID. One of: github, discord, x, linkedin, youtube.
+     * @param {string} rewardId - Reward ID. One of: github, discord, x, linkedin, youtube, mcp, api.
      * @param {string} organizationId - Organization ID to add the credits to. You must be an owner of it.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Credit>}
@@ -9422,7 +9422,7 @@ export class Account {
     }
 
     /**
-     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 7 days.
+     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 1 hour.
      *
      * Please note that in order to avoid a [Redirect Attack](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.md), the only valid redirect URLs are the ones from domains you have set when adding your platforms in the console interface.
      *
@@ -9433,7 +9433,7 @@ export class Account {
      */
     createEmailVerification(params: { url: string }): Promise<Models.Token>;
     /**
-     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 7 days.
+     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 1 hour.
      *
      * Please note that in order to avoid a [Redirect Attack](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.md), the only valid redirect URLs are the ones from domains you have set when adding your platforms in the console interface.
      *
@@ -9500,7 +9500,7 @@ export class Account {
     }
 
     /**
-     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 7 days.
+     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 1 hour.
      *
      * Please note that in order to avoid a [Redirect Attack](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.md), the only valid redirect URLs are the ones from domains you have set when adding your platforms in the console interface.
      *
@@ -9512,7 +9512,7 @@ export class Account {
      */
     createVerification(params: { url: string }): Promise<Models.Token>;
     /**
-     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 7 days.
+     * Use this endpoint to send a verification message to your user email address to confirm they are the valid owners of that address. Both the **userId** and **secret** arguments will be passed as query parameters to the URL you have provided to be attached to the verification email. The provided URL should redirect the user back to your app and allow you to complete the verification process by verifying both the **userId** and **secret** parameters. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updateVerification). The verification link sent to the user's email address is valid for 1 hour.
      *
      * Please note that in order to avoid a [Redirect Attack](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.md), the only valid redirect URLs are the ones from domains you have set when adding your platforms in the console interface.
      *
@@ -9933,7 +9933,7 @@ export class Account {
     }
 
     /**
-     * Use this endpoint to send a verification SMS to the currently logged in user. This endpoint is meant for use after updating a user's phone number using the [accountUpdatePhone](https://appwrite.io/docs/references/cloud/client-web/account#updatePhone) endpoint. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updatePhoneVerification). The verification code sent to the user's phone number is valid for 15 minutes.
+     * Use this endpoint to send a verification SMS to the currently logged in user. This endpoint is meant for use after updating a user's phone number using the [accountUpdatePhone](https://appwrite.io/docs/references/cloud/client-web/account#updatePhone) endpoint. Learn more about how to [complete the verification process](https://appwrite.io/docs/references/cloud/client-web/account#updatePhoneVerification). The verification code sent to the user's phone number is valid for 1 hour.
      *
      * @throws {AppwriteException}
      * @returns {Promise<Models.Token>}

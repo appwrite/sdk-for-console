@@ -3,22 +3,33 @@
 ## 26.0.0
 
 * Breaking: Removed `image` from `sandboxes.create` and the `SandboxImage` enum, so positional calls passing later arguments shift
+* Added: `ai` service to generate text, images, speech and video, and to manage AI providers and models
+* Added: `ai.createTextGenerationStream`, which streams the answer; read its events with `for await`
+* Added: `client.stream()` and the `StreamEvent` type for server-sent events
+* Added: `project.updateAIDataPolicy` to restrict AI retention, training and regions
+* Added: `AiProvidersRead` and `AiProvidersWrite` on `ProjectKeyScopes`, and the deprecated `GatewayProvidersRead` and `GatewayProvidersWrite`
 * Added: `admin.createNotification` and the `NotificationType` enum
 * Added: `admin.createOrganizationMembership` and `admin.updateOrganizationMembership`
 * Added: `admin.listRules`, `getRule` and `deleteRule`, and create and update methods for bypass, challenge, deny, rate-limit and redirect WAF rules
 * Added: `account.createQRToken`, `getQRToken`, `getQRTokenStatus` and `updateQRTokenStatus`, the `QrToken` and `QrTokenApproval` models, the `QRTokenStatus` enum, and `Qr` on `ProjectAuthMethodId`
 * Added: `account.updatePaymentMethodBillingAddress`, `billingAddress` on `PaymentMethod`, and `paymentMethod` and `paymentMethods` on `Account`
 * Added: `functions.listFrameworks`, the `FunctionFramework` and `FunctionFrameworkList` models, and `framework` on `functions.create`, `functions.update`, `Function` and `DetectionRuntime`
-* Added: `sandboxes.listPorts` and `sandboxes.updateStatus`, the `SandboxPort` and `SandboxPortList` models, and `stoppedAt` and `storage` on `Sandbox`
+* Added: `sandboxes.listPorts`, `createPort`, `deletePort`, `createFork` and `updateStatus`, the `SandboxPort` and `SandboxPortList` models, and `stoppedAt` and `storage` on `Sandbox`
+* Added: `domains.getPrivacy`, `updatePrivacy` and `createRegistrantVerification`, the `DomainPrivacy` model, and registrant verification fields on `Domain`
+* Added: `messaging.createTelnyxProvider` and `messaging.updateTelnyxProvider`
+* Added: `queries` on `functions.listRuntimes`, `sites.listFrameworks`, `videos.listCodecs`, and the `console` and `locale` list methods
+* Added: `total` on `videos.listCodecs`, and `buildStartedAt` on `Deployment`
 * Added: `score` on `organizations.createDowngradeFeedback`
 * Added: location and network fields on `Session`, including `city`, `postalCode`, `timeZone`, `isp` and `autonomousSystemNumber`
 * Added: `multiplier` on `AdditionalResource`, `backup_recovery` on `BillingPlanSupportedAddons`, and 13 metered fields on `UsageBillingPlan`
-* Added: `Dotnet11` on `Runtime` and `BuildRuntime`, `GatewayProvidersRead` and `GatewayProvidersWrite` on `ProjectKeyScopes`, and `SandboxesStorage` on `UsageGaugeMetric`
-* Added: `BillingInvoiceLeases`, `BillingInvoiceTransitions`, `ProjectStints` and `GatewayProviders` on `QuerySuggestionResource`
+* Added: `Dotnet11`, `Java27` and `Kotlin25` on `Runtime` and `BuildRuntime`, and `Sandbox` on `ProxyRuleDeploymentResourceType`
+* Added: Sandbox metrics on `AlertMetric`, `UsageEventMetric` and `UsageGaugeMetric`
+* Added: `BillingInvoiceLeases`, `BillingInvoiceTransitions` and `ProjectStints` on `QuerySuggestionResource`
 * Added: `client.setFingerprint()`, which sends the `X-Appwrite-Console-Fingerprint` header
 * Updated: `enabled` on the database `update` methods, and `enabled`, `tls` and `authUsername` on `webhooks.update`, accept `null` to keep the current value
 * Updated: Deprecated `billingAddressId` on `organizations.create` and `organizations.updatePlan`; the payment method's own billing address is used
 * Updated: `maximumFileSize` on `storage.createBucket` and `storage.updateBucket` accepts `0` for the server or plan limit
+* Fixed: Realtime `subscribe()` no longer rejects when its socket errors and reconnects
 
 ## 25.1.0
 

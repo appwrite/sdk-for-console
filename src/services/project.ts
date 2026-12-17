@@ -22,6 +22,7 @@ import { ProjectOAuth2OktaPrompt } from '../enums/project-o-auth-2-okta-prompt';
 import { ProjectOAuth2SalesforcePrompt } from '../enums/project-o-auth-2-salesforce-prompt';
 import { ProjectOAuth2ZohoPrompt } from '../enums/project-o-auth-2-zoho-prompt';
 import { ProjectOAuthProviderId } from '../enums/project-o-auth-provider-id';
+import { AIRegion } from '../enums/ai-region';
 import { ProjectPolicyId } from '../enums/project-policy-id';
 import { ProjectProtocolId } from '../enums/project-protocol-id';
 import { ProjectServiceId } from '../enums/project-service-id';
@@ -2371,7 +2372,7 @@ export class Project {
     /**
      * Get a list of all OAuth2 providers supported by the server, along with the project's configuration for each. Credential fields are write-only and always returned empty.
      *
-     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, enabled
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.OAuth2ProviderList>}
@@ -2383,7 +2384,7 @@ export class Project {
     /**
      * Get a list of all OAuth2 providers supported by the server, along with the project's configuration for each. Credential fields are write-only and always returned empty.
      *
-     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, enabled
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.OAuth2ProviderList>}
@@ -12154,7 +12155,7 @@ export class Project {
     /**
      * Get a list of all project policies and their current configuration.
      *
-     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.PolicyList>}
@@ -12166,7 +12167,7 @@ export class Project {
     /**
      * Get a list of all project policies and their current configuration.
      *
-     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.PolicyList>}
@@ -12378,6 +12379,112 @@ export class Project {
                         resourceType: '',
                         resourceId: '',
                         mode: 'full',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Choose which AI models the project's generations may use, by what each model declares about your data. A generation with a model the policy doesn't allow is refused before anything is sent to the model. Omitted parameters keep their stored value.
+     *
+     * @param {boolean | null} params.retention - Whether models that may keep your data may be used. Set to false to use only models that keep nothing. Defaults to true.
+     * @param {AIRegion[] | null} params.regions - Regions models must run in: eu, us, uk, ca, au, jp, sg, in. Empty, the default, allows any region.
+     * @param {boolean | null} params.training - Whether models that may train on your data may be used. Set to false to use only models that never train on it. Defaults to true.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.PolicyAiData>}
+     */
+    updateAIDataPolicy(params?: {
+        retention?: boolean | null;
+        regions?: AIRegion[] | null;
+        training?: boolean | null;
+    }): Promise<Models.PolicyAiData>;
+    /**
+     * Choose which AI models the project's generations may use, by what each model declares about your data. A generation with a model the policy doesn't allow is refused before anything is sent to the model. Omitted parameters keep their stored value.
+     *
+     * @param {boolean | null} retention - Whether models that may keep your data may be used. Set to false to use only models that keep nothing. Defaults to true.
+     * @param {AIRegion[] | null} regions - Regions models must run in: eu, us, uk, ca, au, jp, sg, in. Empty, the default, allows any region.
+     * @param {boolean | null} training - Whether models that may train on your data may be used. Set to false to use only models that never train on it. Defaults to true.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.PolicyAiData>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateAIDataPolicy(
+        retention?: boolean | null,
+        regions?: AIRegion[] | null,
+        training?: boolean | null,
+    ): Promise<Models.PolicyAiData>;
+    updateAIDataPolicy(
+        paramsOrFirst?:
+            | {
+                  retention?: boolean | null;
+                  regions?: AIRegion[] | null;
+                  training?: boolean | null;
+              }
+            | boolean
+            | null,
+        ...rest: [(AIRegion[] | null)?, (boolean | null)?]
+    ): Promise<Models.PolicyAiData> {
+        let params: {
+            retention?: boolean | null;
+            regions?: AIRegion[] | null;
+            training?: boolean | null;
+        };
+
+        if (
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
+            (paramsOrFirst &&
+                typeof paramsOrFirst === 'object' &&
+                !Array.isArray(paramsOrFirst))
+        ) {
+            params = (paramsOrFirst || {}) as {
+                retention?: boolean | null;
+                regions?: AIRegion[] | null;
+                training?: boolean | null;
+            };
+        } else {
+            params = {
+                retention: paramsOrFirst as boolean | null,
+                regions: rest[0] as AIRegion[] | null,
+                training: rest[1] as boolean | null,
+            };
+        }
+
+        const retention = params.retention;
+        const regions = params.regions;
+        const training = params.training;
+
+        const apiPath = '/project/policies/ai-data';
+        const apiPayload: Payload = {};
+        if (typeof retention !== 'undefined') {
+            apiPayload['retention'] = retention;
+        }
+        if (typeof regions !== 'undefined') {
+            apiPayload['regions'] = regions;
+        }
+        if (typeof training !== 'undefined') {
+            apiPayload['training'] = training;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'policyAiData',
+            models: {
+                policyAiData: {
+                    defaults: {
+                        $id: '',
+                        retention: true,
+                        regions: [],
+                        training: true,
                     },
                 },
             },

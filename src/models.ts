@@ -44,13 +44,21 @@ import { VideoCodecId } from './enums/video-codec-id';
 import { VideoRenditionStatus } from './enums/video-rendition-status';
 import { VideoCaptionStatus } from './enums/video-caption-status';
 import { AnalyticsGoalType } from './enums/analytics-goal-type';
+import { AIProviderType } from './enums/ai-provider-type';
+import { AIRegion } from './enums/ai-region';
+import { AIGenerationStatus } from './enums/ai-generation-status';
+import { AITextFinishReason } from './enums/ai-text-finish-reason';
+import { AITextRepairStatus } from './enums/ai-text-repair-status';
+import { AIImageQuality } from './enums/ai-image-quality';
+import { AISpeechFormat } from './enums/ai-speech-format';
+import { AIVideoResolution } from './enums/ai-video-resolution';
+import { AIVideoAspectRatio } from './enums/ai-video-aspect-ratio';
 import { AnalyticsPropertyType } from './enums/analytics-property-type';
 import { BillingPlanGroup } from './enums/billing-plan-group';
 import { SsoDomainStatus } from './enums/sso-domain-status';
 import { SsoProviderType } from './enums/sso-provider-type';
 import { DomainTransferStatusEnum } from './enums/domain-transfer-status-enum';
 import { DomainPurchaseStatus } from './enums/domain-purchase-status';
-import { AIRegion } from './enums/ai-region';
 import { WafRuleAction } from './enums/waf-rule-action';
 
 /**
@@ -5764,6 +5772,10 @@ export namespace Models {
          */
         buildDuration: number;
         /**
+         * Date the build was submitted in ISO 8601 format. Build time counts from here. Null while the deployment waits to be built.
+         */
+        buildStartedAt?: string | null;
+        /**
          * The name of the vcs provider repository
          */
         providerRepositoryName: string;
@@ -9394,7 +9406,7 @@ export namespace Models {
          */
         deploymentId: string;
         /**
-         * Type of deployment resource: function, site, or dedicatedDatabase.
+         * Type of deployment resource: function, site, dedicatedDatabase, or sandbox.
          */
         deploymentResourceType?: ProxyRuleDeploymentResourceType | null;
         /**
@@ -11784,6 +11796,511 @@ export namespace Models {
     };
 
     /**
+     * AI Provider
+     */
+    export type AiProvider = {
+        /**
+         * Provider ID.
+         */
+        $id: string;
+        /**
+         * Provider creation date in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Provider update date in ISO 8601 format.
+         */
+        $updatedAt: string;
+        /**
+         * Provider name.
+         */
+        name: string;
+        /**
+         * Company or service the API key belongs to. `appwrite` is the provider every project has built in, for the models Appwrite offers itself: it has no key, and can't be updated or deleted.
+         */
+        provider: AIProviderType;
+        /**
+         * Whether requests can be sent through this provider.
+         */
+        enabled: boolean;
+        /**
+         * Models this provider may be used with, as the provider names them. Empty when every model is allowed.
+         */
+        models: string[];
+        /**
+         * Custom providers only: the base URL of the provider's OpenAI-compatible API, as Appwrite detected it from the URL entered. Requests are sent here. Empty for other providers.
+         */
+        endpoint: string;
+        /**
+         * Whether the provider may keep the data it is sent, as the project declared it. True when not declared. The project's AI data policy is checked against `retention`, `training` and `region` before a generation is sent through the provider. For `appwrite`, true: each of its models declares its own, on `listModels`.
+         */
+        retention: boolean;
+        /**
+         * Whether the provider may train on the data it is sent, as the project declared it. True when not declared. For `appwrite`, true: each of its models declares its own.
+         */
+        training: boolean;
+        /**
+         * Region the provider runs in, as the project declared it. Null when not declared, and then no AI data policy with regions allows it. For `appwrite`, null: each of its models declares its own.
+         */
+        region?: AIRegion | null;
+        /**
+         * The first and last characters of the stored API key, to tell keys apart. The key itself is never returned. Empty for `appwrite`, which has no key of the project's.
+         */
+        hint: string;
+    };
+
+    /**
+     * AI Model
+     */
+    export type AiModel = {
+        /**
+         * Model ID, as the provider names it. It may have slashes of its own, as OpenRouter's do. A generation's `model` is the provider ID, a slash, and this ID.
+         */
+        $id: string;
+        /**
+         * ID of the provider the model is used through: `appwrite` for the models Appwrite offers itself.
+         */
+        providerId: string;
+        /**
+         * Most tokens the model takes in one request, input and output together. Null when the provider doesn't say.
+         */
+        contextTokens?: number | null;
+        /**
+         * Most tokens the model writes in one answer. For the models Appwrite offers, a higher `maxOutputTokens` is lowered to it. Null when the provider doesn't say.
+         */
+        maxOutputTokens?: number | null;
+        /**
+         * Parameters of `createTextGeneration` the model is known to accept. It may ignore or refuse any other. Through a project's own provider, only `messages` and `maxOutputTokens`: Appwrite can't tell the rest.
+         */
+        supportedParameters: string[];
+        /**
+         * Whether the model may keep the data it is sent. True when the model doesn't say. A model of a project's own provider has what the project declared for the provider. A project's AI data policy allows a model only when its `retention`, `region` and `training` fit the policy.
+         */
+        retention: boolean;
+        /**
+         * Whether the model may train on the data it is sent. True when the model doesn't say.
+         */
+        training: boolean;
+        /**
+         * Region the model runs in. Null when the model doesn't say, and then no AI data policy with regions allows it.
+         */
+        region?: AIRegion | null;
+    };
+
+    /**
+     * AI Generation Text
+     */
+    export type AiGenerationText = {
+        /**
+         * Generation ID. Events about the generation name it, as in `generations.[generationId].create`.
+         */
+        $id: string;
+        /**
+         * Generation creation time in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Generation update time in ISO 8601 format. The same as `$createdAt`, unless the generation is `async` and has finished: then when it finished.
+         */
+        $updatedAt: string;
+        /**
+         * What the model made: `text`. A list of generations has every type, each with its own fields.
+         */
+        type: string;
+        /**
+         * Provider ID and the model that answered, as `<providerId>/<model>`. The provider ID is `appwrite` for the models Appwrite offers, which answer by the name the request used. Through a project's own provider, a text generation's model is the provider's own name for it, which can be more specific than the one requested, such as a dated version.
+         */
+        model: string;
+        /**
+         * How it went: `completed`, `failed` with the reason in `error`, `canceled` for a streamed generation whose connection closed before it ended, or `processing` for an `async` generation still running in the background. One still processing long after the longest its model may take never ran to its end, and reads `failed`. A create method never returns `failed`: it returns the error.
+         */
+        status: AIGenerationStatus;
+        /**
+         * Type of the error the generation failed with, such as `ai_provider_rate_limited`. Empty unless it failed.
+         */
+        error: string;
+        /**
+         * Whether the generation runs in the background, created with `async`.
+         */
+        async: boolean;
+        /**
+         * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
+         */
+        duration: number;
+        /**
+         * ID of the API key the generation was created with. Empty when it was created without one.
+         */
+        apiKeyId: string;
+        /**
+         * IDs of the guardrails that found something in the generation, each once.
+         */
+        guardrailIds: string[];
+        /**
+         * Text of the answer. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         */
+        content: string;
+        /**
+         * Reasoning the model returned before it answered. Empty when it returned none: many models reason without showing it. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         */
+        reasoning: string;
+        /**
+         * The answer as a JSON object, when a `schema` or the `json` format was sent. Small mistakes, such as a code fence or a trailing comma, are repaired. Null when the answer can't be made to fit, without a `schema` or the `json` format, and when the model asked to call tools instead of answering. Read with `getGeneration` or `listGenerations`, this will return null unless the generation is `async`.
+         */
+        json?: object | null;
+        /**
+         * Tools the model asked to call. Appwrite never runs them: run them yourself and send each result back in a `tool` message. Empty when the answer was cut off, as a call may be incomplete then. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         */
+        toolCalls: AiToolCall[];
+        /**
+         * Tokens of the answer in the order the model wrote them, each with its log probability. Empty unless the request set `logprobs`, and when the model returned none. Read with `getGeneration` or `listGenerations`, this will return empty unless the generation is `async`.
+         */
+        logprobs: AiLogprob[];
+        /**
+         * Why the model stopped: it finished or reached a stop sequence, hit the most tokens it may write, asked to call tools, was filtered, or another reason. Null while an `async` generation is processing, and when the generation failed.
+         */
+        finishReason?: AITextFinishReason | null;
+        /**
+         * Extra calls made to fix JSON that was still invalid, up to the `maxRepairs` sent. A call the provider failed counts. Their tokens are counted in the token counts.
+         */
+        repairs: number;
+        /**
+         * How the JSON of the answer ended: `notNeeded` when it was valid as written, `repaired` when small mistakes were fixed for free, `retried` when the model was asked again and its last answer fits, and `failed` when it still did not fit and `json` was null. Null without a `schema` or the `json` format.
+         */
+        repairStatus?: AITextRepairStatus | null;
+        /**
+         * Whether the answer was streamed to the caller as the model wrote it, by `createTextGenerationStream`. `false` when it was returned whole.
+         */
+        streamed: boolean;
+        /**
+         * Seconds from the request to the first token of the answer, its text, reasoning or a tool call. Null when no token arrived.
+         */
+        timeToFirstToken?: number | null;
+        /**
+         * Input tokens the provider counted, cached ones included, over every call the generation made. Null while an `async` generation is processing, and when it failed before the model answered.
+         */
+        inputTokens?: number | null;
+        /**
+         * Output tokens the provider counted, reasoning included. Null while an `async` generation is processing, and when it failed before the model answered.
+         */
+        outputTokens?: number | null;
+        /**
+         * Input tokens the provider read from its prompt cache, already counted in `inputTokens`. Providers cache the long, repeated beginning of a prompt on their own, and not every model reports it. Null when `inputTokens` is.
+         */
+        cacheReadTokens?: number | null;
+        /**
+         * Input tokens the provider wrote to its prompt cache, already counted in `inputTokens`. Not every model reports it. Null when `inputTokens` is.
+         */
+        cacheWriteTokens?: number | null;
+        /**
+         * Output tokens spent on reasoning, already counted in `outputTokens`. 0 when the model doesn't report them, and null when `outputTokens` is.
+         */
+        reasoningTokens?: number | null;
+    };
+
+    /**
+     * AI Generation Image
+     */
+    export type AiGenerationImage = {
+        /**
+         * Generation ID. Events about the generation name it, as in `generations.[generationId].create`.
+         */
+        $id: string;
+        /**
+         * Generation creation time in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Generation update time in ISO 8601 format. The same as `$createdAt`, unless the generation is `async` and has finished: then when it finished.
+         */
+        $updatedAt: string;
+        /**
+         * What the model made: `image`. A list of generations has every type, each with its own fields.
+         */
+        type: string;
+        /**
+         * Provider ID and the model that answered, as `<providerId>/<model>`. The provider ID is `appwrite` for the models Appwrite offers, which answer by the name the request used. Through a project's own provider, a text generation's model is the provider's own name for it, which can be more specific than the one requested, such as a dated version.
+         */
+        model: string;
+        /**
+         * How it went: `completed`, `failed` with the reason in `error`, `canceled` for a streamed generation whose connection closed before it ended, or `processing` for an `async` generation still running in the background. One still processing long after the longest its model may take never ran to its end, and reads `failed`. A create method never returns `failed`: it returns the error.
+         */
+        status: AIGenerationStatus;
+        /**
+         * Type of the error the generation failed with, such as `ai_provider_rate_limited`. Empty unless it failed.
+         */
+        error: string;
+        /**
+         * Whether the generation runs in the background, created with `async`.
+         */
+        async: boolean;
+        /**
+         * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
+         */
+        duration: number;
+        /**
+         * ID of the API key the generation was created with. Empty when it was created without one.
+         */
+        apiKeyId: string;
+        /**
+         * IDs of the guardrails that found something in the generation, each once.
+         */
+        guardrailIds: string[];
+        /**
+         * ID of the Storage bucket the image is saved to.
+         */
+        bucketId: string;
+        /**
+         * ID of the file the image is saved as, once `status` is `completed`. Empty before. The file stays in the bucket when the generation is no longer kept.
+         */
+        fileId: string;
+        /**
+         * Size the image was asked for, such as `1024x1024` or `auto`. Null for an image left to the model's default.
+         */
+        size?: string | null;
+        /**
+         * Quality the image was asked for: `low`, `medium`, `high` or `auto`. Null for an image left to the model's default.
+         */
+        quality?: AIImageQuality | null;
+        /**
+         * Input tokens the provider counted. Null when it reports none.
+         */
+        inputTokens?: number | null;
+        /**
+         * Output tokens the provider counted for the image. Null when it reports none.
+         */
+        outputTokens?: number | null;
+    };
+
+    /**
+     * AI Generation Speech
+     */
+    export type AiGenerationSpeech = {
+        /**
+         * Generation ID. Events about the generation name it, as in `generations.[generationId].create`.
+         */
+        $id: string;
+        /**
+         * Generation creation time in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Generation update time in ISO 8601 format. The same as `$createdAt`, unless the generation is `async` and has finished: then when it finished.
+         */
+        $updatedAt: string;
+        /**
+         * What the model made: `speech`. A list of generations has every type, each with its own fields.
+         */
+        type: string;
+        /**
+         * Provider ID and the model that answered, as `<providerId>/<model>`. The provider ID is `appwrite` for the models Appwrite offers, which answer by the name the request used. Through a project's own provider, a text generation's model is the provider's own name for it, which can be more specific than the one requested, such as a dated version.
+         */
+        model: string;
+        /**
+         * How it went: `completed`, `failed` with the reason in `error`, `canceled` for a streamed generation whose connection closed before it ended, or `processing` for an `async` generation still running in the background. One still processing long after the longest its model may take never ran to its end, and reads `failed`. A create method never returns `failed`: it returns the error.
+         */
+        status: AIGenerationStatus;
+        /**
+         * Type of the error the generation failed with, such as `ai_provider_rate_limited`. Empty unless it failed.
+         */
+        error: string;
+        /**
+         * Whether the generation runs in the background, created with `async`.
+         */
+        async: boolean;
+        /**
+         * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
+         */
+        duration: number;
+        /**
+         * ID of the API key the generation was created with. Empty when it was created without one.
+         */
+        apiKeyId: string;
+        /**
+         * IDs of the guardrails that found something in the generation, each once.
+         */
+        guardrailIds: string[];
+        /**
+         * ID of the Storage bucket the audio is saved to.
+         */
+        bucketId: string;
+        /**
+         * ID of the file the audio is saved as, once `status` is `completed`. Empty before. The file stays in the bucket when the generation is no longer kept.
+         */
+        fileId: string;
+        /**
+         * Voice the speech was asked for, as the model names it, such as `coral`.
+         */
+        voice: string;
+        /**
+         * Audio format the speech was asked for: `mp3`, `opus`, `aac`, `flac`, `wav` or `pcm`.
+         */
+        format: AISpeechFormat;
+        /**
+         * Speed the speech was asked for, from 0.25 to 4. Null for speech left to the model's speed.
+         */
+        speed?: number | null;
+        /**
+         * Input tokens the provider counted, for a model billed by tokens. Null when it reports none.
+         */
+        inputTokens?: number | null;
+        /**
+         * Output tokens the provider counted for the audio, for a model billed by tokens. Null when it reports none.
+         */
+        outputTokens?: number | null;
+        /**
+         * Characters of the text spoken, for a model billed by characters. Null for a model billed otherwise.
+         */
+        inputCharacters?: number | null;
+        /**
+         * Seconds of the audio made, read from the file. Null until it completed, and for a file whose length can't be read exactly.
+         */
+        outputDuration?: number | null;
+    };
+
+    /**
+     * AI Generation Video
+     */
+    export type AiGenerationVideo = {
+        /**
+         * Generation ID. Events about the generation name it, as in `generations.[generationId].create`.
+         */
+        $id: string;
+        /**
+         * Generation creation time in ISO 8601 format.
+         */
+        $createdAt: string;
+        /**
+         * Generation update time in ISO 8601 format. The same as `$createdAt`, unless the generation is `async` and has finished: then when it finished.
+         */
+        $updatedAt: string;
+        /**
+         * What the model made: `video`. A list of generations has every type, each with its own fields.
+         */
+        type: string;
+        /**
+         * Provider ID and the model that answered, as `<providerId>/<model>`. The provider ID is `appwrite` for the models Appwrite offers, which answer by the name the request used. Through a project's own provider, a text generation's model is the provider's own name for it, which can be more specific than the one requested, such as a dated version.
+         */
+        model: string;
+        /**
+         * How it went: `completed`, `failed` with the reason in `error`, `canceled` for a streamed generation whose connection closed before it ended, or `processing` for an `async` generation still running in the background. One still processing long after the longest its model may take never ran to its end, and reads `failed`. A create method never returns `failed`: it returns the error.
+         */
+        status: AIGenerationStatus;
+        /**
+         * Type of the error the generation failed with, such as `ai_provider_rate_limited`. Empty unless it failed.
+         */
+        error: string;
+        /**
+         * Whether the generation runs in the background, created with `async`.
+         */
+        async: boolean;
+        /**
+         * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
+         */
+        duration: number;
+        /**
+         * ID of the API key the generation was created with. Empty when it was created without one.
+         */
+        apiKeyId: string;
+        /**
+         * IDs of the guardrails that found something in the generation, each once.
+         */
+        guardrailIds: string[];
+        /**
+         * ID of the Storage bucket the video is saved to.
+         */
+        bucketId: string;
+        /**
+         * ID of the file the video is saved as, once `status` is `completed`. Empty before. The file stays in the bucket when the generation is no longer kept.
+         */
+        fileId: string;
+        /**
+         * Length the video was asked for, in seconds. Null for a video left to the model's length. The length it has is `outputDuration`.
+         */
+        seconds?: number | null;
+        /**
+         * Resolution the video was asked for: `480p`, `720p` or `1080p`. Null for a video left to the model's resolution.
+         */
+        resolution?: AIVideoResolution | null;
+        /**
+         * Aspect ratio the video was asked for: `16:9` or `9:16`. Null for a video left to the model's aspect ratio.
+         */
+        aspectRatio?: AIVideoAspectRatio | null;
+        /**
+         * Seconds of the video made, read from the file. Null until it completed, and for a file whose length can't be read exactly.
+         */
+        outputDuration?: number | null;
+    };
+
+    /**
+     * AI Generations List
+     */
+    export type AiGenerationList = {
+        /**
+         * Total number of generations that matched your query.
+         */
+        total: number;
+        /**
+         * List of generations.
+         */
+        generations: (
+            | Models.AiGenerationText
+            | Models.AiGenerationImage
+            | Models.AiGenerationSpeech
+            | Models.AiGenerationVideo
+        )[];
+    };
+
+    /**
+     * AI Logprob
+     */
+    export type AiLogprob = {
+        /**
+         * Token as the model wrote it.
+         */
+        token: string;
+        /**
+         * Log probability of the token: 0 is certain, and the lower it is, the less likely the token was.
+         */
+        logprob: number;
+        /**
+         * Likeliest tokens at this position, as many as the request asked for in `topLogprobs`. The token the model wrote is not always one of them.
+         */
+        topLogprobs: AiTopLogprob[];
+    };
+
+    /**
+     * AI Tool Call
+     */
+    export type AiToolCall = {
+        /**
+         * Tool call ID. The `tool` message with its result names it in `toolCallId`.
+         */
+        id: string;
+        /**
+         * Name of the tool to call.
+         */
+        name: string;
+        /**
+         * Arguments the model wrote for the tool, as an object. Check them before use: a model can stray from the tool's `parameters`.
+         */
+        arguments: object;
+    };
+
+    /**
+     * AI Top Logprob
+     */
+    export type AiTopLogprob = {
+        /**
+         * Token the model could have written at this position.
+         */
+        token: string;
+        /**
+         * Log probability of the token.
+         */
+        logprob: number;
+    };
+
+    /**
      * AnalyticsProperty
      */
     export type AnalyticsProperty = {
@@ -12504,7 +13021,7 @@ export namespace Models {
          */
         supportsDedicatedDatabases: boolean;
         /**
-         * Does plan support the AI and Gateway services.
+         * Does plan support the AI service.
          */
         supportsAI: boolean;
         /**
@@ -13750,6 +14267,14 @@ export namespace Models {
          */
         transferStatus?: DomainTransferStatusEnum | null;
         /**
+         * Registrant email address that still has to be confirmed. Null when no verification is pending.
+         */
+        registrantVerificationEmail?: string | null;
+        /**
+         * Date by which the registrant must confirm their email address, in ISO 8601 format. The domain can be suspended once it passes. Null when no verification is pending.
+         */
+        registrantVerificationDeadline?: string | null;
+        /**
          * Team ID.
          */
         teamId: string;
@@ -13877,6 +14402,16 @@ export namespace Models {
          * Domain transfer authorization code.
          */
         authCode: string;
+    };
+
+    /**
+     * domainPrivacy
+     */
+    export type DomainPrivacy = {
+        /**
+         * Whether the registrant's contact details are hidden in WHOIS.
+         */
+        enabled: boolean;
     };
 
     /**
@@ -15476,11 +16011,19 @@ export namespace Models {
      */
     export type SandboxPort = {
         /**
-         * TCP port something in the sandbox listens on.
+         * TCP port in the sandbox.
          */
         port: number;
         /**
-         * Public preview URL of the port. It carries its own token, separate from the sandbox URL, so sharing it never grants access to commands in the sandbox. Empty where the region serves no previews.
+         * Whether something in the sandbox listens on the port, such as a dev server. Reported when ports are listed; false when a port is exposed.
+         */
+        listening: boolean;
+        /**
+         * Whether the port is reachable from the internet at its URL.
+         */
+        exposed: boolean;
+        /**
+         * Public URL of an exposed port. Anyone with it can open the port, and only this port: it never grants access to commands in the sandbox. Empty when the port is not exposed.
          */
         url: string;
     };
@@ -17231,6 +17774,34 @@ export namespace Models {
          * List of addons.
          */
         addons: Addon[];
+    };
+
+    /**
+     * AI providers list
+     */
+    export type AiProviderList = {
+        /**
+         * Total number of providers that matched your query.
+         */
+        total: number;
+        /**
+         * List of providers.
+         */
+        providers: AiProvider[];
+    };
+
+    /**
+     * AI models list
+     */
+    export type AiModelList = {
+        /**
+         * Total number of models that matched your query.
+         */
+        total: number;
+        /**
+         * List of models.
+         */
+        models: AiModel[];
     };
 
     /**

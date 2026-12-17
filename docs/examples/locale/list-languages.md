@@ -9,6 +9,7 @@ const locale = new Locale(client);
 
 const result = await locale.listLanguages({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

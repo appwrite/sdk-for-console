@@ -9,6 +9,7 @@ const locale = new Locale(client);
 
 const result = await locale.listCountriesPhones({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

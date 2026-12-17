@@ -9,7 +9,7 @@ const sandboxes = new Sandboxes(client);
 
 const result = await sandboxes.create({
     sandboxId: '<SANDBOX_ID>',
-    specification: 's-0.5vcpu-512mb', // optional
+    specification: undefined, // optional
     timeout: 0, // optional
     idleTimeout: 60, // optional
     variables: {}, // optional

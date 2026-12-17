@@ -117,7 +117,7 @@ export class Sandboxes {
      * Create an isolated sandbox and wait until it is ready. Every sandbox runs the same prepared image, with Node.js, Bun, Deno, Python, Go and Rust installed through mise, and the Appwrite CLI, git, gh and common build tools. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is stopped after `idleTimeout` seconds without traffic: its files, including packages installed anywhere in it, are saved and the sandbox starts again on the next call that uses it. Running processes do not survive a stop.
      *
      * @param {string} params.sandboxId - Sandbox ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
-     * @param {string} params.specification - CPU and memory size of the sandbox.
+     * @param {string} params.specification - CPU and memory size of the sandbox. Your plan sets which sizes are available, as it does for functions.
      * @param {number} params.timeout - Maximum duration of one request to the sandbox URL, in seconds. 0 means no limit. Defaults to 300.
      * @param {number} params.idleTimeout - Seconds without traffic after which the sandbox is stopped. Your plan sets the maximum. Defaults to 900.
      * @param {object} params.variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are stored encrypted, to set again when the sandbox starts after a stop, and never returned.
@@ -135,7 +135,7 @@ export class Sandboxes {
      * Create an isolated sandbox and wait until it is ready. Every sandbox runs the same prepared image, with Node.js, Bun, Deno, Python, Go and Rust installed through mise, and the Appwrite CLI, git, gh and common build tools. Then run commands in it with create execution, manage its files, and start background processes and terminals. Variables are set in the environment of everything the sandbox runs. A sandbox is stopped after `idleTimeout` seconds without traffic: its files, including packages installed anywhere in it, are saved and the sandbox starts again on the next call that uses it. Running processes do not survive a stop.
      *
      * @param {string} sandboxId - Sandbox ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
-     * @param {string} specification - CPU and memory size of the sandbox.
+     * @param {string} specification - CPU and memory size of the sandbox. Your plan sets which sizes are available, as it does for functions.
      * @param {number} timeout - Maximum duration of one request to the sandbox URL, in seconds. 0 means no limit. Defaults to 300.
      * @param {number} idleTimeout - Seconds without traffic after which the sandbox is stopped. Your plan sets the maximum. Defaults to 900.
      * @param {object} variables - Environment variables every command, process and terminal in the sandbox inherits, as an object of names to string values. Names use letters, digits and underscores, cannot start with a digit or `SANDBOX_`, and at most 100 are allowed. Variables are stored encrypted, to set again when the sandbox starts after a stop, and never returned.
@@ -330,7 +330,7 @@ export class Sandboxes {
     }
 
     /**
-     * Delete a sandbox, running or stopped. Its URL stops working immediately and its files are discarded: a stopped sandbox's saved files can no longer be started from.
+     * Delete a sandbox, running or stopped. Its URL and the URLs of its exposed ports stop working immediately, and its files are discarded: a stopped sandbox's saved files can no longer be started from.
      *
      * @param {string} params.sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -338,7 +338,7 @@ export class Sandboxes {
      */
     delete(params: { sandboxId: string }): Promise<{}>;
     /**
-     * Delete a sandbox, running or stopped. Its URL stops working immediately and its files are discarded: a stopped sandbox's saved files can no longer be started from.
+     * Delete a sandbox, running or stopped. Its URL and the URLs of its exposed ports stop working immediately, and its files are discarded: a stopped sandbox's saved files can no longer be started from.
      *
      * @param {string} sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -844,7 +844,99 @@ export class Sandboxes {
     }
 
     /**
-     * List the TCP ports something in a sandbox listens on, such as a dev server, each with its public preview URL. Nothing has to be declared: a server shows up as soon as it listens. Anyone holding a preview URL can open that port, and change the port in it to reach the sandbox's other ports, but never run commands in the sandbox. Like an execution, this answers 409 while another execution runs.
+     * Create a new sandbox from the files of an existing one, and wait until it is ready. The fork starts with every file the source sandbox has at the moment of the call, including packages installed anywhere in it, and runs with the same size, timeouts and variables. From then on the two are independent: changes in one never reach the other. A running source keeps running: its files are saved first, which pauses new requests to it for a moment. A stopped source is forked from the files it saved when it stopped. Running processes are not copied, and the fork gets its own URL and preview URLs.
+     *
+     * @param {string} params.sandboxId - ID of the sandbox to fork.
+     * @param {string} params.forkId - ID of the new sandbox. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Sandbox>}
+     */
+    createFork(params: {
+        sandboxId: string;
+        forkId?: string;
+    }): Promise<Models.Sandbox>;
+    /**
+     * Create a new sandbox from the files of an existing one, and wait until it is ready. The fork starts with every file the source sandbox has at the moment of the call, including packages installed anywhere in it, and runs with the same size, timeouts and variables. From then on the two are independent: changes in one never reach the other. A running source keeps running: its files are saved first, which pauses new requests to it for a moment. A stopped source is forked from the files it saved when it stopped. Running processes are not copied, and the fork gets its own URL and preview URLs.
+     *
+     * @param {string} sandboxId - ID of the sandbox to fork.
+     * @param {string} forkId - ID of the new sandbox. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Sandbox>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createFork(sandboxId: string, forkId?: string): Promise<Models.Sandbox>;
+    createFork(
+        paramsOrFirst: { sandboxId: string; forkId?: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.Sandbox> {
+        let params: { sandboxId: string; forkId?: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                sandboxId: string;
+                forkId?: string;
+            };
+        } else {
+            params = {
+                sandboxId: paramsOrFirst as string,
+                forkId: rest[0] as string,
+            };
+        }
+
+        const sandboxId = params.sandboxId;
+        const forkId = params.forkId;
+
+        if (typeof sandboxId === 'undefined' || sandboxId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "sandboxId"',
+            );
+        }
+        const apiPath = '/sandboxes/{sandboxId}/forks'.replace(
+            '{sandboxId}',
+            encodePath(sandboxId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof forkId !== 'undefined') {
+            apiPayload['forkId'] = forkId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'sandbox',
+            models: {
+                sandbox: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        image: '',
+                        specification: '',
+                        status: '',
+                        url: '',
+                        timeout: 0,
+                        idleTimeout: 0,
+                        storage: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * List a sandbox's ports: those something listens on, such as a dev server, and those exposed to the internet, each exposed one with its public URL. Nothing has to be declared: a server shows up as soon as it listens. A port is reachable from the internet only once it is exposed. Like an execution, this answers 409 while another execution runs.
      *
      * @param {string} params.sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -852,7 +944,7 @@ export class Sandboxes {
      */
     listPorts(params: { sandboxId: string }): Promise<Models.SandboxPortList>;
     /**
-     * List the TCP ports something in a sandbox listens on, such as a dev server, each with its public preview URL. Nothing has to be declared: a server shows up as soon as it listens. Anyone holding a preview URL can open that port, and change the port in it to reach the sandbox's other ports, but never run commands in the sandbox. Like an execution, this answers 409 while another execution runs.
+     * List a sandbox's ports: those something listens on, such as a dev server, and those exposed to the internet, each exposed one with its public URL. Nothing has to be declared: a server shows up as soon as it listens. A port is reachable from the internet only once it is exposed. Like an execution, this answers 409 while another execution runs.
      *
      * @param {string} sandboxId - Sandbox ID.
      * @throws {AppwriteException}
@@ -914,6 +1006,8 @@ export class Sandboxes {
                 sandboxPort: {
                     defaults: {
                         port: 0,
+                        listening: false,
+                        exposed: false,
                         url: '',
                     },
                 },
@@ -921,6 +1015,162 @@ export class Sandboxes {
         };
 
         return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Expose a port of a sandbox to the internet, such as a dev server's. The port gets its own public URL, which anyone can open, and which reaches only this port. A sandbox's ports are closed until exposed. Nothing has to listen on the port yet, and the URL stays the same while the sandbox is stopped and started again. Delete the port to close it.
+     *
+     * @param {string} params.sandboxId - Sandbox ID.
+     * @param {number} params.port - TCP port to expose.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SandboxPort>}
+     */
+    createPort(params: {
+        sandboxId: string;
+        port: number;
+    }): Promise<Models.SandboxPort>;
+    /**
+     * Expose a port of a sandbox to the internet, such as a dev server's. The port gets its own public URL, which anyone can open, and which reaches only this port. A sandbox's ports are closed until exposed. Nothing has to listen on the port yet, and the URL stays the same while the sandbox is stopped and started again. Delete the port to close it.
+     *
+     * @param {string} sandboxId - Sandbox ID.
+     * @param {number} port - TCP port to expose.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SandboxPort>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createPort(sandboxId: string, port: number): Promise<Models.SandboxPort>;
+    createPort(
+        paramsOrFirst: { sandboxId: string; port: number } | string,
+        ...rest: [number?]
+    ): Promise<Models.SandboxPort> {
+        let params: { sandboxId: string; port: number };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                sandboxId: string;
+                port: number;
+            };
+        } else {
+            params = {
+                sandboxId: paramsOrFirst as string,
+                port: rest[0] as number,
+            };
+        }
+
+        const sandboxId = params.sandboxId;
+        const port = params.port;
+
+        if (typeof sandboxId === 'undefined' || sandboxId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "sandboxId"',
+            );
+        }
+        if (typeof port === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "port"');
+        }
+        const apiPath = '/sandboxes/{sandboxId}/ports'.replace(
+            '{sandboxId}',
+            encodePath(sandboxId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof port !== 'undefined') {
+            apiPayload['port'] = port;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'sandboxPort',
+            models: {
+                sandboxPort: {
+                    defaults: {
+                        port: 0,
+                        listening: false,
+                        exposed: false,
+                        url: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Close an exposed port of a sandbox. Its URL stops working within seconds and is never handed out again: exposing the port again gives it a new URL. Whatever listens on the port keeps running inside the sandbox.
+     *
+     * @param {string} params.sandboxId - Sandbox ID.
+     * @param {number} params.port - Exposed TCP port.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deletePort(params: { sandboxId: string; port: number }): Promise<{}>;
+    /**
+     * Close an exposed port of a sandbox. Its URL stops working within seconds and is never handed out again: exposing the port again gives it a new URL. Whatever listens on the port keeps running inside the sandbox.
+     *
+     * @param {string} sandboxId - Sandbox ID.
+     * @param {number} port - Exposed TCP port.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deletePort(sandboxId: string, port: number): Promise<{}>;
+    deletePort(
+        paramsOrFirst: { sandboxId: string; port: number } | string,
+        ...rest: [number?]
+    ): Promise<{}> {
+        let params: { sandboxId: string; port: number };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                sandboxId: string;
+                port: number;
+            };
+        } else {
+            params = {
+                sandboxId: paramsOrFirst as string,
+                port: rest[0] as number,
+            };
+        }
+
+        const sandboxId = params.sandboxId;
+        const port = params.port;
+
+        if (typeof sandboxId === 'undefined' || sandboxId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "sandboxId"',
+            );
+        }
+        if (typeof port === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "port"');
+        }
+        const apiPath = '/sandboxes/{sandboxId}/ports/{port}'
+            .replace('{sandboxId}', encodePath(sandboxId))
+            .replace('{port}', encodePath(port));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
     }
 
     /**

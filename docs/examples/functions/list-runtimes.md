@@ -9,6 +9,7 @@ const functions = new Functions(client);
 
 const result = await functions.listRuntimes({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);

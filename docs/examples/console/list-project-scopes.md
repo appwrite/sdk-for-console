@@ -9,6 +9,7 @@ const xconsole = new Console(client);
 
 const result = await xconsole.listProjectScopes({
     total: false, // optional
+    queries: [], // optional
 });
 
 console.log(result);
