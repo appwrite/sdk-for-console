@@ -1,5 +1,16 @@
 # Change Log
 
+## 27.0.0
+
+* Breaking: `functions.listTemplates` takes `queries` instead of `runtimes`, `useCases`, `limit` and `offset`; filter with `Query.containsAny('runtimes', [...])` or `Query.containsAny('useCases', [...])`
+* Breaking: `sites.listTemplates` takes `queries` instead of `frameworks`, `useCases`, `limit` and `offset`
+* Breaking: Removed the `FunctionTemplateUseCase` and `SiteTemplateUseCase` enums
+* Added: `types` on `AiModel`, the generation types a model can be used for, and the `AIGenerationType` enum
+* Added: `types` as a filterable attribute of `ai.listModels`
+* Added: `admin.deleteUserPassword`, `deleteUserSessions`, `deleteUserMFA` and `updateUserEmailVerification`
+* Updated: `ttl` is optional on the domain record create and update methods (default 3600), and so are `priority` on MX and SRV records, and `weight` and `port` on SRV records
+* Updated: Requests send the `2.8.1` response format
+
 ## 26.1.0
 
 * Added: AI guardrails, which flag, redact or block what they find in the text sent to a model and in its answer

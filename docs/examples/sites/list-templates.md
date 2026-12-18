@@ -1,10 +1,5 @@
 ```javascript
-import {
-    Client,
-    Sites,
-    Framework,
-    SiteTemplateUseCase,
-} from '@appwrite.io/console';
+import { Client, Sites } from '@appwrite.io/console';
 
 const client = new Client()
     .setEndpoint('https://<REGION>.cloud.appwrite.io/v1') // Your API Endpoint
@@ -13,10 +8,7 @@ const client = new Client()
 const sites = new Sites(client);
 
 const result = await sites.listTemplates({
-    frameworks: [Framework.Analog], // optional
-    useCases: [SiteTemplateUseCase.Portfolio], // optional
-    limit: 1, // optional
-    offset: 0, // optional
+    queries: [], // optional
     total: false, // optional
 });
 

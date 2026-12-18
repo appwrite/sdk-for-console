@@ -10,7 +10,6 @@ import type { Models } from '../models';
 
 import { Runtime } from '../enums/runtime';
 import { ProjectKeyScopes } from '../enums/project-key-scopes';
-import { FunctionTemplateUseCase } from '../enums/function-template-use-case';
 import { TemplateReferenceType } from '../enums/template-reference-type';
 import { VCSReferenceType } from '../enums/vcs-reference-type';
 import { DeploymentDownloadType } from '../enums/deployment-download-type';
@@ -985,107 +984,58 @@ export class Functions {
     /**
      * List available function templates. You can use template details in [createFunction](/docs/references/cloud/server-nodejs/functions#create) method.
      *
-     * @param {Runtime[]} params.runtimes - List of runtimes allowed for filtering function templates. Maximum of 100 runtimes are allowed.
-     * @param {FunctionTemplateUseCase[]} params.useCases - List of use cases allowed for filtering function templates. Maximum of 100 use cases are allowed.
-     * @param {number} params.limit - Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.
-     * @param {number} params.offset - Offset the list of returned templates. Maximum offset is 5000.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: id, name, useCases, runtimes
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.TemplateFunctionList>}
      */
     listTemplates(params?: {
-        runtimes?: Runtime[];
-        useCases?: FunctionTemplateUseCase[];
-        limit?: number;
-        offset?: number;
+        queries?: string[];
         total?: boolean;
     }): Promise<Models.TemplateFunctionList>;
     /**
      * List available function templates. You can use template details in [createFunction](/docs/references/cloud/server-nodejs/functions#create) method.
      *
-     * @param {Runtime[]} runtimes - List of runtimes allowed for filtering function templates. Maximum of 100 runtimes are allowed.
-     * @param {FunctionTemplateUseCase[]} useCases - List of use cases allowed for filtering function templates. Maximum of 100 use cases are allowed.
-     * @param {number} limit - Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.
-     * @param {number} offset - Offset the list of returned templates. Maximum offset is 5000.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: id, name, useCases, runtimes
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.TemplateFunctionList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     listTemplates(
-        runtimes?: Runtime[],
-        useCases?: FunctionTemplateUseCase[],
-        limit?: number,
-        offset?: number,
+        queries?: string[],
         total?: boolean,
     ): Promise<Models.TemplateFunctionList>;
     listTemplates(
-        paramsOrFirst?:
-            | {
-                  runtimes?: Runtime[];
-                  useCases?: FunctionTemplateUseCase[];
-                  limit?: number;
-                  offset?: number;
-                  total?: boolean;
-              }
-            | Runtime[],
-        ...rest: [FunctionTemplateUseCase[]?, number?, number?, boolean?]
+        paramsOrFirst?: { queries?: string[]; total?: boolean } | string[],
+        ...rest: [boolean?]
     ): Promise<Models.TemplateFunctionList> {
-        let params: {
-            runtimes?: Runtime[];
-            useCases?: FunctionTemplateUseCase[];
-            limit?: number;
-            offset?: number;
-            total?: boolean;
-        };
+        let params: { queries?: string[]; total?: boolean };
 
         if (
             (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
-                !Array.isArray(paramsOrFirst) &&
-                ('runtimes' in paramsOrFirst ||
-                    'useCases' in paramsOrFirst ||
-                    'limit' in paramsOrFirst ||
-                    'offset' in paramsOrFirst ||
-                    'total' in paramsOrFirst))
+                !Array.isArray(paramsOrFirst))
         ) {
             params = (paramsOrFirst || {}) as {
-                runtimes?: Runtime[];
-                useCases?: FunctionTemplateUseCase[];
-                limit?: number;
-                offset?: number;
+                queries?: string[];
                 total?: boolean;
             };
         } else {
             params = {
-                runtimes: paramsOrFirst as Runtime[],
-                useCases: rest[0] as FunctionTemplateUseCase[],
-                limit: rest[1] as number,
-                offset: rest[2] as number,
-                total: rest[3] as boolean,
+                queries: paramsOrFirst as string[],
+                total: rest[0] as boolean,
             };
         }
 
-        const runtimes = params.runtimes;
-        const useCases = params.useCases;
-        const limit = params.limit;
-        const offset = params.offset;
+        const queries = params.queries;
         const total = params.total;
 
         const apiPath = '/functions/templates';
         const apiPayload: Payload = {};
-        if (typeof runtimes !== 'undefined') {
-            apiPayload['runtimes'] = runtimes;
-        }
-        if (typeof useCases !== 'undefined') {
-            apiPayload['useCases'] = useCases;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;

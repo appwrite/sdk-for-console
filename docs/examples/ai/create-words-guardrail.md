@@ -15,7 +15,7 @@ const ai = new Ai(client);
 const result = await ai.createWordsGuardrail({
     guardrailId: '<GUARDRAIL_ID>',
     name: '<NAME>',
-    wordsList: [],
+    wordsList: ['Acme Cloud', 'Globex'],
     action: AIGuardrailAction.Flag,
     targets: [AIGuardrailTarget.Input], // optional
 });

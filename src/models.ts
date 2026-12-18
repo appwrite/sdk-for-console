@@ -46,6 +46,7 @@ import { VideoCaptionStatus } from './enums/video-caption-status';
 import { AnalyticsGoalType } from './enums/analytics-goal-type';
 import { AIProviderType } from './enums/ai-provider-type';
 import { AIRegion } from './enums/ai-region';
+import { AIGenerationType } from './enums/ai-generation-type';
 import { AIGenerationStatus } from './enums/ai-generation-status';
 import { AITextFinishReason } from './enums/ai-text-finish-reason';
 import { AITextRepairStatus } from './enums/ai-text-repair-status';
@@ -11878,15 +11879,19 @@ export namespace Models {
          */
         providerId: string;
         /**
-         * Most tokens the model takes in one request, input and output together. Null when the provider doesn't say.
+         * Types of generation the model can be used for: `text` with `createTextGeneration`, `image` with `createImageGeneration`, `speech` with `createSpeechGeneration`, and `video` with `createVideoGeneration`. One for each model Appwrite offers. A model of a project's own provider has the ones its provider says it makes, or, when the provider doesn't say, every type the provider can be used for, and the provider may refuse a generation the model can't make.
+         */
+        types: AIGenerationType[];
+        /**
+         * Most tokens the model takes in one request, input and output together. Null when the provider doesn't say, and for a model that makes no text.
          */
         contextTokens?: number | null;
         /**
-         * Most tokens the model writes in one answer. For the models Appwrite offers, a higher `maxOutputTokens` is lowered to it. Null when the provider doesn't say.
+         * Most tokens the model writes in one answer. For the models Appwrite offers, a higher `maxOutputTokens` is lowered to it. Null when the provider doesn't say, and for a model that makes no text.
          */
         maxOutputTokens?: number | null;
         /**
-         * Parameters of `createTextGeneration` the model is known to accept. It may ignore or refuse any other. Through a project's own provider, only `messages` and `maxOutputTokens`: Appwrite can't tell the rest.
+         * Parameters of `createTextGeneration` the model is known to accept. It may ignore or refuse any other. Through a project's own provider, only `messages` and `maxOutputTokens`: Appwrite can't tell the rest. Empty for a model that makes no text.
          */
         supportedParameters: string[];
         /**

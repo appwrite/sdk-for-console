@@ -5335,10 +5335,10 @@ export class Ai {
     }
 
     /**
-     * List the models a provider offers to `createTextGeneration`, with the token limits of each, the params it accepts, and what it declares about the data it is sent. `appwrite` lists the models Appwrite offers itself, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. A generation's `model` is the provider ID, a slash, and a model's `$id`.
+     * List the models a provider offers, with the types of generation each can be used for, the token limits and params of a text model, and what it declares about the data it is sent. `appwrite` lists every model Appwrite offers itself, text, image, speech and video, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. Filter on `types` with `Query.contains('types', ['image'])` for the models of one type of generation. A generation's `model` is the provider ID, a slash, and a model's `$id`.
      *
      * @param {string} params.providerId - Provider ID: `appwrite` for the models Appwrite offers itself.
-     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, contextTokens, maxOutputTokens, supportedParameters, retention, training, region
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, types, contextTokens, maxOutputTokens, supportedParameters, retention, training, region
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.AiModelList>}
@@ -5349,10 +5349,10 @@ export class Ai {
         total?: boolean;
     }): Promise<Models.AiModelList>;
     /**
-     * List the models a provider offers to `createTextGeneration`, with the token limits of each, the params it accepts, and what it declares about the data it is sent. `appwrite` lists the models Appwrite offers itself, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. A generation's `model` is the provider ID, a slash, and a model's `$id`.
+     * List the models a provider offers, with the types of generation each can be used for, the token limits and params of a text model, and what it declares about the data it is sent. `appwrite` lists every model Appwrite offers itself, text, image, speech and video, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. Filter on `types` with `Query.contains('types', ['image'])` for the models of one type of generation. A generation's `model` is the provider ID, a slash, and a model's `$id`.
      *
      * @param {string} providerId - Provider ID: `appwrite` for the models Appwrite offers itself.
-     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, contextTokens, maxOutputTokens, supportedParameters, retention, training, region
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, types, contextTokens, maxOutputTokens, supportedParameters, retention, training, region
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.AiModelList>}
@@ -5435,6 +5435,7 @@ export class Ai {
                     defaults: {
                         $id: '',
                         providerId: '',
+                        types: [],
                         supportedParameters: [],
                         retention: true,
                         training: true,
@@ -5447,7 +5448,7 @@ export class Ai {
     }
 
     /**
-     * Get a model a provider offers to `createTextGeneration` by its `$id`, with its token limits, the params it accepts, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.
+     * Get a model a provider offers by its `$id`, with the types of generation it can be used for, the token limits and params of a text model, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.
      *
      * @param {string} params.providerId - Provider ID: `appwrite` for the models Appwrite offers itself.
      * @param {string} params.modelId - Model ID, as the provider names it, such as `gpt-5.2`. A slash in it, as in OpenRouter's `openai/gpt-5`, is URL-encoded in the path of a REST request: `openai%2Fgpt-5`.
@@ -5459,7 +5460,7 @@ export class Ai {
         modelId: string;
     }): Promise<Models.AiModel>;
     /**
-     * Get a model a provider offers to `createTextGeneration` by its `$id`, with its token limits, the params it accepts, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.
+     * Get a model a provider offers by its `$id`, with the types of generation it can be used for, the token limits and params of a text model, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.
      *
      * @param {string} providerId - Provider ID: `appwrite` for the models Appwrite offers itself.
      * @param {string} modelId - Model ID, as the provider names it, such as `gpt-5.2`. A slash in it, as in OpenRouter's `openai/gpt-5`, is URL-encoded in the path of a REST request: `openai%2Fgpt-5`.
@@ -5522,6 +5523,7 @@ export class Ai {
                     defaults: {
                         $id: '',
                         providerId: '',
+                        types: [],
                         supportedParameters: [],
                         retention: true,
                         training: true,
