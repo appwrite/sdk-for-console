@@ -15,7 +15,7 @@ const ai = new Ai(client);
 const result = await ai.updateRegexGuardrail({
     guardrailId: '<GUARDRAIL_ID>',
     name: '<NAME>', // optional
-    regexPatterns: [], // optional
+    regexPatterns: ['ORD-[0-9]{8}'], // optional
     action: AIGuardrailAction.Flag, // optional
     targets: [AIGuardrailTarget.Input], // optional
 });

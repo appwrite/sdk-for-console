@@ -12,7 +12,6 @@ import { Framework } from '../enums/framework';
 import { BuildRuntime } from '../enums/build-runtime';
 import { Adapter } from '../enums/adapter';
 import { ProjectKeyScopes } from '../enums/project-key-scopes';
-import { SiteTemplateUseCase } from '../enums/site-template-use-case';
 import { TemplateReferenceType } from '../enums/template-reference-type';
 import { VCSReferenceType } from '../enums/vcs-reference-type';
 import { DeploymentDownloadType } from '../enums/deployment-download-type';
@@ -905,107 +904,58 @@ export class Sites {
     /**
      * List available site templates. You can use template details in [createSite](/docs/references/cloud/server-nodejs/sites#create) method.
      *
-     * @param {Framework[]} params.frameworks - List of frameworks allowed for filtering site templates. Maximum of 100 frameworks are allowed.
-     * @param {SiteTemplateUseCase[]} params.useCases - List of use cases allowed for filtering site templates. Maximum of 100 use cases are allowed.
-     * @param {number} params.limit - Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.
-     * @param {number} params.offset - Offset the list of returned templates. Maximum offset is 5000.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, useCases, frameworks
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.TemplateSiteList>}
      */
     listTemplates(params?: {
-        frameworks?: Framework[];
-        useCases?: SiteTemplateUseCase[];
-        limit?: number;
-        offset?: number;
+        queries?: string[];
         total?: boolean;
     }): Promise<Models.TemplateSiteList>;
     /**
      * List available site templates. You can use template details in [createSite](/docs/references/cloud/server-nodejs/sites#create) method.
      *
-     * @param {Framework[]} frameworks - List of frameworks allowed for filtering site templates. Maximum of 100 frameworks are allowed.
-     * @param {SiteTemplateUseCase[]} useCases - List of use cases allowed for filtering site templates. Maximum of 100 use cases are allowed.
-     * @param {number} limit - Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.
-     * @param {number} offset - Offset the list of returned templates. Maximum offset is 5000.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, useCases, frameworks
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.TemplateSiteList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     listTemplates(
-        frameworks?: Framework[],
-        useCases?: SiteTemplateUseCase[],
-        limit?: number,
-        offset?: number,
+        queries?: string[],
         total?: boolean,
     ): Promise<Models.TemplateSiteList>;
     listTemplates(
-        paramsOrFirst?:
-            | {
-                  frameworks?: Framework[];
-                  useCases?: SiteTemplateUseCase[];
-                  limit?: number;
-                  offset?: number;
-                  total?: boolean;
-              }
-            | Framework[],
-        ...rest: [SiteTemplateUseCase[]?, number?, number?, boolean?]
+        paramsOrFirst?: { queries?: string[]; total?: boolean } | string[],
+        ...rest: [boolean?]
     ): Promise<Models.TemplateSiteList> {
-        let params: {
-            frameworks?: Framework[];
-            useCases?: SiteTemplateUseCase[];
-            limit?: number;
-            offset?: number;
-            total?: boolean;
-        };
+        let params: { queries?: string[]; total?: boolean };
 
         if (
             (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
             (paramsOrFirst &&
                 typeof paramsOrFirst === 'object' &&
-                !Array.isArray(paramsOrFirst) &&
-                ('frameworks' in paramsOrFirst ||
-                    'useCases' in paramsOrFirst ||
-                    'limit' in paramsOrFirst ||
-                    'offset' in paramsOrFirst ||
-                    'total' in paramsOrFirst))
+                !Array.isArray(paramsOrFirst))
         ) {
             params = (paramsOrFirst || {}) as {
-                frameworks?: Framework[];
-                useCases?: SiteTemplateUseCase[];
-                limit?: number;
-                offset?: number;
+                queries?: string[];
                 total?: boolean;
             };
         } else {
             params = {
-                frameworks: paramsOrFirst as Framework[],
-                useCases: rest[0] as SiteTemplateUseCase[],
-                limit: rest[1] as number,
-                offset: rest[2] as number,
-                total: rest[3] as boolean,
+                queries: paramsOrFirst as string[],
+                total: rest[0] as boolean,
             };
         }
 
-        const frameworks = params.frameworks;
-        const useCases = params.useCases;
-        const limit = params.limit;
-        const offset = params.offset;
+        const queries = params.queries;
         const total = params.total;
 
         const apiPath = '/sites/templates';
         const apiPayload: Payload = {};
-        if (typeof frameworks !== 'undefined') {
-            apiPayload['frameworks'] = frameworks;
-        }
-        if (typeof useCases !== 'undefined') {
-            apiPayload['useCases'] = useCases;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
         }
         if (typeof total !== 'undefined') {
             apiPayload['total'] = total;

@@ -3890,6 +3890,151 @@ export class Admin {
     }
 
     /**
+     * Mark a console user's email as verified or unverified, for a user whose verification emails never arrive. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} params.userId - Console user ID.
+     * @param {boolean} params.emailVerification - Whether the user's email is verified.
+     * @param {string} params.reason - Why the verification is changed, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     */
+    updateUserEmailVerification<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        userId: string;
+        emailVerification: boolean;
+        reason: string;
+    }): Promise<Models.User<Preferences>>;
+    /**
+     * Mark a console user's email as verified or unverified, for a user whose verification emails never arrive. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} userId - Console user ID.
+     * @param {boolean} emailVerification - Whether the user's email is verified.
+     * @param {string} reason - Why the verification is changed, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateUserEmailVerification<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        userId: string,
+        emailVerification: boolean,
+        reason: string,
+    ): Promise<Models.User<Preferences>>;
+    updateUserEmailVerification<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst:
+            | { userId: string; emailVerification: boolean; reason: string }
+            | string,
+        ...rest: [boolean?, string?]
+    ): Promise<Models.User<Preferences>> {
+        let params: {
+            userId: string;
+            emailVerification: boolean;
+            reason: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                userId: string;
+                emailVerification: boolean;
+                reason: string;
+            };
+        } else {
+            params = {
+                userId: paramsOrFirst as string,
+                emailVerification: rest[0] as boolean,
+                reason: rest[1] as string,
+            };
+        }
+
+        const userId = params.userId;
+        const emailVerification = params.emailVerification;
+        const reason = params.reason;
+
+        if (typeof userId === 'undefined' || userId === '') {
+            throw new AppwriteException('Missing required parameter: "userId"');
+        }
+        if (typeof emailVerification === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "emailVerification"',
+            );
+        }
+        if (typeof reason === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "reason"');
+        }
+        const apiPath = '/admin/users/{userId}/email-verification'.replace(
+            '{userId}',
+            encodePath(userId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof emailVerification !== 'undefined') {
+            apiPayload['emailVerification'] = emailVerification;
+        }
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'user',
+            models: {
+                user: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        registration: '',
+                        status: true,
+                        labels: [],
+                        passwordUpdate: '',
+                        email: '',
+                        phone: '',
+                        emailVerification: false,
+                        phoneVerification: false,
+                        mfa: false,
+                        targets: [],
+                        accessedAt: '',
+                    },
+                    properties: {
+                        targets: {
+                            items: 'target',
+                        },
+                    },
+                },
+                target: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        userId: '',
+                        providerType: '',
+                        identifier: '',
+                        expired: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Enable or disable a console user's impersonator capability. An impersonator can browse console users to pick a target and pass impersonation headers to act as that user, and can call the manager API. While impersonating, the request runs as the target for API behavior, account endpoints are read-only, and audit logs still attribute the action to the impersonator.
      *
      * @param {string} params.userId - Console user ID.
@@ -4010,6 +4155,317 @@ export class Admin {
         };
 
         return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Turn off a console user's MFA, for a user who lost their authenticator and their recovery codes. Their authenticators and recovery codes are deleted, MFA is turned off, and they are signed out of every session; they sign in again with their password alone and can set MFA up again. Verify who is asking before calling it. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} params.userId - Console user ID.
+     * @param {string} params.reason - Why MFA is turned off and how the user proved who they are, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     */
+    deleteUserMFA<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        userId: string;
+        reason: string;
+    }): Promise<Models.User<Preferences>>;
+    /**
+     * Turn off a console user's MFA, for a user who lost their authenticator and their recovery codes. Their authenticators and recovery codes are deleted, MFA is turned off, and they are signed out of every session; they sign in again with their password alone and can set MFA up again. Verify who is asking before calling it. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} userId - Console user ID.
+     * @param {string} reason - Why MFA is turned off and how the user proved who they are, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteUserMFA<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(userId: string, reason: string): Promise<Models.User<Preferences>>;
+    deleteUserMFA<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst: { userId: string; reason: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.User<Preferences>> {
+        let params: { userId: string; reason: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                userId: string;
+                reason: string;
+            };
+        } else {
+            params = {
+                userId: paramsOrFirst as string,
+                reason: rest[0] as string,
+            };
+        }
+
+        const userId = params.userId;
+        const reason = params.reason;
+
+        if (typeof userId === 'undefined' || userId === '') {
+            throw new AppwriteException('Missing required parameter: "userId"');
+        }
+        if (typeof reason === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "reason"');
+        }
+        const apiPath = '/admin/users/{userId}/mfa'.replace(
+            '{userId}',
+            encodePath(userId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('delete', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'user',
+            models: {
+                user: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        registration: '',
+                        status: true,
+                        labels: [],
+                        passwordUpdate: '',
+                        email: '',
+                        phone: '',
+                        emailVerification: false,
+                        phoneVerification: false,
+                        mfa: false,
+                        targets: [],
+                        accessedAt: '',
+                    },
+                    properties: {
+                        targets: {
+                            items: 'target',
+                        },
+                    },
+                },
+                target: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        userId: '',
+                        providerType: '',
+                        identifier: '',
+                        expired: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Delete a console user's password, for a password that leaked. Their pending password recovery requests are cancelled, and they are signed out of every session. Nobody can sign in with a password any more; the user sets a new one through password recovery. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} params.userId - Console user ID.
+     * @param {string} params.reason - Why the password is deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     */
+    deleteUserPassword<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        userId: string;
+        reason: string;
+    }): Promise<Models.User<Preferences>>;
+    /**
+     * Delete a console user's password, for a password that leaked. Their pending password recovery requests are cancelled, and they are signed out of every session. Nobody can sign in with a password any more; the user sets a new one through password recovery. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} userId - Console user ID.
+     * @param {string} reason - Why the password is deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.User<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteUserPassword<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(userId: string, reason: string): Promise<Models.User<Preferences>>;
+    deleteUserPassword<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst: { userId: string; reason: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.User<Preferences>> {
+        let params: { userId: string; reason: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                userId: string;
+                reason: string;
+            };
+        } else {
+            params = {
+                userId: paramsOrFirst as string,
+                reason: rest[0] as string,
+            };
+        }
+
+        const userId = params.userId;
+        const reason = params.reason;
+
+        if (typeof userId === 'undefined' || userId === '') {
+            throw new AppwriteException('Missing required parameter: "userId"');
+        }
+        if (typeof reason === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "reason"');
+        }
+        const apiPath = '/admin/users/{userId}/password'.replace(
+            '{userId}',
+            encodePath(userId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('delete', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'user',
+            models: {
+                user: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        registration: '',
+                        status: true,
+                        labels: [],
+                        passwordUpdate: '',
+                        email: '',
+                        phone: '',
+                        emailVerification: false,
+                        phoneVerification: false,
+                        mfa: false,
+                        targets: [],
+                        accessedAt: '',
+                    },
+                    properties: {
+                        targets: {
+                            items: 'target',
+                        },
+                    },
+                },
+                target: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        name: '',
+                        userId: '',
+                        providerType: '',
+                        identifier: '',
+                        expired: false,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Sign a console user out of every session, for a session that was stolen. Their password, MFA and API keys stay as they are, so they can sign in again right away. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} params.userId - Console user ID.
+     * @param {string} params.reason - Why the sessions are deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteUserSessions(params: { userId: string; reason: string }): Promise<{}>;
+    /**
+     * Sign a console user out of every session, for a session that was stolen. Their password, MFA and API keys stay as they are, so they can sign in again right away. No email is sent. The reason goes to the audit log.
+     *
+     * @param {string} userId - Console user ID.
+     * @param {string} reason - Why the sessions are deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteUserSessions(userId: string, reason: string): Promise<{}>;
+    deleteUserSessions(
+        paramsOrFirst: { userId: string; reason: string } | string,
+        ...rest: [string?]
+    ): Promise<{}> {
+        let params: { userId: string; reason: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                userId: string;
+                reason: string;
+            };
+        } else {
+            params = {
+                userId: paramsOrFirst as string,
+                reason: rest[0] as string,
+            };
+        }
+
+        const userId = params.userId;
+        const reason = params.reason;
+
+        if (typeof userId === 'undefined' || userId === '') {
+            throw new AppwriteException('Missing required parameter: "userId"');
+        }
+        if (typeof reason === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "reason"');
+        }
+        const apiPath = '/admin/users/{userId}/sessions'.replace(
+            '{userId}',
+            encodePath(userId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
     }
 
     /**

@@ -1,7 +1,7 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "version": "2.8.0",
+        "version": "2.8.1",
         "title": "Appwrite",
         "description": "Appwrite backend as a service cuts up to 70% of the time and costs required for building a modern application. We abstract and simplify common development tasks behind a REST APIs, to help you develop your app in a fast and secure way. For full API documentation and tutorials go to [https:\/\/appwrite.io\/docs](https:\/\/appwrite.io\/docs)",
         "termsOfService": "https:\/\/appwrite.io\/policy\/terms",
@@ -11644,6 +11644,86 @@
                 }
             }
         },
+        "\/admin\/users\/{userId}\/email-verification": {
+            "patch": {
+                "summary": "Update user email verification",
+                "operationId": "adminUpdateUserEmailVerification",
+                "tags": [
+                    "admin"
+                ],
+                "description": "Mark a console user's email as verified or unverified, for a user whose verification emails never arrive. No email is sent. The reason goes to the audit log.",
+                "responses": {
+                    "200": {
+                        "description": "User",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/user"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "users",
+                    "demo": "admin\/update-user-email-verification.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "console",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "description": "Console user ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<USER_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "emailVerification": {
+                                        "description": "Whether the user's email is verified.",
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "reason": {
+                                        "description": "Why the verification is changed, for the audit log: a ticket link or a short note. One line, at most 256 chars.",
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "emailVerification",
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/admin\/users\/{userId}\/impersonator": {
             "patch": {
                 "summary": "Update user impersonator capability",
@@ -11717,6 +11797,194 @@
                         }
                     }
                 }
+            }
+        },
+        "\/admin\/users\/{userId}\/mfa": {
+            "delete": {
+                "summary": "Delete user MFA",
+                "operationId": "adminDeleteUserMFA",
+                "tags": [
+                    "admin"
+                ],
+                "description": "Turn off a console user's MFA, for a user who lost their authenticator and their recovery codes. Their authenticators and recovery codes are deleted, MFA is turned off, and they are signed out of every session; they sign in again with their password alone and can set MFA up again. Verify who is asking before calling it. No email is sent. The reason goes to the audit log.",
+                "responses": {
+                    "200": {
+                        "description": "User",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/user"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "users",
+                    "demo": "admin\/delete-user-mfa.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "console",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "description": "Console user ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<USER_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "reason",
+                        "description": "Why MFA is turned off and how the user proved who they are, for the audit log: a ticket link or a short note. One line, at most 256 chars.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query"
+                    }
+                ]
+            }
+        },
+        "\/admin\/users\/{userId}\/password": {
+            "delete": {
+                "summary": "Delete user password",
+                "operationId": "adminDeleteUserPassword",
+                "tags": [
+                    "admin"
+                ],
+                "description": "Delete a console user's password, for a password that leaked. Their pending password recovery requests are cancelled, and they are signed out of every session. Nobody can sign in with a password any more; the user sets a new one through password recovery. No email is sent. The reason goes to the audit log.",
+                "responses": {
+                    "200": {
+                        "description": "User",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/user"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "users",
+                    "demo": "admin\/delete-user-password.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "console",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "description": "Console user ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<USER_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "reason",
+                        "description": "Why the password is deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query"
+                    }
+                ]
+            }
+        },
+        "\/admin\/users\/{userId}\/sessions": {
+            "delete": {
+                "summary": "Delete user sessions",
+                "operationId": "adminDeleteUserSessions",
+                "tags": [
+                    "admin"
+                ],
+                "description": "Sign a console user out of every session, for a session that was stolen. Their password, MFA and API keys stay as they are, so they can sign in again right away. No email is sent. The reason goes to the audit log.",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "users",
+                    "demo": "admin\/delete-user-sessions.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "console",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "description": "Console user ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<USER_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "reason",
+                        "description": "Why the sessions are deleted, for the audit log: a ticket link or a short note. One line, at most 256 chars.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query"
+                    }
+                ]
             }
         },
         "\/admin\/waf\/rules": {
@@ -15801,6 +16069,9 @@
                                     "regexPatterns": {
                                         "description": "Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.",
                                         "type": "array",
+                                        "example": [
+                                            "ORD-[0-9]{8}"
+                                        ],
                                         "items": {
                                             "type": "string"
                                         }
@@ -15944,6 +16215,9 @@
                                     "regexPatterns": {
                                         "description": "Regular expressions the guardrail looks for, in PCRE syntax, such as `ORD-[0-9]{8}`. Case-sensitive unless a pattern starts with `(?i)`. At least one and up to 20 patterns, each up to 1024 chars.",
                                         "type": "array",
+                                        "example": [
+                                            "ORD-[0-9]{8}"
+                                        ],
                                         "items": {
                                             "type": "string"
                                         },
@@ -16329,6 +16603,10 @@
                                     "wordsList": {
                                         "description": "Words the guardrail looks for, such as `[\"Acme Cloud\", \"Globex\"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.",
                                         "type": "array",
+                                        "example": [
+                                            "Acme Cloud",
+                                            "Globex"
+                                        ],
                                         "items": {
                                             "type": "string"
                                         }
@@ -16472,6 +16750,10 @@
                                     "wordsList": {
                                         "description": "Words the guardrail looks for, such as `[\"Acme Cloud\", \"Globex\"]`. Each matches whole and in any case, and can have spaces in it: `Globex` finds `globex`, not `Globexia`. At least one and up to 100 words, each up to 128 chars.",
                                         "type": "array",
+                                        "example": [
+                                            "Acme Cloud",
+                                            "Globex"
+                                        ],
                                         "items": {
                                             "type": "string"
                                         },
@@ -18527,7 +18809,7 @@
                 "tags": [
                     "ai"
                 ],
-                "description": "List the models a provider offers to `createTextGeneration`, with the token limits of each, the params it accepts, and what it declares about the data it is sent. `appwrite` lists the models Appwrite offers itself, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. A generation's `model` is the provider ID, a slash, and a model's `$id`.",
+                "description": "List the models a provider offers, with the types of generation each can be used for, the token limits and params of a text model, and what it declares about the data it is sent. `appwrite` lists every model Appwrite offers itself, text, image, speech and video, which the project's AI data policy is checked against. A project's own provider lists the models it offers to its key right now, as the provider reports them, narrowed to the ones it allows. Filter on `types` with `Query.contains('types', ['image'])` for the models of one type of generation. A generation's `model` is the provider ID, a slash, and a model's `$id`.",
                 "responses": {
                     "200": {
                         "description": "AI models list",
@@ -18576,7 +18858,7 @@
                     },
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, contextTokens, maxOutputTokens, supportedParameters, retention, training, region",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, types, contextTokens, maxOutputTokens, supportedParameters, retention, training, region",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -18608,7 +18890,7 @@
                 "tags": [
                     "ai"
                 ],
-                "description": "Get a model a provider offers to `createTextGeneration` by its `$id`, with its token limits, the params it accepts, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.",
+                "description": "Get a model a provider offers by its `$id`, with the types of generation it can be used for, the token limits and params of a text model, and what it declares about the data it is sent. A model of a project's own provider must be one the provider allows.",
                 "responses": {
                     "200": {
                         "description": "AI Model",
@@ -47458,6 +47740,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47470,8 +47753,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -47563,6 +47845,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47575,8 +47858,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -47658,6 +47940,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47670,8 +47953,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -47763,6 +48045,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47775,8 +48058,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -47859,6 +48141,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47871,8 +48154,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -47965,6 +48247,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -47977,8 +48260,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48060,6 +48342,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48072,8 +48355,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48165,6 +48447,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48177,8 +48460,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48261,6 +48543,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48273,8 +48556,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48367,6 +48649,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48379,8 +48662,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48463,6 +48745,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48475,8 +48758,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48569,6 +48851,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48581,8 +48864,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48665,12 +48947,14 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
                                     "priority": {
                                         "description": "MX priority. Lower values are tried first.",
                                         "type": "integer",
+                                        "default": 10,
                                         "example": 0,
                                         "format": "int32"
                                     },
@@ -48683,9 +48967,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl",
-                                    "priority"
+                                    "value"
                                 ]
                             }
                         }
@@ -48778,12 +49060,14 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
                                     "priority": {
                                         "description": "MX priority. Lower values are tried first.",
                                         "type": "integer",
+                                        "default": 10,
                                         "example": 0,
                                         "format": "int32"
                                     },
@@ -48796,9 +49080,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl",
-                                    "priority"
+                                    "value"
                                 ]
                             }
                         }
@@ -48881,6 +49163,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48893,8 +49176,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -48987,6 +49269,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -48999,8 +49282,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -49083,24 +49365,28 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
                                     "priority": {
                                         "description": "Record priority. Lower values are tried first.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
                                     "weight": {
                                         "description": "Record weight, used to share load between targets of equal priority.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
                                     "port": {
                                         "description": "Port number for the service.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
@@ -49113,11 +49399,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl",
-                                    "priority",
-                                    "weight",
-                                    "port"
+                                    "value"
                                 ]
                             }
                         }
@@ -49132,7 +49414,7 @@
                 "tags": [
                     "domains"
                 ],
-                "description": "Update an existing SRV record for the given domain.\n    \nRequired parameters:\n- domainId: Domain unique ID\n- recordId: DNS record unique ID\n- name: Record name (service name)\n- value: Target hostname for this SRV record\n- ttl: Time to live, in seconds\n- priority: Record priority\n- weight: Record weight\n- port: Port number for the service\n    \nOptional parameters:\n- comment: A comment for this record",
+                "description": "Update an existing SRV record for the given domain. Provide the service name and target hostname. If omitted, TTL defaults to 3600 seconds. Priority, weight and port each default to 0.",
                 "responses": {
                     "200": {
                         "description": "DNSRecord",
@@ -49210,24 +49492,28 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
                                     "priority": {
                                         "description": "Record priority. Lower values are tried first.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
                                     "weight": {
                                         "description": "Record weight, used to share load between targets of equal priority.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
                                     "port": {
                                         "description": "Port number for the service.",
                                         "type": "integer",
+                                        "default": 0,
                                         "example": 0,
                                         "format": "int32"
                                     },
@@ -49240,11 +49526,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl",
-                                    "priority",
-                                    "weight",
-                                    "port"
+                                    "value"
                                 ]
                             }
                         }
@@ -49328,6 +49610,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -49339,8 +49622,7 @@
                                     }
                                 },
                                 "required": [
-                                    "name",
-                                    "ttl"
+                                    "name"
                                 ]
                             }
                         }
@@ -49433,6 +49715,7 @@
                                     "ttl": {
                                         "description": "Time to live, in seconds. Must be between 1 and 2147483647.",
                                         "type": "integer",
+                                        "default": 3600,
                                         "example": 1,
                                         "format": "int32"
                                     },
@@ -49445,8 +49728,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "value",
-                                    "ttl"
+                                    "value"
                                 ]
                             }
                         }
@@ -52385,849 +52667,15 @@
                 ],
                 "parameters": [
                     {
-                        "name": "runtimes",
-                        "description": "List of runtimes allowed for filtering function templates. Maximum of 100 runtimes are allowed.",
+                        "name": "queries",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: id, name, useCases, runtimes",
                         "required": false,
                         "schema": {
                             "type": "array",
                             "items": {
-                                "title": "Runtime",
-                                "type": "string",
-                                "oneOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-14.5"
-                                        ],
-                                        "title": "node-14.5"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-16.0"
-                                        ],
-                                        "title": "node-16.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-18.0"
-                                        ],
-                                        "title": "node-18.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-19.0"
-                                        ],
-                                        "title": "node-19.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-20.0"
-                                        ],
-                                        "title": "node-20.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-21.0"
-                                        ],
-                                        "title": "node-21.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-22"
-                                        ],
-                                        "title": "node-22"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-23"
-                                        ],
-                                        "title": "node-23"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-24"
-                                        ],
-                                        "title": "node-24"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-25"
-                                        ],
-                                        "title": "node-25"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "node-26"
-                                        ],
-                                        "title": "node-26"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "php-8.0"
-                                        ],
-                                        "title": "php-8.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "php-8.1"
-                                        ],
-                                        "title": "php-8.1"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "php-8.2"
-                                        ],
-                                        "title": "php-8.2"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "php-8.3"
-                                        ],
-                                        "title": "php-8.3"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "php-8.4"
-                                        ],
-                                        "title": "php-8.4"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-3.0"
-                                        ],
-                                        "title": "ruby-3.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-3.1"
-                                        ],
-                                        "title": "ruby-3.1"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-3.2"
-                                        ],
-                                        "title": "ruby-3.2"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-3.3"
-                                        ],
-                                        "title": "ruby-3.3"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-3.4"
-                                        ],
-                                        "title": "ruby-3.4"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ruby-4.0"
-                                        ],
-                                        "title": "ruby-4.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.8"
-                                        ],
-                                        "title": "python-3.8"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.9"
-                                        ],
-                                        "title": "python-3.9"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.10"
-                                        ],
-                                        "title": "python-3.10"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.11"
-                                        ],
-                                        "title": "python-3.11"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.12"
-                                        ],
-                                        "title": "python-3.12"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.13"
-                                        ],
-                                        "title": "python-3.13"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.14"
-                                        ],
-                                        "title": "python-3.14"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-3.15"
-                                        ],
-                                        "title": "python-3.15"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-ml-3.11"
-                                        ],
-                                        "title": "python-ml-3.11"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-ml-3.12"
-                                        ],
-                                        "title": "python-ml-3.12"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "python-ml-3.13"
-                                        ],
-                                        "title": "python-ml-3.13"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-1.21"
-                                        ],
-                                        "title": "deno-1.21"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-1.24"
-                                        ],
-                                        "title": "deno-1.24"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-1.35"
-                                        ],
-                                        "title": "deno-1.35"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-1.40"
-                                        ],
-                                        "title": "deno-1.40"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-1.46"
-                                        ],
-                                        "title": "deno-1.46"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-2.0"
-                                        ],
-                                        "title": "deno-2.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-2.5"
-                                        ],
-                                        "title": "deno-2.5"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-2.6"
-                                        ],
-                                        "title": "deno-2.6"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "deno-2.9"
-                                        ],
-                                        "title": "deno-2.9"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-2.15"
-                                        ],
-                                        "title": "dart-2.15"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-2.16"
-                                        ],
-                                        "title": "dart-2.16"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-2.17"
-                                        ],
-                                        "title": "dart-2.17"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-2.18"
-                                        ],
-                                        "title": "dart-2.18"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-2.19"
-                                        ],
-                                        "title": "dart-2.19"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.0"
-                                        ],
-                                        "title": "dart-3.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.1"
-                                        ],
-                                        "title": "dart-3.1"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.3"
-                                        ],
-                                        "title": "dart-3.3"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.5"
-                                        ],
-                                        "title": "dart-3.5"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.8"
-                                        ],
-                                        "title": "dart-3.8"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.9"
-                                        ],
-                                        "title": "dart-3.9"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.10"
-                                        ],
-                                        "title": "dart-3.10"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.11"
-                                        ],
-                                        "title": "dart-3.11"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.12"
-                                        ],
-                                        "title": "dart-3.12"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dart-3.13"
-                                        ],
-                                        "title": "dart-3.13"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dotnet-6.0"
-                                        ],
-                                        "title": "dotnet-6.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dotnet-7.0"
-                                        ],
-                                        "title": "dotnet-7.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dotnet-8.0"
-                                        ],
-                                        "title": "dotnet-8.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dotnet-10"
-                                        ],
-                                        "title": "dotnet-10"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dotnet-11"
-                                        ],
-                                        "title": "dotnet-11"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-8.0"
-                                        ],
-                                        "title": "java-8.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-11.0"
-                                        ],
-                                        "title": "java-11.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-17.0"
-                                        ],
-                                        "title": "java-17.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-18.0"
-                                        ],
-                                        "title": "java-18.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-21.0"
-                                        ],
-                                        "title": "java-21.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-22"
-                                        ],
-                                        "title": "java-22"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-25"
-                                        ],
-                                        "title": "java-25"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "java-27"
-                                        ],
-                                        "title": "java-27"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "swift-5.5"
-                                        ],
-                                        "title": "swift-5.5"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "swift-5.8"
-                                        ],
-                                        "title": "swift-5.8"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "swift-5.9"
-                                        ],
-                                        "title": "swift-5.9"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "swift-5.10"
-                                        ],
-                                        "title": "swift-5.10"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "swift-6.2"
-                                        ],
-                                        "title": "swift-6.2"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-1.6"
-                                        ],
-                                        "title": "kotlin-1.6"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-1.8"
-                                        ],
-                                        "title": "kotlin-1.8"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-1.9"
-                                        ],
-                                        "title": "kotlin-1.9"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-2.0"
-                                        ],
-                                        "title": "kotlin-2.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-2.3"
-                                        ],
-                                        "title": "kotlin-2.3"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "kotlin-2.5"
-                                        ],
-                                        "title": "kotlin-2.5"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "cpp-17"
-                                        ],
-                                        "title": "cpp-17"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "cpp-20"
-                                        ],
-                                        "title": "cpp-20"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "bun-1.0"
-                                        ],
-                                        "title": "bun-1.0"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "bun-1.1"
-                                        ],
-                                        "title": "bun-1.1"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "bun-1.2"
-                                        ],
-                                        "title": "bun-1.2"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "bun-1.3"
-                                        ],
-                                        "title": "bun-1.3"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "bun-1.4"
-                                        ],
-                                        "title": "bun-1.4"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "go-1.23"
-                                        ],
-                                        "title": "go-1.23"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "go-1.24"
-                                        ],
-                                        "title": "go-1.24"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "go-1.25"
-                                        ],
-                                        "title": "go-1.25"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "go-1.26"
-                                        ],
-                                        "title": "go-1.26"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "go-1.27"
-                                        ],
-                                        "title": "go-1.27"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "rust-1.83"
-                                        ],
-                                        "title": "rust-1.83"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "rust-1.99"
-                                        ],
-                                        "title": "rust-1.99"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "static-1"
-                                        ],
-                                        "title": "static-1"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.24"
-                                        ],
-                                        "title": "flutter-3.24"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.27"
-                                        ],
-                                        "title": "flutter-3.27"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.29"
-                                        ],
-                                        "title": "flutter-3.29"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.32"
-                                        ],
-                                        "title": "flutter-3.32"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.35"
-                                        ],
-                                        "title": "flutter-3.35"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.38"
-                                        ],
-                                        "title": "flutter-3.38"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.41"
-                                        ],
-                                        "title": "flutter-3.41"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.44"
-                                        ],
-                                        "title": "flutter-3.44"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter-3.47"
-                                        ],
-                                        "title": "flutter-3.47"
-                                    }
-                                ]
+                                "type": "string"
                             },
                             "default": []
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "useCases",
-                        "description": "List of use cases allowed for filtering function templates. Maximum of 100 use cases are allowed.",
-                        "required": false,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "title": "FunctionTemplateUseCase",
-                                "type": "string",
-                                "oneOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "starter"
-                                        ],
-                                        "title": "starter"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "databases"
-                                        ],
-                                        "title": "databases"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ai"
-                                        ],
-                                        "title": "ai"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "messaging"
-                                        ],
-                                        "title": "messaging"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "utilities"
-                                        ],
-                                        "title": "utilities"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dev-tools"
-                                        ],
-                                        "title": "dev-tools"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "auth"
-                                        ],
-                                        "title": "auth"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "monitoring"
-                                        ],
-                                        "title": "monitoring"
-                                    }
-                                ]
-                            },
-                            "default": []
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "limit",
-                        "description": "Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32",
-                            "example": 1,
-                            "default": 25
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "offset",
-                        "description": "Offset the list of returned templates. Maximum offset is 5000.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32",
-                            "example": 0,
-                            "default": 0
                         },
                         "in": "query"
                     },
@@ -115838,233 +115286,15 @@
                 ],
                 "parameters": [
                     {
-                        "name": "frameworks",
-                        "description": "List of frameworks allowed for filtering site templates. Maximum of 100 frameworks are allowed.",
+                        "name": "queries",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, useCases, frameworks",
                         "required": false,
                         "schema": {
                             "type": "array",
                             "items": {
-                                "title": "Framework",
-                                "type": "string",
-                                "oneOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "analog"
-                                        ],
-                                        "title": "analog"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "angular"
-                                        ],
-                                        "title": "angular"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "nextjs"
-                                        ],
-                                        "title": "nextjs"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "react"
-                                        ],
-                                        "title": "react"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "nuxt"
-                                        ],
-                                        "title": "nuxt"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "vue"
-                                        ],
-                                        "title": "vue"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "sveltekit"
-                                        ],
-                                        "title": "sveltekit"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "astro"
-                                        ],
-                                        "title": "astro"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "tanstack-start"
-                                        ],
-                                        "title": "tanstack-start"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "remix"
-                                        ],
-                                        "title": "remix"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "lynx"
-                                        ],
-                                        "title": "lynx"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "flutter"
-                                        ],
-                                        "title": "flutter"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "jaspr"
-                                        ],
-                                        "title": "jaspr"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "react-native"
-                                        ],
-                                        "title": "react-native"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "vite"
-                                        ],
-                                        "title": "vite"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "other"
-                                        ],
-                                        "title": "other"
-                                    }
-                                ]
+                                "type": "string"
                             },
                             "default": []
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "useCases",
-                        "description": "List of use cases allowed for filtering site templates. Maximum of 100 use cases are allowed.",
-                        "required": false,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "title": "SiteTemplateUseCase",
-                                "type": "string",
-                                "oneOf": [
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "portfolio"
-                                        ],
-                                        "title": "portfolio"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "starter"
-                                        ],
-                                        "title": "starter"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "events"
-                                        ],
-                                        "title": "events"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ecommerce"
-                                        ],
-                                        "title": "ecommerce"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "documentation"
-                                        ],
-                                        "title": "documentation"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "blog"
-                                        ],
-                                        "title": "blog"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "ai"
-                                        ],
-                                        "title": "ai"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "forms"
-                                        ],
-                                        "title": "forms"
-                                    },
-                                    {
-                                        "type": "string",
-                                        "enum": [
-                                            "dashboard"
-                                        ],
-                                        "title": "dashboard"
-                                    }
-                                ]
-                            },
-                            "default": []
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "limit",
-                        "description": "Limit the number of templates returned in the response. Default limit is 25, and maximum limit is 5000.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32",
-                            "example": 1,
-                            "default": 25
-                        },
-                        "in": "query"
-                    },
-                    {
-                        "name": "offset",
-                        "description": "Offset the list of returned templates. Maximum offset is 5000.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32",
-                            "example": 0,
-                            "default": 0
                         },
                         "in": "query"
                     },
@@ -177427,23 +176657,65 @@
                         "example": "appwrite",
                         "default": ""
                     },
+                    "types": {
+                        "type": "array",
+                        "description": "Types of generation the model can be used for: `text` with `createTextGeneration`, `image` with `createImageGeneration`, `speech` with `createSpeechGeneration`, and `video` with `createVideoGeneration`. One for each model Appwrite offers. A model of a project's own provider has the ones its provider says it makes, or, when the provider doesn't say, every type the provider can be used for, and the provider may refuse a generation the model can't make.",
+                        "items": {
+                            "title": "AIGenerationType",
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "text"
+                                    ],
+                                    "title": "text"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "image"
+                                    ],
+                                    "title": "image"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "speech"
+                                    ],
+                                    "title": "speech"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "video"
+                                    ],
+                                    "title": "video"
+                                }
+                            ]
+                        },
+                        "example": [
+                            "text"
+                        ],
+                        "default": []
+                    },
                     "contextTokens": {
                         "type": "integer",
-                        "description": "Most tokens the model takes in one request, input and output together. Null when the provider doesn't say.",
+                        "description": "Most tokens the model takes in one request, input and output together. Null when the provider doesn't say, and for a model that makes no text.",
                         "format": "int32",
                         "example": 200000,
                         "nullable": true
                     },
                     "maxOutputTokens": {
                         "type": "integer",
-                        "description": "Most tokens the model writes in one answer. For the models Appwrite offers, a higher `maxOutputTokens` is lowered to it. Null when the provider doesn't say.",
+                        "description": "Most tokens the model writes in one answer. For the models Appwrite offers, a higher `maxOutputTokens` is lowered to it. Null when the provider doesn't say, and for a model that makes no text.",
                         "format": "int32",
                         "example": 8192,
                         "nullable": true
                     },
                     "supportedParameters": {
                         "type": "array",
-                        "description": "Parameters of `createTextGeneration` the model is known to accept. It may ignore or refuse any other. Through a project's own provider, only `messages` and `maxOutputTokens`: Appwrite can't tell the rest.",
+                        "description": "Parameters of `createTextGeneration` the model is known to accept. It may ignore or refuse any other. Through a project's own provider, only `messages` and `maxOutputTokens`: Appwrite can't tell the rest. Empty for a model that makes no text.",
                         "items": {
                             "type": "string"
                         },
@@ -177536,6 +176808,7 @@
                 "required": [
                     "$id",
                     "providerId",
+                    "types",
                     "supportedParameters",
                     "retention",
                     "training"
@@ -177543,6 +176816,9 @@
                 "example": {
                     "$id": "gpt-5.2",
                     "providerId": "appwrite",
+                    "types": [
+                        "text"
+                    ],
                     "contextTokens": 200000,
                     "maxOutputTokens": 8192,
                     "supportedParameters": [
@@ -177991,9 +177267,7 @@
                         "items": {
                             "type": "string"
                         },
-                        "example": [
-                            "support-emails"
-                        ],
+                        "example": [],
                         "default": []
                     },
                     "bucketId": {
@@ -178092,9 +177366,7 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [
-                        "support-emails"
-                    ],
+                    "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "size": "1024x1024",
@@ -178205,9 +177477,7 @@
                         "items": {
                             "type": "string"
                         },
-                        "example": [
-                            "support-emails"
-                        ],
+                        "example": [],
                         "default": []
                     },
                     "bucketId": {
@@ -178343,9 +177613,7 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [
-                        "support-emails"
-                    ],
+                    "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "voice": "coral",
@@ -178459,9 +177727,7 @@
                         "items": {
                             "type": "string"
                         },
-                        "example": [
-                            "support-emails"
-                        ],
+                        "example": [],
                         "default": []
                     },
                     "bucketId": {
@@ -178570,9 +177836,7 @@
                     "async": false,
                     "duration": 0.8,
                     "apiKeyId": "5e5ea5c16897e",
-                    "guardrailIds": [
-                        "support-emails"
-                    ],
+                    "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
                     "fileId": "5e5ea5c16897e",
                     "seconds": 8,
