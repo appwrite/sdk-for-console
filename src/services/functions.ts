@@ -211,8 +211,8 @@ export class Functions {
      * @param {boolean} params.providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the function. When disabled, deploy manually.
      * @param {boolean} params.providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} params.framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
-     * @param {boolean} params.emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @param {string[]} params.guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
+     * @param {boolean} params.emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      */
@@ -245,8 +245,8 @@ export class Functions {
         providerDeployments?: boolean;
         providerStatuses?: boolean;
         framework?: string;
-        emailEnabled?: boolean;
         guardrailIds?: string[];
+        emailEnabled?: boolean;
     }): Promise<Models.Function>;
     /**
      * Create a new function. You can pass a list of [permissions](https://appwrite.io/docs/permissions) to allow different project users or team with access to execute the function using the client API.
@@ -279,8 +279,8 @@ export class Functions {
      * @param {boolean} providerDeployments - Deploy every push that matches the branch and path rules for the repo linked to the function. When disabled, deploy manually.
      * @param {boolean} providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
-     * @param {boolean} emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @param {string[]} guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
+     * @param {boolean} emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -314,8 +314,8 @@ export class Functions {
         providerDeployments?: boolean,
         providerStatuses?: boolean,
         framework?: string,
-        emailEnabled?: boolean,
         guardrailIds?: string[],
+        emailEnabled?: boolean,
     ): Promise<Models.Function>;
     create(
         paramsOrFirst:
@@ -348,8 +348,8 @@ export class Functions {
                   providerDeployments?: boolean;
                   providerStatuses?: boolean;
                   framework?: string;
-                  emailEnabled?: boolean;
                   guardrailIds?: string[];
+                  emailEnabled?: boolean;
               }
             | string,
         ...rest: [
@@ -380,8 +380,8 @@ export class Functions {
             boolean?,
             boolean?,
             string?,
-            boolean?,
             string[]?,
+            boolean?,
         ]
     ): Promise<Models.Function> {
         let params: {
@@ -413,8 +413,8 @@ export class Functions {
             providerDeployments?: boolean;
             providerStatuses?: boolean;
             framework?: string;
-            emailEnabled?: boolean;
             guardrailIds?: string[];
+            emailEnabled?: boolean;
         };
 
         if (
@@ -451,8 +451,8 @@ export class Functions {
                 providerDeployments?: boolean;
                 providerStatuses?: boolean;
                 framework?: string;
-                emailEnabled?: boolean;
                 guardrailIds?: string[];
+                emailEnabled?: boolean;
             };
         } else {
             params = {
@@ -484,8 +484,8 @@ export class Functions {
                 providerDeployments: rest[24] as boolean,
                 providerStatuses: rest[25] as boolean,
                 framework: rest[26] as string,
-                emailEnabled: rest[27] as boolean,
-                guardrailIds: rest[28] as string[],
+                guardrailIds: rest[27] as string[],
+                emailEnabled: rest[28] as boolean,
             };
         }
 
@@ -517,8 +517,8 @@ export class Functions {
         const providerDeployments = params.providerDeployments;
         const providerStatuses = params.providerStatuses;
         const framework = params.framework;
-        const emailEnabled = params.emailEnabled;
         const guardrailIds = params.guardrailIds;
+        const emailEnabled = params.emailEnabled;
 
         if (typeof functionId === 'undefined') {
             throw new AppwriteException(
@@ -619,11 +619,11 @@ export class Functions {
         if (typeof framework !== 'undefined') {
             apiPayload['framework'] = framework;
         }
-        if (typeof emailEnabled !== 'undefined') {
-            apiPayload['emailEnabled'] = emailEnabled;
-        }
         if (typeof guardrailIds !== 'undefined') {
             apiPayload['guardrailIds'] = guardrailIds;
+        }
+        if (typeof emailEnabled !== 'undefined') {
+            apiPayload['emailEnabled'] = emailEnabled;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -52851,12 +52851,6 @@
                                         "default": "",
                                         "example": ""
                                     },
-                                    "emailEnabled": {
-                                        "description": "Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.",
-                                        "type": "boolean",
-                                        "default": false,
-                                        "example": false
-                                    },
                                     "guardrailIds": {
                                         "description": "IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.",
                                         "type": "array",
@@ -52864,6 +52858,12 @@
                                         "items": {
                                             "type": "string"
                                         }
+                                    },
+                                    "emailEnabled": {
+                                        "description": "Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.",
+                                        "type": "boolean",
+                                        "default": false,
+                                        "example": false
                                     }
                                 },
                                 "required": [

@@ -41,8 +41,8 @@ const result = await functions.create({
     providerDeployments: false, // optional
     providerStatuses: false, // optional
     framework: undefined, // optional
-    emailEnabled: false, // optional
     guardrailIds: [], // optional
+    emailEnabled: false, // optional
 });
 
 console.log(result);
