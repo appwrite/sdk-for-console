@@ -2047,7 +2047,7 @@ export class Analytics {
      *
      * **Three response shapes**, chosen by `dimensions[]` and `interval`:
      * - Neither: one row aggregating the whole window, with `value` and `date` null. Only this shape carries `visits`, `bounceRate`, `visitDuration`, `viewsPerVisit`, `scrollDepth` and `engagementTime`.
-     * - `dimensions[]`: one row per dimension value, ranked by visitors, with `value` set and `date` null.
+     * - `dimensions[]`: one row per dimension value, ranked by visitors (`eventName` by events), with `value` set and `date` null.
      * - `interval`: one row per time bucket in chronological order, with `date` set and `value` null.
      *
      * `pageviews` is carried by the flat aggregate and by `interval`, but not by a breakdown.
@@ -2061,6 +2061,10 @@ export class Analytics {
      * **Totals include bots** (crawlers, AI agents, monitors). For human traffic only, filter with `Query.equal("trafficType", ["human"])`; break down by `trafficType`, `botCategory` or `botName` to analyse the bots.
      *
      * Goals: pass `goalId` to add `conversions`, `conversionEvents` and `conversionRate` to every row; `visitors` stays the row's full population. `dimensions[]=goal` returns one row per goal, with `value` the goal name, `visitors` its converters and `events` its completions. `goalId` is not available with the `entryPage` and `exitPage` breakdowns yet.
+     *
+     * Imported history (a Plausible or GA4 import) is daily and covers the days before the property's first live event. It is added to the flat aggregate, to a breakdown by a dimension the import carries, and to `1d`, `1w` and `1m` series. `imported` is true when it contributed. `importedExcluded` is true when the window holds imported days this read could not use: a filter on anything but the breakdown's own dimension or `trafficType=human`, `goalId`, a `1h` interval, or a breakdown only live events carry. Imported event names have `visitors` and `events` but add nothing to `sessions`.
+     *
+     * Raw events are kept for a fixed number of days. When the plan reads further back, the older days come from the same daily summaries, on the same terms: `summarized` is true when they contributed, and `summarizedExcluded` is true when this read left them out for one of the reasons above, or because it breaks down by `entryPage` or `exitPage`. On those days `trafficType=human` is the bot flag stored with each day, without the finer raw-event check. `users` in a breakdown or the flat aggregate, `scrollDepth` and `engagementTime` cover only the raw days.
      *
      * Combining `dimensions[]` with `interval` is not supported yet. `queries[]` filters the underlying events using standard Utopia query syntax.
      *
@@ -2096,7 +2100,7 @@ export class Analytics {
      *
      * **Three response shapes**, chosen by `dimensions[]` and `interval`:
      * - Neither: one row aggregating the whole window, with `value` and `date` null. Only this shape carries `visits`, `bounceRate`, `visitDuration`, `viewsPerVisit`, `scrollDepth` and `engagementTime`.
-     * - `dimensions[]`: one row per dimension value, ranked by visitors, with `value` set and `date` null.
+     * - `dimensions[]`: one row per dimension value, ranked by visitors (`eventName` by events), with `value` set and `date` null.
      * - `interval`: one row per time bucket in chronological order, with `date` set and `value` null.
      *
      * `pageviews` is carried by the flat aggregate and by `interval`, but not by a breakdown.
@@ -2110,6 +2114,10 @@ export class Analytics {
      * **Totals include bots** (crawlers, AI agents, monitors). For human traffic only, filter with `Query.equal("trafficType", ["human"])`; break down by `trafficType`, `botCategory` or `botName` to analyse the bots.
      *
      * Goals: pass `goalId` to add `conversions`, `conversionEvents` and `conversionRate` to every row; `visitors` stays the row's full population. `dimensions[]=goal` returns one row per goal, with `value` the goal name, `visitors` its converters and `events` its completions. `goalId` is not available with the `entryPage` and `exitPage` breakdowns yet.
+     *
+     * Imported history (a Plausible or GA4 import) is daily and covers the days before the property's first live event. It is added to the flat aggregate, to a breakdown by a dimension the import carries, and to `1d`, `1w` and `1m` series. `imported` is true when it contributed. `importedExcluded` is true when the window holds imported days this read could not use: a filter on anything but the breakdown's own dimension or `trafficType=human`, `goalId`, a `1h` interval, or a breakdown only live events carry. Imported event names have `visitors` and `events` but add nothing to `sessions`.
+     *
+     * Raw events are kept for a fixed number of days. When the plan reads further back, the older days come from the same daily summaries, on the same terms: `summarized` is true when they contributed, and `summarizedExcluded` is true when this read left them out for one of the reasons above, or because it breaks down by `entryPage` or `exitPage`. On those days `trafficType=human` is the bot flag stored with each day, without the finer raw-event check. `users` in a breakdown or the flat aggregate, `scrollDepth` and `engagementTime` cover only the raw days.
      *
      * Combining `dimensions[]` with `interval` is not supported yet. `queries[]` filters the underlying events using standard Utopia query syntax.
      *
@@ -2287,6 +2295,10 @@ export class Analytics {
                         metrics: [],
                         startAt: '',
                         endAt: '',
+                        imported: false,
+                        importedExcluded: false,
+                        summarized: false,
+                        summarizedExcluded: false,
                     },
                     properties: {
                         metrics: {

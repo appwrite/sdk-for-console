@@ -1,5 +1,23 @@
 # Change Log
 
+## 27.1.0
+
+* Added: `cost` on AI generations, what the generation cost in US dollars, or `null` when it ran through your own provider
+* Added: `ai.cost` usage metric, in billionths of a US dollar
+* Added: `domains.updateDelegation` and `domains.updateDnssec`, with `delegation` and `dnssec` on `Domain` and `review` on `DnsRecord`
+* Added: `domains.listAddons`, `getProtectionAddonPrice`, `createProtectionAddon`, `confirmAddonPayment` and `deleteAddon`
+* Added: `mongo.createExecution` to run a MongoDB command on a dedicated database
+* Added: `notifications.updateMany` and `sites.listRuntimes`
+* Added: `migrations.createPlausibleMigration` and `createPlausibleReport`, with the analytics counts on `MigrationReport`
+* Added: `emailEnabled` on `functions.create` and `functionsAllowEmail` on `BillingPlan`
+* Added: `duration` on `teams.updateSSORequired`, with `ssoDuration` on `Team` and `Organization`
+* Added: optional `currency` on the organization create, plan update and estimation methods, and `currency` on the billing models
+* Added: `recurringCharge`, `recurringInterval`, `termStartDate` and `termEndDate` on the plan estimations, and the billing term dates and `domainClaim` on `Organization`
+* Added: `stage`, `replacement` and the lifecycle dates on `Runtime`
+* Added: `soc2` and `domainProtection` add-ons
+* Added: `code` and `checkedAt` on `Alert`, and the `imported` and `summarized` flags on `AnalyticsMetricList`
+* Updated: Requests send the `2.8.2` response format
+
 ## 27.0.0
 
 * Breaking: `functions.listTemplates` takes `queries` instead of `runtimes`, `useCases`, `limit` and `offset`; filter with `Query.containsAny('runtimes', [...])` or `Query.containsAny('useCases', [...])`

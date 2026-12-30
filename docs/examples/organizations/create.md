@@ -18,6 +18,7 @@ const result = await organizations.create({
     taxId: '<TAX_ID>', // optional
     budget: 0, // optional
     platform: Platform.Appwrite, // optional
+    currency: '<CURRENCY>', // optional
 });
 
 console.log(result);

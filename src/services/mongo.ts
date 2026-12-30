@@ -17,7 +17,7 @@ export class Mongo {
     /**
      * List all dedicated databases. Results support pagination.
      *
-     * @param {string[]} params.queries - Array of query strings.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DedicatedDatabaseList>}
@@ -29,7 +29,7 @@ export class Mongo {
     /**
      * List all dedicated databases. Results support pagination.
      *
-     * @param {string[]} queries - Array of query strings.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DedicatedDatabaseList>}
@@ -137,12 +137,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -443,12 +438,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -497,6 +487,7 @@ export class Mongo {
                         slug: '',
                         name: '',
                         price: 0,
+                        currency: 'USD',
                         storageOverageRate: 0,
                         bandwidthOverageRate: 0,
                         replicaRate: 0,
@@ -614,12 +605,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -651,8 +637,8 @@ export class Mongo {
      * @param {number | null} params.storageAutoscalingMaxGb - Maximum storage size in GB for autoscaling. 0 means no limit.
      * @param {number | null} params.metricsTraceSampleRate - Fraction of queries to trace (0.0–1.0). Forwarded to the sidecar.
      * @param {number | null} params.metricsSlowQueryLogThresholdMs - Threshold in ms above which queries are logged as slow. Forwarded to the sidecar.
-     * @param {boolean | null} params.sqlApiEnabled - Enable the SQL API sidecar for this database.
-     * @param {string[] | null} params.sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.
+     * @param {boolean | null} params.sqlApiEnabled - Enable the execution API sidecar for this database.
+     * @param {string[] | null} params.sqlApiAllowedStatements - Command names the execution API accepts (case-sensitive). Allowed values: find, aggregate, count, distinct, listCollections, listIndexes, insert, update, delete, findAndModify, create, createIndexes, collMod, drop, dropIndexes. Defaults to find, aggregate, count, distinct, insert, update, delete.
      * @param {number | null} params.sqlApiMaxRows - Maximum rows returned per SQL API execution (1-1000000).
      * @param {number | null} params.sqlApiMaxBytes - Maximum serialised SQL API result payload in bytes (1024-104857600).
      * @param {number | null} params.sqlApiTimeoutSeconds - Per-call SQL API execution timeout in seconds (1-300).
@@ -701,8 +687,8 @@ export class Mongo {
      * @param {number | null} storageAutoscalingMaxGb - Maximum storage size in GB for autoscaling. 0 means no limit.
      * @param {number | null} metricsTraceSampleRate - Fraction of queries to trace (0.0–1.0). Forwarded to the sidecar.
      * @param {number | null} metricsSlowQueryLogThresholdMs - Threshold in ms above which queries are logged as slow. Forwarded to the sidecar.
-     * @param {boolean | null} sqlApiEnabled - Enable the SQL API sidecar for this database.
-     * @param {string[] | null} sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.
+     * @param {boolean | null} sqlApiEnabled - Enable the execution API sidecar for this database.
+     * @param {string[] | null} sqlApiAllowedStatements - Command names the execution API accepts (case-sensitive). Allowed values: find, aggregate, count, distinct, listCollections, listIndexes, insert, update, delete, findAndModify, create, createIndexes, collMod, drop, dropIndexes. Defaults to find, aggregate, count, distinct, insert, update, delete.
      * @param {number | null} sqlApiMaxRows - Maximum rows returned per SQL API execution (1-1000000).
      * @param {number | null} sqlApiMaxBytes - Maximum serialised SQL API result payload in bytes (1024-104857600).
      * @param {number | null} sqlApiTimeoutSeconds - Per-call SQL API execution timeout in seconds (1-300).
@@ -1010,12 +996,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2497,12 +2478,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2633,12 +2609,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2723,6 +2694,145 @@ export class Mongo {
                         attempts: 0,
                         errorCode: '',
                         errorMessage: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Run a MongoDB command against a dedicated database. Cloud validates the command against the database's allow-list and proxies it through the edge platform to the database's command API sidecar. This endpoint is the supported path for running MongoDB commands over HTTP; the per-database `/v1/sql/executions` hostname does not accept MongoDB commands.
+     *
+     * The command is a single MongoDB `runCommand` document: the command name is the first key and its value is the collection, followed by the command's own fields, for example `{"find": "orders", "filter": {"status": "paid"}, "limit": 10}`. An empty command is refused with `dedicated_database_sql_api_command_invalid`; a command that is not a JSON object, such as a string or a list, is refused with `general_argument_invalid`.
+     *
+     * The command name must be on the database's configured allow-list, matched case-sensitively. New databases allow `find`, `aggregate`, `count`, `distinct`, `insert`, `update` and `delete`; `listCollections`, `listIndexes` and `findAndModify` can be added, as can the schema commands `create`, `createIndexes`, `collMod`, `drop` and `dropIndexes`. An `aggregate` with a `$out` stage anywhere in its pipeline also needs `insert` and `delete`, and one with a `$merge` stage also needs `insert` and `update`. Top-level keys starting with `$` (such as `$db`) and session fields (`lsid`, `txnNumber`, `autocommit`, `startTransaction`) are refused.
+     *
+     * The command always runs against this database: `$where`, `$function` and `$accumulator` are refused, as are `$out`, `$merge` and `$lookup` stages that reach another database. Commands take no bound parameters, so place values in the command document itself. Long-running commands (for example building an index) can outlive the HTTP request: if the request ends before a result is returned, check the database before retrying, and prefer a direct connection for work that may take minutes.
+     *
+     * @param {string} params.databaseId - Database ID.
+     * @param {object} params.command - MongoDB command document to run, as passed to `runCommand`. The first key names the command and must be on the database's allow-list. Exactly one command per request.
+     * @param {number | null} params.timeoutSeconds - Per-call execution timeout override. Must be less than or equal to the database's configured sqlApiTimeoutSeconds. Commands that may exceed this, or the HTTP request timeout in front of Cloud, should use a direct connection instead.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.DedicatedDatabaseExecution>}
+     */
+    createExecution(params: {
+        databaseId: string;
+        command: object;
+        timeoutSeconds?: number | null;
+    }): Promise<Models.DedicatedDatabaseExecution>;
+    /**
+     * Run a MongoDB command against a dedicated database. Cloud validates the command against the database's allow-list and proxies it through the edge platform to the database's command API sidecar. This endpoint is the supported path for running MongoDB commands over HTTP; the per-database `/v1/sql/executions` hostname does not accept MongoDB commands.
+     *
+     * The command is a single MongoDB `runCommand` document: the command name is the first key and its value is the collection, followed by the command's own fields, for example `{"find": "orders", "filter": {"status": "paid"}, "limit": 10}`. An empty command is refused with `dedicated_database_sql_api_command_invalid`; a command that is not a JSON object, such as a string or a list, is refused with `general_argument_invalid`.
+     *
+     * The command name must be on the database's configured allow-list, matched case-sensitively. New databases allow `find`, `aggregate`, `count`, `distinct`, `insert`, `update` and `delete`; `listCollections`, `listIndexes` and `findAndModify` can be added, as can the schema commands `create`, `createIndexes`, `collMod`, `drop` and `dropIndexes`. An `aggregate` with a `$out` stage anywhere in its pipeline also needs `insert` and `delete`, and one with a `$merge` stage also needs `insert` and `update`. Top-level keys starting with `$` (such as `$db`) and session fields (`lsid`, `txnNumber`, `autocommit`, `startTransaction`) are refused.
+     *
+     * The command always runs against this database: `$where`, `$function` and `$accumulator` are refused, as are `$out`, `$merge` and `$lookup` stages that reach another database. Commands take no bound parameters, so place values in the command document itself. Long-running commands (for example building an index) can outlive the HTTP request: if the request ends before a result is returned, check the database before retrying, and prefer a direct connection for work that may take minutes.
+     *
+     * @param {string} databaseId - Database ID.
+     * @param {object} command - MongoDB command document to run, as passed to `runCommand`. The first key names the command and must be on the database's allow-list. Exactly one command per request.
+     * @param {number | null} timeoutSeconds - Per-call execution timeout override. Must be less than or equal to the database's configured sqlApiTimeoutSeconds. Commands that may exceed this, or the HTTP request timeout in front of Cloud, should use a direct connection instead.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.DedicatedDatabaseExecution>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createExecution(
+        databaseId: string,
+        command: object,
+        timeoutSeconds?: number | null,
+    ): Promise<Models.DedicatedDatabaseExecution>;
+    createExecution(
+        paramsOrFirst:
+            | {
+                  databaseId: string;
+                  command: object;
+                  timeoutSeconds?: number | null;
+              }
+            | string,
+        ...rest: [object?, (number | null)?]
+    ): Promise<Models.DedicatedDatabaseExecution> {
+        let params: {
+            databaseId: string;
+            command: object;
+            timeoutSeconds?: number | null;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                databaseId: string;
+                command: object;
+                timeoutSeconds?: number | null;
+            };
+        } else {
+            params = {
+                databaseId: paramsOrFirst as string,
+                command: rest[0] as object,
+                timeoutSeconds: rest[1] as number | null,
+            };
+        }
+
+        const databaseId = params.databaseId;
+        const command = params.command;
+        const timeoutSeconds = params.timeoutSeconds;
+
+        if (typeof databaseId === 'undefined' || databaseId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "databaseId"',
+            );
+        }
+        if (typeof command === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "command"',
+            );
+        }
+        const apiPath = '/mongo/{databaseId}/executions'.replace(
+            '{databaseId}',
+            encodePath(databaseId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof command !== 'undefined') {
+            apiPayload['command'] = command;
+        }
+        if (typeof timeoutSeconds !== 'undefined') {
+            apiPayload['timeoutSeconds'] = timeoutSeconds;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'dedicatedDatabaseExecution',
+            models: {
+                dedicatedDatabaseExecution: {
+                    defaults: {
+                        rows: [],
+                        rowCount: 0,
+                        columns: [],
+                        durationMs: 0,
+                        truncated: false,
+                        bytes: 0,
+                    },
+                    properties: {
+                        columns: {
+                            items: 'dedicatedDatabaseExecutionColumn',
+                        },
+                    },
+                },
+                dedicatedDatabaseExecutionColumn: {
+                    defaults: {
+                        name: '',
+                        type: '',
                     },
                 },
             },
@@ -2849,12 +2959,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -3003,12 +3108,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -3163,12 +3263,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -4223,12 +4318,7 @@ export class Mongo {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,

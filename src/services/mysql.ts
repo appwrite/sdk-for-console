@@ -17,7 +17,7 @@ export class Mysql {
     /**
      * List all dedicated databases. Results support pagination.
      *
-     * @param {string[]} params.queries - Array of query strings.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DedicatedDatabaseList>}
@@ -29,7 +29,7 @@ export class Mysql {
     /**
      * List all dedicated databases. Results support pagination.
      *
-     * @param {string[]} queries - Array of query strings.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DedicatedDatabaseList>}
@@ -137,12 +137,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -443,12 +438,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -497,6 +487,7 @@ export class Mysql {
                         slug: '',
                         name: '',
                         price: 0,
+                        currency: 'USD',
                         storageOverageRate: 0,
                         bandwidthOverageRate: 0,
                         replicaRate: 0,
@@ -614,12 +605,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -651,8 +637,8 @@ export class Mysql {
      * @param {number | null} params.storageAutoscalingMaxGb - Maximum storage size in GB for autoscaling. 0 means no limit.
      * @param {number | null} params.metricsTraceSampleRate - Fraction of queries to trace (0.0–1.0). Forwarded to the sidecar.
      * @param {number | null} params.metricsSlowQueryLogThresholdMs - Threshold in ms above which queries are logged as slow. Forwarded to the sidecar.
-     * @param {boolean | null} params.sqlApiEnabled - Enable the SQL API sidecar for this database.
-     * @param {string[] | null} params.sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.
+     * @param {boolean | null} params.sqlApiEnabled - Enable the execution API sidecar for this database.
+     * @param {string[] | null} params.sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE. Defaults to SELECT, INSERT, UPDATE, DELETE.
      * @param {number | null} params.sqlApiMaxRows - Maximum rows returned per SQL API execution (1-1000000).
      * @param {number | null} params.sqlApiMaxBytes - Maximum serialised SQL API result payload in bytes (1024-104857600).
      * @param {number | null} params.sqlApiTimeoutSeconds - Per-call SQL API execution timeout in seconds (1-300).
@@ -701,8 +687,8 @@ export class Mysql {
      * @param {number | null} storageAutoscalingMaxGb - Maximum storage size in GB for autoscaling. 0 means no limit.
      * @param {number | null} metricsTraceSampleRate - Fraction of queries to trace (0.0–1.0). Forwarded to the sidecar.
      * @param {number | null} metricsSlowQueryLogThresholdMs - Threshold in ms above which queries are logged as slow. Forwarded to the sidecar.
-     * @param {boolean | null} sqlApiEnabled - Enable the SQL API sidecar for this database.
-     * @param {string[] | null} sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.
+     * @param {boolean | null} sqlApiEnabled - Enable the execution API sidecar for this database.
+     * @param {string[] | null} sqlApiAllowedStatements - Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE. Defaults to SELECT, INSERT, UPDATE, DELETE.
      * @param {number | null} sqlApiMaxRows - Maximum rows returned per SQL API execution (1-1000000).
      * @param {number | null} sqlApiMaxBytes - Maximum serialised SQL API result payload in bytes (1024-104857600).
      * @param {number | null} sqlApiTimeoutSeconds - Per-call SQL API execution timeout in seconds (1-300).
@@ -1010,12 +996,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2497,12 +2478,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2633,12 +2609,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -2986,12 +2957,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -3140,12 +3106,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -3300,12 +3261,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,
@@ -4575,12 +4531,7 @@ export class Mysql {
                         maintenanceWindowHourUtc: 3,
                         metricsEnabled: false,
                         sqlApiEnabled: true,
-                        sqlApiAllowedStatements: [
-                            'SELECT',
-                            'INSERT',
-                            'UPDATE',
-                            'DELETE',
-                        ],
+                        sqlApiAllowedStatements: [],
                         sqlApiMaxRows: 10000,
                         sqlApiMaxBytes: 10485760,
                         sqlApiTimeoutSeconds: 30,

@@ -1513,6 +1513,408 @@ export class Domains {
     }
 
     /**
+     * List the addons of a domain.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AddonList>}
+     */
+    listAddons(params: { domainId: string }): Promise<Models.AddonList>;
+    /**
+     * List the addons of a domain.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.AddonList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listAddons(domainId: string): Promise<Models.AddonList>;
+    listAddons(
+        paramsOrFirst: { domainId: string } | string,
+    ): Promise<Models.AddonList> {
+        let params: { domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { domainId: string };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+            };
+        }
+
+        const domainId = params.domainId;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/addons'.replace(
+            '{domainId}',
+            encodePath(domainId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addonList',
+            models: {
+                addonList: {
+                    defaults: {
+                        total: 0,
+                        addons: [],
+                    },
+                    properties: {
+                        addons: {
+                            items: 'addon',
+                        },
+                    },
+                },
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Create a Domain Protection addon for a domain registered with Appwrite that uses Appwrite nameservers. It lets you turn on DNSSEC. It is charged now for the time until the domain expires, and then every year when the domain renews.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     */
+    createProtectionAddon(params: { domainId: string }): Promise<Models.Addon>;
+    /**
+     * Create a Domain Protection addon for a domain registered with Appwrite that uses Appwrite nameservers. It lets you turn on DNSSEC. It is charged now for the time until the domain expires, and then every year when the domain renews.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createProtectionAddon(domainId: string): Promise<Models.Addon>;
+    createProtectionAddon(
+        paramsOrFirst: { domainId: string } | string,
+    ): Promise<Models.Addon> {
+        let params: { domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { domainId: string };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+            };
+        }
+
+        const domainId = params.domainId;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/addons/protection'.replace(
+            '{domainId}',
+            encodePath(domainId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addon',
+            models: {
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Get the yearly price of the Domain Protection addon for a domain, and what it costs now for the time until the domain expires.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.DomainAddonPrice>}
+     */
+    getProtectionAddonPrice(params: {
+        domainId: string;
+    }): Promise<Models.DomainAddonPrice>;
+    /**
+     * Get the yearly price of the Domain Protection addon for a domain, and what it costs now for the time until the domain expires.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.DomainAddonPrice>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getProtectionAddonPrice(domainId: string): Promise<Models.DomainAddonPrice>;
+    getProtectionAddonPrice(
+        paramsOrFirst: { domainId: string } | string,
+    ): Promise<Models.DomainAddonPrice> {
+        let params: { domainId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { domainId: string };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+            };
+        }
+
+        const domainId = params.domainId;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/addons/protection/price'.replace(
+            '{domainId}',
+            encodePath(domainId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'domainAddonPrice',
+            models: {
+                domainAddonPrice: {
+                    defaults: {
+                        addonKey: '',
+                        name: '',
+                        yearlyPrice: 0,
+                        proratedAmount: 0,
+                        currency: 'USD',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Cancel a domain addon. It stays on until the domain's next renewal, which no longer charges for it and then turns off what it added. An addon that has not been paid for is removed immediately.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @param {string} params.addonId - Addon ID
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteAddon(params: { domainId: string; addonId: string }): Promise<{}>;
+    /**
+     * Cancel a domain addon. It stays on until the domain's next renewal, which no longer charges for it and then turns off what it added. An addon that has not been paid for is removed immediately.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @param {string} addonId - Addon ID
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteAddon(domainId: string, addonId: string): Promise<{}>;
+    deleteAddon(
+        paramsOrFirst: { domainId: string; addonId: string } | string,
+        ...rest: [string?]
+    ): Promise<{}> {
+        let params: { domainId: string; addonId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                domainId: string;
+                addonId: string;
+            };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+                addonId: rest[0] as string,
+            };
+        }
+
+        const domainId = params.domainId;
+        const addonId = params.addonId;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        if (typeof addonId === 'undefined' || addonId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "addonId"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/addons/{addonId}'
+            .replace('{domainId}', encodePath(domainId))
+            .replace('{addonId}', encodePath(addonId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
+
+    /**
+     * Confirm the payment for a domain addon after the customer has authenticated it. The addon is active once its payment succeeds, and is removed if its payment fails.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @param {string} params.addonId - Addon ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     */
+    confirmAddonPayment(params: {
+        domainId: string;
+        addonId: string;
+    }): Promise<Models.Addon>;
+    /**
+     * Confirm the payment for a domain addon after the customer has authenticated it. The addon is active once its payment succeeds, and is removed if its payment fails.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @param {string} addonId - Addon ID
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Addon>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    confirmAddonPayment(
+        domainId: string,
+        addonId: string,
+    ): Promise<Models.Addon>;
+    confirmAddonPayment(
+        paramsOrFirst: { domainId: string; addonId: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.Addon> {
+        let params: { domainId: string; addonId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                domainId: string;
+                addonId: string;
+            };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+                addonId: rest[0] as string,
+            };
+        }
+
+        const domainId = params.domainId;
+        const addonId = params.addonId;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        if (typeof addonId === 'undefined' || addonId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "addonId"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/addons/{addonId}/confirmations'
+            .replace('{domainId}', encodePath(domainId))
+            .replace('{addonId}', encodePath(addonId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'addon',
+            models: {
+                addon: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        key: '',
+                        resourceType: '',
+                        resourceId: '',
+                        status: 'active',
+                        currentValue: 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * Enable or disable auto-renewal for a domain.
      *
      * @param {string} params.domainId - Domain unique ID.
@@ -1579,6 +1981,249 @@ export class Domains {
         const apiPayload: Payload = {};
         if (typeof autoRenewal !== 'undefined') {
             apiPayload['autoRenewal'] = autoRenewal;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'domain',
+            models: {
+                domain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        domain: '',
+                        registrar: '',
+                        nameservers: '',
+                        expire: '',
+                        renewal: '',
+                        autoRenewal: false,
+                        renewalPrice: 0,
+                        teamId: '',
+                        dnsRecords: [],
+                    },
+                    properties: {
+                        dnsRecords: {
+                            items: 'dnsRecord',
+                        },
+                    },
+                },
+                dnsRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        value: '',
+                        ttl: 3600,
+                        priority: 0,
+                        lock: false,
+                        weight: 0,
+                        port: 0,
+                        comment: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Choose who serves the DNS of a domain being transferred in, or of one whose switch is on hold. With `appwrite`, the DNS records are confirmed as they are, and the nameservers switch to Appwrite once the transfer completes. With `external`, the nameservers stay as they are.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @param {string} params.provider - Who serves the DNS: `appwrite`, or `external` for the current provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Domain>}
+     */
+    updateDelegation(params: {
+        domainId: string;
+        provider: string;
+    }): Promise<Models.Domain>;
+    /**
+     * Choose who serves the DNS of a domain being transferred in, or of one whose switch is on hold. With `appwrite`, the DNS records are confirmed as they are, and the nameservers switch to Appwrite once the transfer completes. With `external`, the nameservers stay as they are.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @param {string} provider - Who serves the DNS: `appwrite`, or `external` for the current provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Domain>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateDelegation(
+        domainId: string,
+        provider: string,
+    ): Promise<Models.Domain>;
+    updateDelegation(
+        paramsOrFirst: { domainId: string; provider: string } | string,
+        ...rest: [string?]
+    ): Promise<Models.Domain> {
+        let params: { domainId: string; provider: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                domainId: string;
+                provider: string;
+            };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+                provider: rest[0] as string,
+            };
+        }
+
+        const domainId = params.domainId;
+        const provider = params.provider;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        if (typeof provider === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "provider"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/delegation'.replace(
+            '{domainId}',
+            encodePath(domainId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof provider !== 'undefined') {
+            apiPayload['provider'] = provider;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'domain',
+            models: {
+                domain: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        domain: '',
+                        registrar: '',
+                        nameservers: '',
+                        expire: '',
+                        renewal: '',
+                        autoRenewal: false,
+                        renewalPrice: 0,
+                        teamId: '',
+                        dnsRecords: [],
+                    },
+                    properties: {
+                        dnsRecords: {
+                            items: 'dnsRecord',
+                        },
+                    },
+                },
+                dnsRecord: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        type: '',
+                        name: '',
+                        value: '',
+                        ttl: 3600,
+                        priority: 0,
+                        lock: false,
+                        weight: 0,
+                        port: 0,
+                        comment: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Turn DNSSEC on or off for a domain registered with Appwrite that uses Appwrite nameservers. The change is made in steps that wait for DNS caches, and takes a few hours to turn on and at least a day to turn off. The domain's `dnssec` attribute shows its progress. While DNSSEC is on, the domain can't be deleted, transferred out or moved to other nameservers.
+     *
+     * @param {string} params.domainId - Domain unique ID.
+     * @param {boolean} params.enabled - Whether to sign the domain's DNS records.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Domain>}
+     */
+    updateDnssec(params: {
+        domainId: string;
+        enabled: boolean;
+    }): Promise<Models.Domain>;
+    /**
+     * Turn DNSSEC on or off for a domain registered with Appwrite that uses Appwrite nameservers. The change is made in steps that wait for DNS caches, and takes a few hours to turn on and at least a day to turn off. The domain's `dnssec` attribute shows its progress. While DNSSEC is on, the domain can't be deleted, transferred out or moved to other nameservers.
+     *
+     * @param {string} domainId - Domain unique ID.
+     * @param {boolean} enabled - Whether to sign the domain's DNS records.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Domain>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateDnssec(domainId: string, enabled: boolean): Promise<Models.Domain>;
+    updateDnssec(
+        paramsOrFirst: { domainId: string; enabled: boolean } | string,
+        ...rest: [boolean?]
+    ): Promise<Models.Domain> {
+        let params: { domainId: string; enabled: boolean };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                domainId: string;
+                enabled: boolean;
+            };
+        } else {
+            params = {
+                domainId: paramsOrFirst as string,
+                enabled: rest[0] as boolean,
+            };
+        }
+
+        const domainId = params.domainId;
+        const enabled = params.enabled;
+
+        if (typeof domainId === 'undefined' || domainId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "domainId"',
+            );
+        }
+        if (typeof enabled === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "enabled"',
+            );
+        }
+        const apiPath = '/domains/{domainId}/dnssec'.replace(
+            '{domainId}',
+            encodePath(domainId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

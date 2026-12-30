@@ -10,6 +10,7 @@ const teams = new Teams(client);
 const result = await teams.updateSSORequired({
     teamId: '<TEAM_ID>',
     required: false,
+    duration: 0, // optional
 });
 
 console.log(result);

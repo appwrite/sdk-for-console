@@ -1599,7 +1599,7 @@ export class Project {
      * @param {boolean | null} params.enabled - Enable or disable LDAP sign-in. Enabling connects to the directory to validate the configuration.
      * @param {string[] | null} params.hosts - Directory hostnames or IP addresses, tried in order until one answers. IPv6 addresses can be written with or without square brackets. Maximum of 10 hosts are allowed. For example: ["ldap.example.com"]
      * @param {number | null} params.port - Directory port. Defaults to 636 for LDAPS and 389 otherwise.
-     * @param {ProjectLDAPEncryption | null} params.encryption - Transport encryption. Use "ldaps" for TLS from the first byte, "starttls" to upgrade a plain connection, or "none" for a trusted network only. Allowed values are: none, ldaps, starttls. Defaults to ldaps.
+     * @param {ProjectLDAPEncryption | null} params.encryption - Transport encryption. Use "ldaps" for TLS from the first byte or "starttls" to upgrade a plain connection. "none" is deprecated: it sends the bind password and every user's password in plaintext. Allowed values are: none, ldaps, starttls. Defaults to ldaps.
      * @param {boolean | null} params.verification - Certificate verification, false for disabled or true for enabled. Defaults to true. Has no effect when encryption is none.
      * @param {string | null} params.certificate - Certificate in PEM format of the authority that signed the directory certificate, or the directory certificate itself when it is self-signed. Several certificates can be given one after another. Leave empty to use the system trust store. Pass an empty string to clear a previously set value.
      * @param {number | null} params.timeout - Seconds to wait for the directory to connect and answer each operation. Maximum is 30 seconds. Defaults to 10.
@@ -1641,7 +1641,7 @@ export class Project {
      * @param {boolean | null} enabled - Enable or disable LDAP sign-in. Enabling connects to the directory to validate the configuration.
      * @param {string[] | null} hosts - Directory hostnames or IP addresses, tried in order until one answers. IPv6 addresses can be written with or without square brackets. Maximum of 10 hosts are allowed. For example: ["ldap.example.com"]
      * @param {number | null} port - Directory port. Defaults to 636 for LDAPS and 389 otherwise.
-     * @param {ProjectLDAPEncryption | null} encryption - Transport encryption. Use "ldaps" for TLS from the first byte, "starttls" to upgrade a plain connection, or "none" for a trusted network only. Allowed values are: none, ldaps, starttls. Defaults to ldaps.
+     * @param {ProjectLDAPEncryption | null} encryption - Transport encryption. Use "ldaps" for TLS from the first byte or "starttls" to upgrade a plain connection. "none" is deprecated: it sends the bind password and every user's password in plaintext. Allowed values are: none, ldaps, starttls. Defaults to ldaps.
      * @param {boolean | null} verification - Certificate verification, false for disabled or true for enabled. Defaults to true. Has no effect when encryption is none.
      * @param {string | null} certificate - Certificate in PEM format of the authority that signed the directory certificate, or the directory certificate itself when it is self-signed. Several certificates can be given one after another. Leave empty to use the system trust store. Pass an empty string to clear a previously set value.
      * @param {number | null} timeout - Seconds to wait for the directory to connect and answer each operation. Maximum is 30 seconds. Defaults to 10.

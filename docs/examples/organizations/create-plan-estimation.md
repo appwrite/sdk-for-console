@@ -12,6 +12,7 @@ const result = await organizations.createPlanEstimation({
     billingPlan: 'tier-0',
     invites: [], // optional
     couponId: '<COUPON_ID>', // optional
+    currency: '<CURRENCY>', // optional
 });
 
 console.log(result);

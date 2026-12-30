@@ -123,12 +123,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -144,13 +147,14 @@ export class Organizations {
      * @param {string} params.organizationId - Organization ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
      * @param {string} params.name - Organization name. Max length: 128 chars.
      * @param {string} params.billingPlan - Organization billing plan chosen
-     * @param {string | null} params.paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} params.paymentMethodId - Payment method ID. Required when the plan requires one, including plans with a trial.
      * @param {string | null} params.billingAddressId - Unique ID of billing address. Deprecated: the payment method's own billing address is used when it has one.
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
      * @param {string | null} params.taxId - Tax Id associated to billing.
      * @param {number | null} params.budget - Budget limit for additional usage set for the organization
      * @param {Platform} params.platform - Platform type
+     * @param {string | null} params.currency - ISO 4217 currency to bill a paid plan in, one the plan is priced in. Defaults to USD. Applies until the organization's first paid invoice.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Organization<Preferences> | Models.PaymentAuthentication>}
      */
@@ -167,6 +171,7 @@ export class Organizations {
         taxId?: string | null;
         budget?: number | null;
         platform?: Platform;
+        currency?: string | null;
     }): Promise<
         Models.Organization<Preferences> | Models.PaymentAuthentication
     >;
@@ -177,13 +182,14 @@ export class Organizations {
      * @param {string} organizationId - Organization ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
      * @param {string} name - Organization name. Max length: 128 chars.
      * @param {string} billingPlan - Organization billing plan chosen
-     * @param {string | null} paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} paymentMethodId - Payment method ID. Required when the plan requires one, including plans with a trial.
      * @param {string | null} billingAddressId - Unique ID of billing address. Deprecated: the payment method's own billing address is used when it has one.
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
      * @param {string | null} taxId - Tax Id associated to billing.
      * @param {number | null} budget - Budget limit for additional usage set for the organization
      * @param {Platform} platform - Platform type
+     * @param {string | null} currency - ISO 4217 currency to bill a paid plan in, one the plan is priced in. Defaults to USD. Applies until the organization's first paid invoice.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Organization<Preferences> | Models.PaymentAuthentication>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -199,6 +205,7 @@ export class Organizations {
         taxId?: string | null,
         budget?: number | null,
         platform?: Platform,
+        currency?: string | null,
     ): Promise<Models.Organization<Preferences> | Models.PaymentAuthentication>;
     create<Preferences extends Models.Preferences = Models.DefaultPreferences>(
         paramsOrFirst:
@@ -213,6 +220,7 @@ export class Organizations {
                   taxId?: string | null;
                   budget?: number | null;
                   platform?: Platform;
+                  currency?: string | null;
               }
             | string,
         ...rest: [
@@ -225,6 +233,7 @@ export class Organizations {
             (string | null)?,
             (number | null)?,
             Platform?,
+            (string | null)?,
         ]
     ): Promise<
         Models.Organization<Preferences> | Models.PaymentAuthentication
@@ -240,6 +249,7 @@ export class Organizations {
             taxId?: string | null;
             budget?: number | null;
             platform?: Platform;
+            currency?: string | null;
         };
 
         if (
@@ -258,6 +268,7 @@ export class Organizations {
                 taxId?: string | null;
                 budget?: number | null;
                 platform?: Platform;
+                currency?: string | null;
             };
         } else {
             params = {
@@ -271,6 +282,7 @@ export class Organizations {
                 taxId: rest[6] as string | null,
                 budget: rest[7] as number | null,
                 platform: rest[8] as Platform,
+                currency: rest[9] as string | null,
             };
         }
 
@@ -284,6 +296,7 @@ export class Organizations {
         const taxId = params.taxId;
         const budget = params.budget;
         const platform = params.platform;
+        const currency = params.currency;
 
         if (typeof organizationId === 'undefined') {
             throw new AppwriteException(
@@ -330,6 +343,9 @@ export class Organizations {
         if (typeof platform !== 'undefined') {
             apiPayload['platform'] = platform;
         }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -345,10 +361,11 @@ export class Organizations {
      * Get estimation for creating an organization.
      *
      * @param {string} params.billingPlan - Organization billing plan chosen
-     * @param {string | null} params.paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} params.paymentMethodId - Payment method ID. Optional: when set, it must be one of your payment methods and eligible for the plan.
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
      * @param {Platform} params.platform - Platform type
+     * @param {string | null} params.currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to USD.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Estimation>}
      */
@@ -358,15 +375,17 @@ export class Organizations {
         invites?: string[];
         couponId?: string | null;
         platform?: Platform;
+        currency?: string | null;
     }): Promise<Models.Estimation>;
     /**
      * Get estimation for creating an organization.
      *
      * @param {string} billingPlan - Organization billing plan chosen
-     * @param {string | null} paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} paymentMethodId - Payment method ID. Optional: when set, it must be one of your payment methods and eligible for the plan.
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
      * @param {Platform} platform - Platform type
+     * @param {string | null} currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to USD.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Estimation>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -377,6 +396,7 @@ export class Organizations {
         invites?: string[],
         couponId?: string | null,
         platform?: Platform,
+        currency?: string | null,
     ): Promise<Models.Estimation>;
     estimationCreateOrganization(
         paramsOrFirst:
@@ -386,9 +406,16 @@ export class Organizations {
                   invites?: string[];
                   couponId?: string | null;
                   platform?: Platform;
+                  currency?: string | null;
               }
             | string,
-        ...rest: [(string | null)?, string[]?, (string | null)?, Platform?]
+        ...rest: [
+            (string | null)?,
+            string[]?,
+            (string | null)?,
+            Platform?,
+            (string | null)?,
+        ]
     ): Promise<Models.Estimation> {
         let params: {
             billingPlan: string;
@@ -396,6 +423,7 @@ export class Organizations {
             invites?: string[];
             couponId?: string | null;
             platform?: Platform;
+            currency?: string | null;
         };
 
         if (
@@ -409,6 +437,7 @@ export class Organizations {
                 invites?: string[];
                 couponId?: string | null;
                 platform?: Platform;
+                currency?: string | null;
             };
         } else {
             params = {
@@ -417,6 +446,7 @@ export class Organizations {
                 invites: rest[1] as string[],
                 couponId: rest[2] as string | null,
                 platform: rest[3] as Platform,
+                currency: rest[4] as string | null,
             };
         }
 
@@ -425,6 +455,7 @@ export class Organizations {
         const invites = params.invites;
         const couponId = params.couponId;
         const platform = params.platform;
+        const currency = params.currency;
 
         if (typeof billingPlan === 'undefined') {
             throw new AppwriteException(
@@ -448,6 +479,9 @@ export class Organizations {
         if (typeof platform !== 'undefined') {
             apiPayload['platform'] = platform;
         }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -468,6 +502,9 @@ export class Organizations {
                         items: [],
                         discounts: [],
                         trialDays: 0,
+                        recurringCharge: 0,
+                        recurringInterval: '',
+                        currency: 'USD',
                     },
                     properties: {
                         items: {
@@ -2057,12 +2094,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -2324,12 +2364,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -2486,12 +2529,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -2617,6 +2663,7 @@ export class Organizations {
                         total: 0,
                         expiration: '',
                         status: '',
+                        currency: 'USD',
                     },
                 },
             },
@@ -2715,6 +2762,7 @@ export class Organizations {
                         total: 0,
                         expiration: '',
                         status: '',
+                        currency: 'USD',
                     },
                 },
             },
@@ -2881,6 +2929,7 @@ export class Organizations {
                         total: 0,
                         expiration: '',
                         status: '',
+                        currency: 'USD',
                     },
                 },
             },
@@ -3027,6 +3076,7 @@ export class Organizations {
      * @param {string} params.billingPlan - Organization billing plan chosen
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
+     * @param {string | null} params.currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.
      * @throws {AppwriteException}
      * @returns {Promise<Models.EstimationUpdatePlan>}
      */
@@ -3035,6 +3085,7 @@ export class Organizations {
         billingPlan: string;
         invites?: string[];
         couponId?: string | null;
+        currency?: string | null;
     }): Promise<Models.EstimationUpdatePlan>;
     /**
      * Get estimation for updating the organization plan.
@@ -3043,6 +3094,7 @@ export class Organizations {
      * @param {string} billingPlan - Organization billing plan chosen
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
+     * @param {string | null} currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.
      * @throws {AppwriteException}
      * @returns {Promise<Models.EstimationUpdatePlan>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -3052,6 +3104,7 @@ export class Organizations {
         billingPlan: string,
         invites?: string[],
         couponId?: string | null,
+        currency?: string | null,
     ): Promise<Models.EstimationUpdatePlan>;
     estimationUpdatePlan(
         paramsOrFirst:
@@ -3060,15 +3113,17 @@ export class Organizations {
                   billingPlan: string;
                   invites?: string[];
                   couponId?: string | null;
+                  currency?: string | null;
               }
             | string,
-        ...rest: [string?, string[]?, (string | null)?]
+        ...rest: [string?, string[]?, (string | null)?, (string | null)?]
     ): Promise<Models.EstimationUpdatePlan> {
         let params: {
             organizationId: string;
             billingPlan: string;
             invites?: string[];
             couponId?: string | null;
+            currency?: string | null;
         };
 
         if (
@@ -3081,6 +3136,7 @@ export class Organizations {
                 billingPlan: string;
                 invites?: string[];
                 couponId?: string | null;
+                currency?: string | null;
             };
         } else {
             params = {
@@ -3088,6 +3144,7 @@ export class Organizations {
                 billingPlan: rest[0] as string,
                 invites: rest[1] as string[],
                 couponId: rest[2] as string | null,
+                currency: rest[3] as string | null,
             };
         }
 
@@ -3095,6 +3152,7 @@ export class Organizations {
         const billingPlan = params.billingPlan;
         const invites = params.invites;
         const couponId = params.couponId;
+        const currency = params.currency;
 
         if (typeof organizationId === 'undefined' || organizationId === '') {
             throw new AppwriteException(
@@ -3121,6 +3179,9 @@ export class Organizations {
         if (typeof couponId !== 'undefined') {
             apiPayload['couponId'] = couponId;
         }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -3141,6 +3202,9 @@ export class Organizations {
                         items: [],
                         discounts: [],
                         trialDays: 0,
+                        recurringCharge: 0,
+                        recurringInterval: '',
+                        currency: 'USD',
                         organizationCredits: 0,
                     },
                     properties: {
@@ -4440,12 +4504,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -4534,12 +4601,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -4651,12 +4721,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -4745,12 +4818,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -4919,6 +4995,8 @@ export class Organizations {
                         desc: '',
                         order: 0,
                         price: 0,
+                        currency: 'USD',
+                        prices: {},
                         trial: 0,
                         bandwidth: 0,
                         storage: 0,
@@ -4985,6 +5063,7 @@ export class Organizations {
                         buildSize: 0,
                         functionsIntervalMinimum: 0,
                         functionsAllowCron: true,
+                        functionsAllowEmail: false,
                         databasesAllowEncrypt: false,
                         databaseComputeCredit: 0,
                     },
@@ -5000,12 +5079,13 @@ export class Organizations {
      *
      * @param {string} params.organizationId - Organization Unique ID
      * @param {string} params.billingPlan - Organization billing plan chosen
-     * @param {string | null} params.paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} params.paymentMethodId - Payment method ID. Required when the plan requires one, including plans with a trial.
      * @param {string} params.billingAddressId - Unique ID of billing address. Deprecated: an organization without a billing address takes the payment method's own.
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
      * @param {string | null} params.taxId - Tax Id associated to billing.
      * @param {number | null} params.budget - Budget limit for additional usage set for the organization
+     * @param {string | null} params.currency - ISO 4217 currency to bill a paid plan in, one the plan is priced in. Applies when the plan changes, and only until the organization's first paid invoice. Defaults to the organization's currency, which is USD unless another was chosen.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Organization<Preferences>>}
      */
@@ -5020,18 +5100,20 @@ export class Organizations {
         couponId?: string | null;
         taxId?: string | null;
         budget?: number | null;
+        currency?: string | null;
     }): Promise<Models.Organization<Preferences>>;
     /**
      * Update the billing plan for an organization.
      *
      * @param {string} organizationId - Organization Unique ID
      * @param {string} billingPlan - Organization billing plan chosen
-     * @param {string | null} paymentMethodId - Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.
+     * @param {string | null} paymentMethodId - Payment method ID. Required when the plan requires one, including plans with a trial.
      * @param {string} billingAddressId - Unique ID of billing address. Deprecated: an organization without a billing address takes the payment method's own.
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
      * @param {string | null} taxId - Tax Id associated to billing.
      * @param {number | null} budget - Budget limit for additional usage set for the organization
+     * @param {string | null} currency - ISO 4217 currency to bill a paid plan in, one the plan is priced in. Applies when the plan changes, and only until the organization's first paid invoice. Defaults to the organization's currency, which is USD unless another was chosen.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Organization<Preferences>>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -5047,6 +5129,7 @@ export class Organizations {
         couponId?: string | null,
         taxId?: string | null,
         budget?: number | null,
+        currency?: string | null,
     ): Promise<Models.Organization<Preferences>>;
     updatePlan<
         Preferences extends Models.Preferences = Models.DefaultPreferences,
@@ -5061,6 +5144,7 @@ export class Organizations {
                   couponId?: string | null;
                   taxId?: string | null;
                   budget?: number | null;
+                  currency?: string | null;
               }
             | string,
         ...rest: [
@@ -5071,6 +5155,7 @@ export class Organizations {
             (string | null)?,
             (string | null)?,
             (number | null)?,
+            (string | null)?,
         ]
     ): Promise<Models.Organization<Preferences>> {
         let params: {
@@ -5082,6 +5167,7 @@ export class Organizations {
             couponId?: string | null;
             taxId?: string | null;
             budget?: number | null;
+            currency?: string | null;
         };
 
         if (
@@ -5098,6 +5184,7 @@ export class Organizations {
                 couponId?: string | null;
                 taxId?: string | null;
                 budget?: number | null;
+                currency?: string | null;
             };
         } else {
             params = {
@@ -5109,6 +5196,7 @@ export class Organizations {
                 couponId: rest[4] as string | null,
                 taxId: rest[5] as string | null,
                 budget: rest[6] as number | null,
+                currency: rest[7] as string | null,
             };
         }
 
@@ -5120,6 +5208,7 @@ export class Organizations {
         const couponId = params.couponId;
         const taxId = params.taxId;
         const budget = params.budget;
+        const currency = params.currency;
 
         if (typeof organizationId === 'undefined' || organizationId === '') {
             throw new AppwriteException(
@@ -5157,6 +5246,9 @@ export class Organizations {
         if (typeof budget !== 'undefined') {
             apiPayload['budget'] = budget;
         }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -5182,12 +5274,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -5204,6 +5299,7 @@ export class Organizations {
      * @param {string} params.billingPlan - Target billing plan
      * @param {string[]} params.invites - Additional member invites
      * @param {string | null} params.couponId - Coupon id
+     * @param {string | null} params.currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.
      * @throws {AppwriteException}
      * @returns {Promise<Models.EstimationPlanChange>}
      */
@@ -5212,6 +5308,7 @@ export class Organizations {
         billingPlan: string;
         invites?: string[];
         couponId?: string | null;
+        currency?: string | null;
     }): Promise<Models.EstimationPlanChange>;
     /**
      * Create a billing plan estimation for upgrading or downgrading an organization plan.
@@ -5221,6 +5318,7 @@ export class Organizations {
      * @param {string} billingPlan - Target billing plan
      * @param {string[]} invites - Additional member invites
      * @param {string | null} couponId - Coupon id
+     * @param {string | null} currency - ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.
      * @throws {AppwriteException}
      * @returns {Promise<Models.EstimationPlanChange>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -5230,6 +5328,7 @@ export class Organizations {
         billingPlan: string,
         invites?: string[],
         couponId?: string | null,
+        currency?: string | null,
     ): Promise<Models.EstimationPlanChange>;
     createPlanEstimation(
         paramsOrFirst:
@@ -5238,15 +5337,17 @@ export class Organizations {
                   billingPlan: string;
                   invites?: string[];
                   couponId?: string | null;
+                  currency?: string | null;
               }
             | string,
-        ...rest: [string?, string[]?, (string | null)?]
+        ...rest: [string?, string[]?, (string | null)?, (string | null)?]
     ): Promise<Models.EstimationPlanChange> {
         let params: {
             organizationId: string;
             billingPlan: string;
             invites?: string[];
             couponId?: string | null;
+            currency?: string | null;
         };
 
         if (
@@ -5259,6 +5360,7 @@ export class Organizations {
                 billingPlan: string;
                 invites?: string[];
                 couponId?: string | null;
+                currency?: string | null;
             };
         } else {
             params = {
@@ -5266,6 +5368,7 @@ export class Organizations {
                 billingPlan: rest[0] as string,
                 invites: rest[1] as string[],
                 couponId: rest[2] as string | null,
+                currency: rest[3] as string | null,
             };
         }
 
@@ -5273,6 +5376,7 @@ export class Organizations {
         const billingPlan = params.billingPlan;
         const invites = params.invites;
         const couponId = params.couponId;
+        const currency = params.currency;
 
         if (typeof organizationId === 'undefined' || organizationId === '') {
             throw new AppwriteException(
@@ -5298,6 +5402,9 @@ export class Organizations {
         }
         if (typeof couponId !== 'undefined') {
             apiPayload['couponId'] = couponId;
+        }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -5509,12 +5616,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -5707,12 +5817,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },
@@ -6010,12 +6123,15 @@ export class Organizations {
                         reviewCreditsOverage: true,
                         billingPlan: 'tier-0',
                         billingPlanId: 'tier-0',
+                        billingCurrency: 'USD',
                         billingEmail: '',
                         status: 'draft',
                         markedForDeletion: false,
                         ssoRequired: false,
+                        ssoDuration: 86400,
                         platform: 'appwrite',
                         projects: [],
+                        domainClaim: '',
                     },
                 },
             },

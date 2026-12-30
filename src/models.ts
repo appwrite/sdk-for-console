@@ -60,9 +60,12 @@ import { AIGuardrailTarget } from './enums/ai-guardrail-target';
 import { AIGuardrailPersonalDataType } from './enums/ai-guardrail-personal-data-type';
 import { AnalyticsPropertyType } from './enums/analytics-property-type';
 import { BillingPlanGroup } from './enums/billing-plan-group';
+import { DNSRecordReview } from './enums/dns-record-review';
 import { SsoDomainStatus } from './enums/sso-domain-status';
 import { SsoProviderType } from './enums/sso-provider-type';
 import { DomainTransferStatusEnum } from './enums/domain-transfer-status-enum';
+import { DomainDelegation } from './enums/domain-delegation';
+import { DomainDnssecStatus } from './enums/domain-dnssec-status';
 import { DomainPurchaseStatus } from './enums/domain-purchase-status';
 import { WafRuleAction } from './enums/waf-rule-action';
 
@@ -4664,6 +4667,10 @@ export namespace Models {
          * Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
          */
         ssoRequired: boolean;
+        /**
+         * How long a single sign-on session reaches the team, in seconds, before the member has to sign in through single sign-on again. Applies while `ssoRequired` is true. 0 means no limit.
+         */
+        ssoDuration: number;
     };
 
     /**
@@ -5632,6 +5639,30 @@ export namespace Models {
          * List of supported architectures.
          */
         supports: string[];
+        /**
+         * Lifecycle stage of the runtime version: supported, deprecated, frozen, migrated or removed. More stages may be added.
+         */
+        stage: string;
+        /**
+         * Date the runtime version is deprecated: it can no longer be picked for new functions and sites, or switched to, in ISO 8601 format. Null when not scheduled.
+         */
+        deprecatedAt?: string | null;
+        /**
+         * Date the runtime version is frozen: new builds on it are refused, in ISO 8601 format. Null when not scheduled.
+         */
+        frozenAt?: string | null;
+        /**
+         * Date the runtime version is migrated: Appwrite moves the functions and sites still on it to its replacement, in ISO 8601 format. Null when not scheduled.
+         */
+        migratedAt?: string | null;
+        /**
+         * Date the runtime version is removed from this server, in ISO 8601 format. Null when not scheduled.
+         */
+        removedAt?: string | null;
+        /**
+         * Runtime version that functions and sites on this version are migrated to. Null when not scheduled.
+         */
+        replacement?: string | null;
     };
 
     /**
@@ -5995,7 +6026,7 @@ export namespace Models {
          */
         ldapPort: number;
         /**
-         * LDAP transport encryption: none, ldaps or starttls.
+         * LDAP transport encryption: ldaps, starttls or the deprecated none, which sends passwords in plaintext.
          */
         ldapEncryption: string;
         /**
@@ -6554,6 +6585,14 @@ export namespace Models {
          * What the failing check of a probe monitor found when the alert opened, such as `connect_refused`. Null for a usage monitor's alert.
          */
         result?: MonitorResult | null;
+        /**
+         * Probe monitors: status code an HTTP target answered with, reply code an SMTP server sent, or response code a DNS resolver returned, when the alert opened. Null when the target sent none, and on alerts from before it was recorded.
+         */
+        code?: number | null;
+        /**
+         * Probe monitors: when the failing check that opened the alert ran, in ISO 8601 format. Null on alerts from before it was recorded.
+         */
+        checkedAt?: string | null;
     };
 
     /**
@@ -9443,7 +9482,7 @@ export namespace Models {
          */
         logs: string;
         /**
-         * Certificate auto-renewal date in ISO 8601 format.
+         * Certificate auto-renewal date in ISO 8601 format. Empty when unknown.
          */
         renewAt: string;
         /**
@@ -9795,7 +9834,7 @@ export namespace Models {
          */
         _APP_CONSOLE_EMAIL_VERIFICATION: string;
         /**
-         * Appwrite-owned zone for function testing email addresses, delivered to {anything}@{functionId}-{projectId}.{zone}. Empty when inbound email is not configured.
+         * Appwrite-owned zone for function email addresses: a function receives {anything}@{label}.{zone} once it has an SMTP rule for that label. Empty when inbound email is not configured.
          */
         _APP_DOMAIN_EMAIL: string;
         /**
@@ -10687,6 +10726,82 @@ export namespace Models {
          */
         'oauth2-provider': number;
         /**
+         * Number of days of analytics visitor totals to be imported.
+         */
+        'analytics-visitors': number;
+        /**
+         * Number of days of analytics page breakdowns to be imported.
+         */
+        'analytics-pages': number;
+        /**
+         * Number of days of analytics entry page breakdowns to be imported.
+         */
+        'analytics-entry-pages': number;
+        /**
+         * Number of days of analytics exit page breakdowns to be imported.
+         */
+        'analytics-exit-pages': number;
+        /**
+         * Number of days of analytics referrer source breakdowns to be imported.
+         */
+        'analytics-sources': number;
+        /**
+         * Number of days of analytics UTM source breakdowns to be imported.
+         */
+        'analytics-utm-sources': number;
+        /**
+         * Number of days of analytics UTM medium breakdowns to be imported.
+         */
+        'analytics-utm-mediums': number;
+        /**
+         * Number of days of analytics UTM campaign breakdowns to be imported.
+         */
+        'analytics-utm-campaigns': number;
+        /**
+         * Number of days of analytics country breakdowns to be imported.
+         */
+        'analytics-countries': number;
+        /**
+         * Number of days of analytics region breakdowns to be imported.
+         */
+        'analytics-regions': number;
+        /**
+         * Number of days of analytics city breakdowns to be imported.
+         */
+        'analytics-cities': number;
+        /**
+         * Number of days of analytics device breakdowns to be imported.
+         */
+        'analytics-devices': number;
+        /**
+         * Number of days of analytics browser breakdowns to be imported.
+         */
+        'analytics-browsers': number;
+        /**
+         * Number of days of analytics operating system breakdowns to be imported.
+         */
+        'analytics-operating-systems': number;
+        /**
+         * Number of days of analytics custom event breakdowns to be imported.
+         */
+        'analytics-event-names': number;
+        /**
+         * Number of days of analytics hostname breakdowns to be imported.
+         */
+        'analytics-hostnames': number;
+        /**
+         * Number of days of analytics channel breakdowns to be imported.
+         */
+        'analytics-channels': number;
+        /**
+         * Number of days of analytics UTM content breakdowns to be imported.
+         */
+        'analytics-utm-contents': number;
+        /**
+         * Number of days of analytics UTM term breakdowns to be imported.
+         */
+        'analytics-utm-terms': number;
+        /**
          * Number of backup policies to be migrated.
          */
         'backup-policy': number;
@@ -11383,7 +11498,7 @@ export namespace Models {
          */
         key: string;
         /**
-         * Resource type (organization or project)
+         * Resource type (organization, project or domain)
          */
         resourceType: string;
         /**
@@ -11440,6 +11555,32 @@ export namespace Models {
          * When the current billing cycle ends.
          */
         billingCycleEnd: string;
+    };
+
+    /**
+     * DomainAddonPrice
+     */
+    export type DomainAddonPrice = {
+        /**
+         * Addon key.
+         */
+        addonKey: string;
+        /**
+         * Addon display name.
+         */
+        name: string;
+        /**
+         * Full yearly price of the addon, charged when the domain renews.
+         */
+        yearlyPrice: number;
+        /**
+         * What the addon costs now, for the time until the domain expires.
+         */
+        proratedAmount: number;
+        /**
+         * Currency code.
+         */
+        currency: string;
     };
 
     /**
@@ -11810,6 +11951,22 @@ export namespace Models {
          * End of the window read, in ISO 8601.
          */
         endAt: string;
+        /**
+         * Whether imported history contributed to the metrics.
+         */
+        imported: boolean;
+        /**
+         * Whether the window holds imported history that this read left out, because a filter, `goalId`, the `1h` interval or the breakdown dimension is one imported data cannot answer.
+         */
+        importedExcluded: boolean;
+        /**
+         * Whether days older than the raw event retention were read from the daily summaries.
+         */
+        summarized: boolean;
+        /**
+         * Whether the window holds days older than the raw event retention that this read left out, because a filter, `goalId`, the `1h` interval or the breakdown dimension is one the daily summaries cannot answer.
+         */
+        summarizedExcluded: boolean;
     };
 
     /**
@@ -11949,6 +12106,10 @@ export namespace Models {
          */
         duration: number;
         /**
+         * What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.
+         */
+        cost?: number | null;
+        /**
          * ID of the API key the generation was created with. Empty when it was created without one.
          */
         apiKeyId: string;
@@ -12059,6 +12220,10 @@ export namespace Models {
          */
         duration: number;
         /**
+         * What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.
+         */
+        cost?: number | null;
+        /**
          * ID of the API key the generation was created with. Empty when it was created without one.
          */
         apiKeyId: string;
@@ -12132,6 +12297,10 @@ export namespace Models {
          * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
          */
         duration: number;
+        /**
+         * What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.
+         */
+        cost?: number | null;
         /**
          * ID of the API key the generation was created with. Empty when it was created without one.
          */
@@ -12218,6 +12387,10 @@ export namespace Models {
          * How long the generation took, in seconds. For an `async` one, from when it started in the background. For a failed one, until it failed.
          */
         duration: number;
+        /**
+         * What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.
+         */
+        cost?: number | null;
         /**
          * ID of the API key the generation was created with. Empty when it was created without one.
          */
@@ -12838,6 +13011,14 @@ export namespace Models {
          */
         price: number;
         /**
+         * ISO 4217 currency of `price` and the plan's other amounts: the organization's billing currency for an organization's plan, USD otherwise.
+         */
+        currency: string;
+        /**
+         * Plan price by ISO 4217 currency. The plan is not offered in a currency missing from it.
+         */
+        prices: object;
+        /**
          * Trial days
          */
         trial: number;
@@ -13158,6 +13339,10 @@ export namespace Models {
          */
         functionsAllowCron: boolean;
         /**
+         * Does the plan allow inbound email (SMTP) function triggers.
+         */
+        functionsAllowEmail: boolean;
+        /**
          * Does the plan support encrypted string attributes or not.
          */
         databasesAllowEncrypt: boolean;
@@ -13322,7 +13507,7 @@ export namespace Models {
          */
         maxSqlApiTimeoutSeconds?: number | null;
         /**
-         * Maximum number of SQL statement types that can be permitted through the SQL API.
+         * Maximum number of entries an execution API allow-list can hold: SQL statement types for MySQL and PostgreSQL databases, command names for MongoDB databases.
          */
         maxSqlApiAllowedStatements?: number | null;
         /**
@@ -13348,6 +13533,10 @@ export namespace Models {
          */
         baa: boolean;
         /**
+         * Whether the plan supports the SOC 2 addon
+         */
+        soc2: boolean;
+        /**
          * Whether the plan supports Premium Geo DB addon (project-level)
          */
         premiumGeoDB: boolean;
@@ -13371,6 +13560,10 @@ export namespace Models {
          * Whether the plan supports the LDAP addon (project-level)
          */
         ldap: boolean;
+        /**
+         * Whether the plan supports the Domain Protection addon (domain-level)
+         */
+        domainProtection: boolean;
     };
 
     /**
@@ -13607,6 +13800,10 @@ export namespace Models {
          * Status of the credit. Can be one of `disabled`, `active` or `expired`.
          */
         status: string;
+        /**
+         * ISO 4217 currency of the credit amounts
+         */
+        currency: string;
     };
 
     /**
@@ -13900,11 +14097,11 @@ export namespace Models {
          */
         metricsEnabled: boolean;
         /**
-         * Whether the SQL API sidecar is enabled for this database.
+         * Whether the execution API sidecar is enabled for this database. Executions run SQL statements on MySQL and PostgreSQL databases and commands on MongoDB databases.
          */
         sqlApiEnabled: boolean;
         /**
-         * Statement types accepted by the SQL API. Defaults to read/write DML only; DDL/DCL types (CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE) are opt-in per database. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.
+         * Statement types accepted by the execution API, always populated with the database's effective list. The default is engine dependent: for MySQL and PostgreSQL databases these are SQL statement types, defaulting to SELECT, INSERT, UPDATE, DELETE, with CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE opt-in. For MongoDB databases these are case-sensitive command names, defaulting to find, aggregate, count, distinct, insert, update, delete, with listCollections, listIndexes, findAndModify and the schema commands create, createIndexes, collMod, drop, dropIndexes opt-in. An empty list allows no statements.
          */
         sqlApiAllowedStatements: string[];
         /**
@@ -14126,7 +14323,7 @@ export namespace Models {
          */
         priority: number;
         /**
-         * Whether this record is locked (read-only).
+         * Whether this record is read-only. Only apex NS records naming an Appwrite nameserver are, as they follow the domain nameservers.
          */
         lock: boolean;
         /**
@@ -14141,6 +14338,10 @@ export namespace Models {
          * Comment for the DNS record.
          */
         comment: string;
+        /**
+         * Why a record copied during a transfer needs the owner. `provider`: it only works while the previous DNS provider serves the domain. `missing`: records may be missing at this name. Null when there is nothing to check.
+         */
+        review?: DNSRecordReview | null;
     };
 
     /**
@@ -14348,6 +14549,10 @@ export namespace Models {
          */
         transferStatus?: DomainTransferStatusEnum | null;
         /**
+         * Who serves the DNS of a transferred domain. `external`: the current provider, by choice. `pending`: switches to Appwrite when the transfer completes. `review`: on hold until the owner has checked the DNS records. `switched`: Appwrite. `failed`: the registrar refused the switch. Null when the domain was not transferred in.
+         */
+        delegation?: DomainDelegation | null;
+        /**
          * Registrant email address that still has to be confirmed. Null when no verification is pending.
          */
         registrantVerificationEmail?: string | null;
@@ -14355,6 +14560,10 @@ export namespace Models {
          * Date by which the registrant must confirm their email address, in ISO 8601 format. The domain can be suspended once it passes. Null when no verification is pending.
          */
         registrantVerificationDeadline?: string | null;
+        /**
+         * DNSSEC status. Signatures are checked while it is active. Null when DNSSEC is off.
+         */
+        dnssec?: DomainDnssecStatus | null;
         /**
          * Team ID.
          */
@@ -14595,6 +14804,26 @@ export namespace Models {
          * Trial end date
          */
         trialEndDate?: string | null;
+        /**
+         * Plan fee charged every recurring interval
+         */
+        recurringCharge: number;
+        /**
+         * Period the plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise
+         */
+        recurringInterval: string;
+        /**
+         * Start date of the annual term the plan fee pays for. Null on a plan paid every cycle.
+         */
+        termStartDate?: string | null;
+        /**
+         * End date of the annual term the plan fee pays for. Null on a plan paid every cycle.
+         */
+        termEndDate?: string | null;
+        /**
+         * ISO 4217 currency of every amount
+         */
+        currency: string;
     };
 
     /**
@@ -14683,6 +14912,26 @@ export namespace Models {
          * Trial end date
          */
         trialEndDate?: string | null;
+        /**
+         * Plan fee charged every recurring interval
+         */
+        recurringCharge: number;
+        /**
+         * Period the plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise
+         */
+        recurringInterval: string;
+        /**
+         * Start date of the annual term the plan fee pays for. Null on a plan paid every cycle.
+         */
+        termStartDate?: string | null;
+        /**
+         * End date of the annual term the plan fee pays for. Null on a plan paid every cycle.
+         */
+        termEndDate?: string | null;
+        /**
+         * ISO 4217 currency of every amount
+         */
+        currency: string;
         /**
          * Organization's existing credits
          */
@@ -15282,6 +15531,10 @@ export namespace Models {
          */
         billingPlanDetails: BillingPlan;
         /**
+         * ISO 4217 currency the organization is billed in.
+         */
+        billingCurrency: string;
+        /**
          * Billing email set for the organization.
          */
         billingEmail: string;
@@ -15297,6 +15550,14 @@ export namespace Models {
          * Next invoice cycle start date.
          */
         billingNextInvoiceDate?: string | null;
+        /**
+         * Start date of the term the plan fee was paid for. Null on a plan paid every cycle.
+         */
+        billingTermStartDate?: string | null;
+        /**
+         * End date of the term the plan fee was paid for, when it renews or the organization moves to its scheduled plan. Null on a plan paid every cycle.
+         */
+        billingTermEndDate?: string | null;
         /**
          * Start date of trial.
          */
@@ -15378,6 +15639,10 @@ export namespace Models {
          */
         ssoRequired: boolean;
         /**
+         * How long a single sign-on session reaches the organization, in seconds, before the member has to sign in through single sign-on again. Applies while `ssoRequired` is true.
+         */
+        ssoDuration: number;
+        /**
          * Product with which the organization is associated (appwrite or imagine)
          */
         platform: string;
@@ -15385,6 +15650,10 @@ export namespace Models {
          * Selected projects
          */
         projects: string[];
+        /**
+         * TXT record value that, at `_appwrite.<domain>`, lets the organization claim a domain another organization holds.
+         */
+        domainClaim: string;
     };
 
     /**
@@ -15607,6 +15876,22 @@ export namespace Models {
          * Next invoice date
          */
         nextInvoiceDate: string;
+        /**
+         * Target plan fee charged every recurring interval
+         */
+        recurringCharge: number;
+        /**
+         * Period the target plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise
+         */
+        recurringInterval: string;
+        /**
+         * Start date of the annual term the change starts. Null when the target plan is not annual.
+         */
+        termStartDate?: string | null;
+        /**
+         * End date of the annual term the change starts. Null when the target plan is not annual.
+         */
+        termEndDate?: string | null;
         /**
          * Line items breakdown
          */
@@ -16252,15 +16537,19 @@ export namespace Models {
          */
         name: string;
         /**
-         * Monthly price of the specification in USD.
+         * Monthly price of the specification, in `currency`.
          */
         price: number;
         /**
-         * Price per GB of storage above the included amount, per month, in USD.
+         * ISO 4217 currency of the price and the overage rates.
+         */
+        currency: string;
+        /**
+         * Price per GB of storage above the included amount, per month, in `currency`.
          */
         storageOverageRate: number;
         /**
-         * Price per GB of bandwidth above the included amount, per month, in USD.
+         * Price per GB of bandwidth above the included amount, per month, in `currency`.
          */
         bandwidthOverageRate: number;
         /**

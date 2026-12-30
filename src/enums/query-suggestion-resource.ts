@@ -107,6 +107,8 @@ export enum QuerySuggestionResource {
     VideosProfiles = 'videosprofiles',
     VideosCaptions = 'videoscaptions',
     VideosCaptionsSegments = 'videoscaptionssegments',
+    VideosDrmProviders = 'videosdrmproviders',
+    VideosDrmKeys = 'videosdrmkeys',
     Reviews = 'reviews',
     ReviewFindings = 'reviewfindings',
     ReviewLearnings = 'reviewlearnings',

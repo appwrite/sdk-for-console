@@ -1,7 +1,7 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "version": "2.8.1",
+        "version": "2.8.2",
         "title": "Appwrite",
         "description": "Appwrite backend as a service cuts up to 70% of the time and costs required for building a modern application. We abstract and simplify common development tasks behind a REST APIs, to help you develop your app in a fast and secure way. For full API documentation and tutorials go to [https:\/\/appwrite.io\/docs](https:\/\/appwrite.io\/docs)",
         "termsOfService": "https:\/\/appwrite.io\/policy\/terms",
@@ -102,9 +102,9 @@
                 "x-appwrite": {
                     "group": "account",
                     "demo": "account\/create.md",
-                    "rate-limit": 10,
-                    "rate-time": 3600,
-                    "rate-key": "url:{url},ip:{ip}",
+                    "rate-limit": 1,
+                    "rate-time": 604800,
+                    "rate-key": "projectId:{projectId},url:{url},email:{param-email}",
                     "scope": "sessions.write",
                     "platforms": [
                         "console",
@@ -5291,8 +5291,7 @@
                                     "password": {
                                         "description": "Directory password.",
                                         "type": "string",
-                                        "example": "password",
-                                        "format": "password"
+                                        "example": "<PASSWORD>"
                                     },
                                     "duration": {
                                         "description": "Session length in seconds. Minimum is 60 seconds, and it cannot exceed the project maximum session length. Defaults to the project maximum session length.",
@@ -14111,7 +14110,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: type, model, status, error, async, duration, apiKeyId, guardrailIds, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, reasoningTokens, inputCharacters, outputDuration, finishReason, repairs, repairStatus, streamed, timeToFirstToken, bucketId, fileId, size, quality, voice, format, speed, seconds, resolution, aspectRatio, $createdAt, $updatedAt, $id",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: type, model, status, error, async, duration, apiKeyId, guardrailIds, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, reasoningTokens, inputCharacters, outputDuration, cost, finishReason, repairs, repairStatus, streamed, timeToFirstToken, bucketId, fileId, size, quality, voice, format, speed, seconds, resolution, aspectRatio, $createdAt, $updatedAt, $id",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -20617,7 +20616,7 @@
                 "tags": [
                     "analytics"
                 ],
-                "description": "Read analytics metrics (visitors, sessions, pageviews, events, bounceRate, \u2026) for a property over a date range.\n\n**Three response shapes**, chosen by `dimensions[]` and `interval`:\n- Neither: one row aggregating the whole window, with `value` and `date` null. Only this shape carries `visits`, `bounceRate`, `visitDuration`, `viewsPerVisit`, `scrollDepth` and `engagementTime`.\n- `dimensions[]`: one row per dimension value, ranked by visitors, with `value` set and `date` null.\n- `interval`: one row per time bucket in chronological order, with `date` set and `value` null.\n\n`pageviews` is carried by the flat aggregate and by `interval`, but not by a breakdown.\n\n`userId` and `users` cover identified traffic only: events sent with an API key's `userId`, or from a signed-in session on a property with `identifyUsers` on. A `userId` breakdown leaves out anonymous events; returned values are the project's user IDs.\n\nCustom event props: `dimensions[]=props` ranks the prop keys seen in the window, and adding `propKey` ranks the values of that one key. `queries[]` filters on a prop's value with the `props.<key>` attribute, e.g. `Query.equal(\"props.plan\", [\"pro\"])`.\n\nBreakdown rows read from events carry `firstSeen` and `lastSeen`, the first and last event time for that value in the window. For a mobile app, `dimensions[]=props` with `propKey=appVersion` lists its releases with when each was first seen, and `Query.equal(\"props.appVersion\", [\"1.2.0\", \"1.3.0\"])` narrows a series or breakdown to those versions.\n\n**Totals include bots** (crawlers, AI agents, monitors). For human traffic only, filter with `Query.equal(\"trafficType\", [\"human\"])`; break down by `trafficType`, `botCategory` or `botName` to analyse the bots.\n\nGoals: pass `goalId` to add `conversions`, `conversionEvents` and `conversionRate` to every row; `visitors` stays the row's full population. `dimensions[]=goal` returns one row per goal, with `value` the goal name, `visitors` its converters and `events` its completions. `goalId` is not available with the `entryPage` and `exitPage` breakdowns yet.\n\nCombining `dimensions[]` with `interval` is not supported yet. `queries[]` filters the underlying events using standard Utopia query syntax.",
+                "description": "Read analytics metrics (visitors, sessions, pageviews, events, bounceRate, \u2026) for a property over a date range.\n\n**Three response shapes**, chosen by `dimensions[]` and `interval`:\n- Neither: one row aggregating the whole window, with `value` and `date` null. Only this shape carries `visits`, `bounceRate`, `visitDuration`, `viewsPerVisit`, `scrollDepth` and `engagementTime`.\n- `dimensions[]`: one row per dimension value, ranked by visitors (`eventName` by events), with `value` set and `date` null.\n- `interval`: one row per time bucket in chronological order, with `date` set and `value` null.\n\n`pageviews` is carried by the flat aggregate and by `interval`, but not by a breakdown.\n\n`userId` and `users` cover identified traffic only: events sent with an API key's `userId`, or from a signed-in session on a property with `identifyUsers` on. A `userId` breakdown leaves out anonymous events; returned values are the project's user IDs.\n\nCustom event props: `dimensions[]=props` ranks the prop keys seen in the window, and adding `propKey` ranks the values of that one key. `queries[]` filters on a prop's value with the `props.<key>` attribute, e.g. `Query.equal(\"props.plan\", [\"pro\"])`.\n\nBreakdown rows read from events carry `firstSeen` and `lastSeen`, the first and last event time for that value in the window. For a mobile app, `dimensions[]=props` with `propKey=appVersion` lists its releases with when each was first seen, and `Query.equal(\"props.appVersion\", [\"1.2.0\", \"1.3.0\"])` narrows a series or breakdown to those versions.\n\n**Totals include bots** (crawlers, AI agents, monitors). For human traffic only, filter with `Query.equal(\"trafficType\", [\"human\"])`; break down by `trafficType`, `botCategory` or `botName` to analyse the bots.\n\nGoals: pass `goalId` to add `conversions`, `conversionEvents` and `conversionRate` to every row; `visitors` stays the row's full population. `dimensions[]=goal` returns one row per goal, with `value` the goal name, `visitors` its converters and `events` its completions. `goalId` is not available with the `entryPage` and `exitPage` breakdowns yet.\n\nImported history (a Plausible or GA4 import) is daily and covers the days before the property's first live event. It is added to the flat aggregate, to a breakdown by a dimension the import carries, and to `1d`, `1w` and `1m` series. `imported` is true when it contributed. `importedExcluded` is true when the window holds imported days this read could not use: a filter on anything but the breakdown's own dimension or `trafficType=human`, `goalId`, a `1h` interval, or a breakdown only live events carry. Imported event names have `visitors` and `events` but add nothing to `sessions`.\n\nRaw events are kept for a fixed number of days. When the plan reads further back, the older days come from the same daily summaries, on the same terms: `summarized` is true when they contributed, and `summarizedExcluded` is true when this read left them out for one of the reasons above, or because it breaks down by `entryPage` or `exitPage`. On those days `trafficType=human` is the bot flag stored with each day, without the finer raw-event check. `users` in a breakdown or the flat aggregate, `scrollDepth` and `engagementTime` cover only the raw days.\n\nCombining `dimensions[]` with `interval` is not supported yet. `queries[]` filters the underlying events using standard Utopia query syntax.",
                 "responses": {
                     "200": {
                         "description": "AnalyticsMetricList",
@@ -32082,6 +32081,20 @@
                                         "videoscaptionssegments"
                                     ],
                                     "title": "videos_captions_segments"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "videosdrmproviders"
+                                    ],
+                                    "title": "videos_drm_providers"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "videosdrmkeys"
+                                    ],
+                                    "title": "videos_drm_keys"
                                 },
                                 {
                                     "type": "string",
@@ -46540,6 +46553,299 @@
                 ]
             }
         },
+        "\/domains\/{domainId}\/addons": {
+            "get": {
+                "summary": "List domain addons",
+                "operationId": "domainsListAddons",
+                "tags": [
+                    "domains"
+                ],
+                "description": "List the addons of a domain.",
+                "responses": {
+                    "200": {
+                        "description": "Addons list",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/addonList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/list-addons.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.read",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
+        "\/domains\/{domainId}\/addons\/protection": {
+            "post": {
+                "summary": "Create Domain Protection addon for domain",
+                "operationId": "domainsCreateProtectionAddon",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Create a Domain Protection addon for a domain registered with Appwrite that uses Appwrite nameservers. It lets you turn on DNSSEC. It is charged now for the time until the domain expires, and then every year when the domain renews.",
+                "responses": {
+                    "201": {
+                        "description": "Addon",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/addon"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/create-protection-addon.md",
+                    "rate-limit": 10,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
+        "\/domains\/{domainId}\/addons\/protection\/price": {
+            "get": {
+                "summary": "Get Domain Protection addon price for domain",
+                "operationId": "domainsGetProtectionAddonPrice",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Get the yearly price of the Domain Protection addon for a domain, and what it costs now for the time until the domain expires.",
+                "responses": {
+                    "200": {
+                        "description": "DomainAddonPrice",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/domainAddonPrice"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/get-protection-addon-price.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.read",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
+        "\/domains\/{domainId}\/addons\/{addonId}": {
+            "delete": {
+                "summary": "Delete domain addon",
+                "operationId": "domainsDeleteAddon",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Cancel a domain addon. It stays on until the domain's next renewal, which no longer charges for it and then turns off what it added. An addon that has not been paid for is removed immediately.",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/delete-addon.md",
+                    "rate-limit": 10,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "addonId",
+                        "description": "Addon ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<ADDON_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
+        "\/domains\/{domainId}\/addons\/{addonId}\/confirmations": {
+            "post": {
+                "summary": "Confirm domain addon payment after 3DS authentication",
+                "operationId": "domainsConfirmAddonPayment",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Confirm the payment for a domain addon after the customer has authenticated it. The addon is active once its payment succeeds, and is removed if its payment fails.",
+                "responses": {
+                    "200": {
+                        "description": "Addon",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/addon"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/confirm-addon-payment.md",
+                    "rate-limit": 10,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.write",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "addonId",
+                        "description": "Addon ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<ADDON_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
+            }
+        },
         "\/domains\/{domainId}\/auto-renewal": {
             "patch": {
                 "summary": "Update domain auto-renewal setting.",
@@ -46608,6 +46914,162 @@
                                 },
                                 "required": [
                                     "autoRenewal"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/domains\/{domainId}\/delegation": {
+            "patch": {
+                "summary": "Choose who serves the DNS of a transferred domain.",
+                "operationId": "domainsUpdateDelegation",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Choose who serves the DNS of a domain being transferred in, or of one whose switch is on hold. With `appwrite`, the DNS records are confirmed as they are, and the nameservers switch to Appwrite once the transfer completes. With `external`, the nameservers stay as they are.",
+                "responses": {
+                    "200": {
+                        "description": "Domain",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/domain"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/update-delegation.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "domains.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": [],
+                        "Organization": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "provider": {
+                                        "description": "Who serves the DNS: `appwrite`, or `external` for the current provider.",
+                                        "type": "string",
+                                        "example": "appwrite"
+                                    }
+                                },
+                                "required": [
+                                    "provider"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/domains\/{domainId}\/dnssec": {
+            "patch": {
+                "summary": "Update the DNSSEC of a domain.",
+                "operationId": "domainsUpdateDnssec",
+                "tags": [
+                    "domains"
+                ],
+                "description": "Turn DNSSEC on or off for a domain registered with Appwrite that uses Appwrite nameservers. The change is made in steps that wait for DNS caches, and takes a few hours to turn on and at least a day to turn off. The domain's `dnssec` attribute shows its progress. While DNSSEC is on, the domain can't be deleted, transferred out or moved to other nameservers.",
+                "responses": {
+                    "200": {
+                        "description": "Domain",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/domain"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "domains\/update-dnssec.md",
+                    "rate-limit": 10,
+                    "rate-time": 3600,
+                    "rate-key": "ip:{ip},method:{method},url:{url}",
+                    "scope": "domains.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": [],
+                        "Organization": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "domainId",
+                        "description": "Domain unique ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DOMAIN_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "description": "Whether to sign the domain's DNS records.",
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
                                 ]
                             }
                         }
@@ -52389,6 +52851,12 @@
                                         "default": "",
                                         "example": ""
                                     },
+                                    "emailEnabled": {
+                                        "description": "Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.",
+                                        "type": "boolean",
+                                        "default": false,
+                                        "example": false
+                                    },
                                     "guardrailIds": {
                                         "description": "IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.",
                                         "type": "array",
@@ -52539,7 +53007,7 @@
                     },
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -62678,7 +63146,7 @@
                                         "format": "password"
                                     },
                                     "encryption": {
-                                        "description": "Encryption type. Can be omitted, 'ssl', or 'tls'",
+                                        "description": "Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, autoTLS decides.",
                                         "type": "string",
                                         "example": "none",
                                         "title": "SmtpEncryption",
@@ -62707,7 +63175,7 @@
                                         ]
                                     },
                                     "autoTLS": {
-                                        "description": "Enable SMTP AutoTLS feature.",
+                                        "description": "Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.",
                                         "type": "boolean",
                                         "default": true,
                                         "example": false
@@ -62947,7 +63415,7 @@
                                         "format": "password"
                                     },
                                     "encryption": {
-                                        "description": "Encryption type. Can be 'ssl' or 'tls'",
+                                        "description": "Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, the current setting is kept.",
                                         "type": "string",
                                         "example": "none",
                                         "title": "SmtpEncryption",
@@ -62976,7 +63444,7 @@
                                         ]
                                     },
                                     "autoTLS": {
-                                        "description": "Enable SMTP AutoTLS feature.",
+                                        "description": "Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
@@ -66834,6 +67302,530 @@
                 ]
             }
         },
+        "\/migrations\/plausible": {
+            "post": {
+                "summary": "Create Plausible migration",
+                "operationId": "migrationsCreatePlausibleMigration",
+                "tags": [
+                    "migrations"
+                ],
+                "description": "Import daily analytics history from Plausible into an analytics property. The range ends the day before the property received its first event.",
+                "responses": {
+                    "202": {
+                        "description": "Migration",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/migration"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "migrations\/create-plausible-migration.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "migrations.write",
+                    "platforms": [
+                        "server",
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "resources": {
+                                        "description": "List of resources to migrate. Defaults to every analytics resource.",
+                                        "type": "array",
+                                        "default": [
+                                            "analytics-visitors",
+                                            "analytics-pages",
+                                            "analytics-entry-pages",
+                                            "analytics-exit-pages",
+                                            "analytics-sources",
+                                            "analytics-utm-sources",
+                                            "analytics-utm-mediums",
+                                            "analytics-utm-campaigns",
+                                            "analytics-countries",
+                                            "analytics-regions",
+                                            "analytics-cities",
+                                            "analytics-devices",
+                                            "analytics-browsers",
+                                            "analytics-operating-systems",
+                                            "analytics-event-names",
+                                            "analytics-hostnames",
+                                            "analytics-channels",
+                                            "analytics-utm-contents",
+                                            "analytics-utm-terms"
+                                        ],
+                                        "example": [
+                                            "analytics-visitors"
+                                        ],
+                                        "items": {
+                                            "title": "PlausibleMigrationResource",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-visitors"
+                                                    ],
+                                                    "title": "analytics-visitors"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-pages"
+                                                    ],
+                                                    "title": "analytics-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-entry-pages"
+                                                    ],
+                                                    "title": "analytics-entry-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-exit-pages"
+                                                    ],
+                                                    "title": "analytics-exit-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-sources"
+                                                    ],
+                                                    "title": "analytics-sources"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-sources"
+                                                    ],
+                                                    "title": "analytics-utm-sources"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-mediums"
+                                                    ],
+                                                    "title": "analytics-utm-mediums"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-campaigns"
+                                                    ],
+                                                    "title": "analytics-utm-campaigns"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-countries"
+                                                    ],
+                                                    "title": "analytics-countries"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-regions"
+                                                    ],
+                                                    "title": "analytics-regions"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-cities"
+                                                    ],
+                                                    "title": "analytics-cities"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-devices"
+                                                    ],
+                                                    "title": "analytics-devices"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-browsers"
+                                                    ],
+                                                    "title": "analytics-browsers"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-operating-systems"
+                                                    ],
+                                                    "title": "analytics-operating-systems"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-event-names"
+                                                    ],
+                                                    "title": "analytics-event-names"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-hostnames"
+                                                    ],
+                                                    "title": "analytics-hostnames"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-channels"
+                                                    ],
+                                                    "title": "analytics-channels"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-contents"
+                                                    ],
+                                                    "title": "analytics-utm-contents"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-terms"
+                                                    ],
+                                                    "title": "analytics-utm-terms"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endpoint": {
+                                        "description": "Plausible instance URL. Self-hosted instances must use HTTPS.",
+                                        "type": "string",
+                                        "default": "https:\/\/plausible.io",
+                                        "example": "https:\/\/example.com",
+                                        "format": "url"
+                                    },
+                                    "apiKey": {
+                                        "description": "Plausible Stats API key.",
+                                        "type": "string",
+                                        "example": "<API_KEY>"
+                                    },
+                                    "siteId": {
+                                        "description": "Plausible site ID, the domain as it appears in Plausible.",
+                                        "type": "string",
+                                        "example": "<SITE_ID>"
+                                    },
+                                    "propertyId": {
+                                        "description": "Analytics property unique ID to import into.",
+                                        "type": "string",
+                                        "example": "<PROPERTY_ID>"
+                                    },
+                                    "startDate": {
+                                        "description": "First day to import, in [ISO 8601](https:\/\/www.iso.org\/iso-8601-date-and-time-format.html) format. Clamped to the last 5 years, as older days are not kept.",
+                                        "type": "string",
+                                        "example": "2020-10-15T06:38:00.000+00:00",
+                                        "format": "datetime"
+                                    },
+                                    "endDate": {
+                                        "description": "Last day to import, in [ISO 8601](https:\/\/www.iso.org\/iso-8601-date-and-time-format.html) format. Clamped to yesterday and to the day before the property's first event.",
+                                        "type": "string",
+                                        "example": "2020-10-15T06:38:00.000+00:00",
+                                        "format": "datetime"
+                                    }
+                                },
+                                "required": [
+                                    "apiKey",
+                                    "siteId",
+                                    "propertyId",
+                                    "startDate",
+                                    "endDate"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/migrations\/plausible\/report": {
+            "post": {
+                "summary": "Create Plausible migration report",
+                "operationId": "migrationsCreatePlausibleReport",
+                "tags": [
+                    "migrations"
+                ],
+                "description": "Check the Plausible credentials and count the days with visitors in the range, for each resource.",
+                "responses": {
+                    "200": {
+                        "description": "Migration Report",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/migrationReport"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "migrations\/create-plausible-report.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "migrations.write",
+                    "platforms": [
+                        "server",
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "resources": {
+                                        "description": "List of resources to migrate. Defaults to every analytics resource.",
+                                        "type": "array",
+                                        "default": [
+                                            "analytics-visitors",
+                                            "analytics-pages",
+                                            "analytics-entry-pages",
+                                            "analytics-exit-pages",
+                                            "analytics-sources",
+                                            "analytics-utm-sources",
+                                            "analytics-utm-mediums",
+                                            "analytics-utm-campaigns",
+                                            "analytics-countries",
+                                            "analytics-regions",
+                                            "analytics-cities",
+                                            "analytics-devices",
+                                            "analytics-browsers",
+                                            "analytics-operating-systems",
+                                            "analytics-event-names",
+                                            "analytics-hostnames",
+                                            "analytics-channels",
+                                            "analytics-utm-contents",
+                                            "analytics-utm-terms"
+                                        ],
+                                        "example": [
+                                            "analytics-visitors"
+                                        ],
+                                        "items": {
+                                            "title": "PlausibleMigrationResource",
+                                            "type": "string",
+                                            "oneOf": [
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-visitors"
+                                                    ],
+                                                    "title": "analytics-visitors"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-pages"
+                                                    ],
+                                                    "title": "analytics-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-entry-pages"
+                                                    ],
+                                                    "title": "analytics-entry-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-exit-pages"
+                                                    ],
+                                                    "title": "analytics-exit-pages"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-sources"
+                                                    ],
+                                                    "title": "analytics-sources"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-sources"
+                                                    ],
+                                                    "title": "analytics-utm-sources"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-mediums"
+                                                    ],
+                                                    "title": "analytics-utm-mediums"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-campaigns"
+                                                    ],
+                                                    "title": "analytics-utm-campaigns"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-countries"
+                                                    ],
+                                                    "title": "analytics-countries"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-regions"
+                                                    ],
+                                                    "title": "analytics-regions"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-cities"
+                                                    ],
+                                                    "title": "analytics-cities"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-devices"
+                                                    ],
+                                                    "title": "analytics-devices"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-browsers"
+                                                    ],
+                                                    "title": "analytics-browsers"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-operating-systems"
+                                                    ],
+                                                    "title": "analytics-operating-systems"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-event-names"
+                                                    ],
+                                                    "title": "analytics-event-names"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-hostnames"
+                                                    ],
+                                                    "title": "analytics-hostnames"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-channels"
+                                                    ],
+                                                    "title": "analytics-channels"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-contents"
+                                                    ],
+                                                    "title": "analytics-utm-contents"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "analytics-utm-terms"
+                                                    ],
+                                                    "title": "analytics-utm-terms"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endpoint": {
+                                        "description": "Plausible instance URL. Self-hosted instances must use HTTPS.",
+                                        "type": "string",
+                                        "default": "https:\/\/plausible.io",
+                                        "example": "https:\/\/example.com",
+                                        "format": "url"
+                                    },
+                                    "apiKey": {
+                                        "description": "Plausible Stats API key.",
+                                        "type": "string",
+                                        "example": "<API_KEY>"
+                                    },
+                                    "siteId": {
+                                        "description": "Plausible site ID, the domain as it appears in Plausible.",
+                                        "type": "string",
+                                        "example": "<SITE_ID>"
+                                    },
+                                    "startDate": {
+                                        "description": "First day to import, in [ISO 8601](https:\/\/www.iso.org\/iso-8601-date-and-time-format.html) format.",
+                                        "type": "string",
+                                        "example": "2020-10-15T06:38:00.000+00:00",
+                                        "format": "datetime"
+                                    },
+                                    "endDate": {
+                                        "description": "Last day to import, in [ISO 8601](https:\/\/www.iso.org\/iso-8601-date-and-time-format.html) format.",
+                                        "type": "string",
+                                        "example": "2020-10-15T06:38:00.000+00:00",
+                                        "format": "datetime"
+                                    }
+                                },
+                                "required": [
+                                    "apiKey",
+                                    "siteId",
+                                    "startDate",
+                                    "endDate"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/migrations\/supabase": {
             "post": {
                 "summary": "Create Supabase migration",
@@ -67440,7 +68432,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings.",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -67878,13 +68870,13 @@
                                         "nullable": true
                                     },
                                     "sqlApiEnabled": {
-                                        "description": "Enable the SQL API sidecar for this database.",
+                                        "description": "Enable the execution API sidecar for this database.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
                                     },
                                     "sqlApiAllowedStatements": {
-                                        "description": "Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.",
+                                        "description": "Command names the execution API accepts (case-sensitive). Allowed values: find, aggregate, count, distinct, listCollections, listIndexes, insert, update, delete, findAndModify, create, createIndexes, collMod, drop, dropIndexes. Defaults to find, aggregate, count, distinct, insert, update, delete.",
                                         "type": "array",
                                         "items": {
                                             "type": "string"
@@ -69040,6 +70032,91 @@
                         "in": "path"
                     }
                 ]
+            }
+        },
+        "\/mongo\/{databaseId}\/executions": {
+            "post": {
+                "summary": "Create execution",
+                "operationId": "mongoCreateExecution",
+                "tags": [
+                    "mongo"
+                ],
+                "description": "Run a MongoDB command against a dedicated database. Cloud validates the command against the database's allow-list and proxies it through the edge platform to the database's command API sidecar. This endpoint is the supported path for running MongoDB commands over HTTP; the per-database `\/v1\/sql\/executions` hostname does not accept MongoDB commands.\n\nThe command is a single MongoDB `runCommand` document: the command name is the first key and its value is the collection, followed by the command's own fields, for example `{\"find\": \"orders\", \"filter\": {\"status\": \"paid\"}, \"limit\": 10}`. An empty command is refused with `dedicated_database_sql_api_command_invalid`; a command that is not a JSON object, such as a string or a list, is refused with `general_argument_invalid`.\n\nThe command name must be on the database's configured allow-list, matched case-sensitively. New databases allow `find`, `aggregate`, `count`, `distinct`, `insert`, `update` and `delete`; `listCollections`, `listIndexes` and `findAndModify` can be added, as can the schema commands `create`, `createIndexes`, `collMod`, `drop` and `dropIndexes`. An `aggregate` with a `$out` stage anywhere in its pipeline also needs `insert` and `delete`, and one with a `$merge` stage also needs `insert` and `update`. Top-level keys starting with `$` (such as `$db`) and session fields (`lsid`, `txnNumber`, `autocommit`, `startTransaction`) are refused.\n\nThe command always runs against this database: `$where`, `$function` and `$accumulator` are refused, as are `$out`, `$merge` and `$lookup` stages that reach another database. Commands take no bound parameters, so place values in the command document itself. Long-running commands (for example building an index) can outlive the HTTP request: if the request ends before a result is returned, check the database before retrying, and prefer a direct connection for work that may take minutes.",
+                "responses": {
+                    "200": {
+                        "description": "Execution",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/dedicatedDatabaseExecution"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "executions",
+                    "demo": "mongo\/create-execution.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "databases.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "databaseId",
+                        "description": "Database ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<DATABASE_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "command": {
+                                        "description": "MongoDB command document to run, as passed to `runCommand`. The first key names the command and must be on the database's allow-list. Exactly one command per request.",
+                                        "type": "object",
+                                        "default": {},
+                                        "example": {}
+                                    },
+                                    "timeoutSeconds": {
+                                        "description": "Per-call execution timeout override. Must be less than or equal to the database's configured sqlApiTimeoutSeconds. Commands that may exceed this, or the HTTP request timeout in front of Cloud, should use a direct connection instead.",
+                                        "type": "integer",
+                                        "example": 1,
+                                        "format": "int32",
+                                        "nullable": true
+                                    }
+                                },
+                                "required": [
+                                    "command"
+                                ]
+                            }
+                        }
+                    }
+                }
             }
         },
         "\/mongo\/{databaseId}\/failovers": {
@@ -72274,7 +73351,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings.",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -72712,13 +73789,13 @@
                                         "nullable": true
                                     },
                                     "sqlApiEnabled": {
-                                        "description": "Enable the SQL API sidecar for this database.",
+                                        "description": "Enable the execution API sidecar for this database.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
                                     },
                                     "sqlApiAllowedStatements": {
-                                        "description": "Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.",
+                                        "description": "Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE. Defaults to SELECT, INSERT, UPDATE, DELETE.",
                                         "type": "array",
                                         "items": {
                                             "type": "string"
@@ -75112,7 +76189,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: read, type, channel, messageId, projectId, resourceType, resourceId, parentResourceType, parentResourceId, firstSeen, lastSeen",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: read, type, channel, messageId, projectId, resourceType, resourceId, parentResourceType, parentResourceId, firstSeen, lastSeen, subjectType, subjectId, status",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -75135,6 +76212,75 @@
                         "in": "query"
                     }
                 ]
+            },
+            "patch": {
+                "summary": "Update notifications",
+                "operationId": "notificationsUpdateMany",
+                "tags": [
+                    "notifications"
+                ],
+                "description": "Mark the signed-in user's notifications that match the queries as read or unread, such as every notification about one alert, filtered by `subjectType` and `subjectId`, or every unread one. Without queries, every notification of the user changes. At most 100 notifications change per request, and the response lists them, so repeat the request while it returns 100.",
+                "responses": {
+                    "200": {
+                        "description": "Notifications List",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/notificationList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": null,
+                    "demo": "notifications\/update-many.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "account",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "read": {
+                                        "description": "Notification read status.",
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "queries": {
+                                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: read, type, channel, messageId, projectId, resourceType, resourceId, parentResourceType, parentResourceId, firstSeen, lastSeen, subjectType, subjectId, status",
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "read"
+                                ]
+                            }
+                        }
+                    }
+                }
             }
         },
         "\/notifications\/{notificationId}": {
@@ -83242,7 +84388,7 @@
                                         "example": "tier-0"
                                     },
                                     "paymentMethodId": {
-                                        "description": "Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.",
+                                        "description": "Payment method ID. Required when the plan requires one, including plans with a trial.",
                                         "type": "string",
                                         "example": "<PAYMENT_METHOD_ID>",
                                         "nullable": true
@@ -83303,6 +84449,12 @@
                                                 "title": "imagine"
                                             }
                                         ]
+                                    },
+                                    "currency": {
+                                        "description": "ISO 4217 currency to bill a paid plan in, one the plan is priced in. Defaults to USD. Applies until the organization's first paid invoice.",
+                                        "type": "string",
+                                        "example": "<CURRENCY>",
+                                        "nullable": true
                                     }
                                 },
                                 "required": [
@@ -83370,7 +84522,7 @@
                                         "example": "tier-0"
                                     },
                                     "paymentMethodId": {
-                                        "description": "Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.",
+                                        "description": "Payment method ID. Optional: when set, it must be one of your payment methods and eligible for the plan.",
                                         "type": "string",
                                         "example": "<PAYMENT_METHOD_ID>",
                                         "nullable": true
@@ -83411,6 +84563,12 @@
                                                 "title": "imagine"
                                             }
                                         ]
+                                    },
+                                    "currency": {
+                                        "description": "ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to USD.",
+                                        "type": "string",
+                                        "example": "<CURRENCY>",
+                                        "nullable": true
                                     }
                                 },
                                 "required": [
@@ -83965,6 +85123,13 @@
                                 {
                                     "type": "string",
                                     "enum": [
+                                        "soc2"
+                                    ],
+                                    "title": "soc2"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
                                         "premiumgeodb"
                                     ],
                                     "title": "premiumgeodb"
@@ -84003,6 +85168,13 @@
                                         "ldap"
                                     ],
                                     "title": "ldap"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "domainprotection"
+                                    ],
+                                    "title": "domainprotection"
                                 }
                             ]
                         },
@@ -85196,6 +86368,12 @@
                                         "type": "string",
                                         "example": "<COUPON_ID>",
                                         "nullable": true
+                                    },
+                                    "currency": {
+                                        "description": "ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.",
+                                        "type": "string",
+                                        "example": "<CURRENCY>",
+                                        "nullable": true
                                     }
                                 },
                                 "required": [
@@ -86355,7 +87533,7 @@
                                         "example": "tier-0"
                                     },
                                     "paymentMethodId": {
-                                        "description": "Payment method ID. Required for pro plans when trial is not available and user doesn't have default payment method set.",
+                                        "description": "Payment method ID. Required when the plan requires one, including plans with a trial.",
                                         "type": "string",
                                         "example": "<PAYMENT_METHOD_ID>",
                                         "nullable": true
@@ -86391,6 +87569,12 @@
                                         "type": "integer",
                                         "example": 0,
                                         "format": "int32",
+                                        "nullable": true
+                                    },
+                                    "currency": {
+                                        "description": "ISO 4217 currency to bill a paid plan in, one the plan is priced in. Applies when the plan changes, and only until the organization's first paid invoice. Defaults to the organization's currency, which is USD unless another was chosen.",
+                                        "type": "string",
+                                        "example": "<CURRENCY>",
                                         "nullable": true
                                     }
                                 },
@@ -86480,6 +87664,12 @@
                                         "description": "Coupon id",
                                         "type": "string",
                                         "example": "<COUPON_ID>",
+                                        "nullable": true
+                                    },
+                                    "currency": {
+                                        "description": "ISO 4217 currency to quote a paid plan in, one the plan is priced in. Defaults to the organization's currency, which is USD unless another was chosen. An organization that has paid an invoice is quoted in its own currency.",
+                                        "type": "string",
+                                        "example": "<CURRENCY>",
                                         "nullable": true
                                     }
                                 },
@@ -87015,7 +88205,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings.",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, engine, version, specification, status",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -87453,13 +88643,13 @@
                                         "nullable": true
                                     },
                                     "sqlApiEnabled": {
-                                        "description": "Enable the SQL API sidecar for this database.",
+                                        "description": "Enable the execution API sidecar for this database.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
                                     },
                                     "sqlApiAllowedStatements": {
-                                        "description": "Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.",
+                                        "description": "Statement types the SQL API accepts. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE. Defaults to SELECT, INSERT, UPDATE, DELETE.",
                                         "type": "array",
                                         "items": {
                                             "type": "string"
@@ -95064,7 +96254,7 @@
                                         "nullable": true
                                     },
                                     "encryption": {
-                                        "description": "Transport encryption. Use \"ldaps\" for TLS from the first byte, \"starttls\" to upgrade a plain connection, or \"none\" for a trusted network only. Allowed values are: none, ldaps, starttls. Defaults to ldaps.",
+                                        "description": "Transport encryption. Use \"ldaps\" for TLS from the first byte or \"starttls\" to upgrade a plain connection. \"none\" is deprecated: it sends the bind password and every user's password in plaintext. Allowed values are: none, ldaps, starttls. Defaults to ldaps.",
                                         "type": "string",
                                         "example": "none",
                                         "title": "ProjectLDAPEncryption",
@@ -115172,6 +116362,78 @@
                 ]
             }
         },
+        "\/sites\/runtimes": {
+            "get": {
+                "summary": "List runtimes",
+                "operationId": "sitesListRuntimes",
+                "tags": [
+                    "sites"
+                ],
+                "description": "Get a list of all build runtimes that are currently active for sites on your instance, with each version's lifecycle stage.",
+                "responses": {
+                    "200": {
+                        "description": "Runtimes List",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/runtimeList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "runtimes",
+                    "demo": "sites\/list-runtimes.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "public",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "total",
+                        "description": "When set to false, the total count returned will be 0 and will not be calculated.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "example": false,
+                            "default": true
+                        },
+                        "in": "query"
+                    },
+                    {
+                        "name": "queries",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "default": []
+                        },
+                        "in": "query"
+                    }
+                ]
+            }
+        },
         "\/sites\/specifications": {
             "get": {
                 "summary": "List specifications",
@@ -132269,6 +133531,12 @@
                                         "description": "Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.",
                                         "type": "boolean",
                                         "example": false
+                                    },
+                                    "duration": {
+                                        "description": "How long a single sign-on session reaches the team, in seconds, before the member has to sign in through single sign-on again. Minimum is 3600 seconds (1 hour), and maximum is 2592000 seconds (30 days). Pass 0 for no limit, which is the default for the teams of a project. An organization always has a limit, 86400 seconds (24 hours) by default. When omitted, the current value is kept.",
+                                        "type": "integer",
+                                        "example": 0,
+                                        "format": "int32"
                                     }
                                 },
                                 "required": [
@@ -133186,6 +134454,13 @@
                                                     "ai.tokens.output"
                                                 ],
                                                 "title": "ai.tokens.output"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "ai.cost"
+                                                ],
+                                                "title": "ai.cost"
                                             },
                                             {
                                                 "type": "string",
@@ -141505,9 +142780,9 @@
                 "x-appwrite": {
                     "group": "documents",
                     "demo": "vectorsdb\/create-query.md",
-                    "rate-limit": 0,
-                    "rate-time": 3600,
-                    "rate-key": "url:{url},ip:{ip}",
+                    "rate-limit": 120,
+                    "rate-time": 60,
+                    "rate-key": "ip:{ip},method:{method},url:{url},userId:{userId}",
                     "scope": "vectorsdb.documents.read",
                     "platforms": [
                         "console",
@@ -159356,6 +160631,13 @@
                         "description": "Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.",
                         "example": false,
                         "default": false
+                    },
+                    "ssoDuration": {
+                        "type": "integer",
+                        "description": "How long a single sign-on session reaches the team, in seconds, before the member has to sign in through single sign-on again. Applies while `ssoRequired` is true. 0 means no limit.",
+                        "format": "int32",
+                        "example": 86400,
+                        "default": 0
                     }
                 },
                 "required": [
@@ -159365,7 +160647,8 @@
                     "name",
                     "total",
                     "prefs",
-                    "ssoRequired"
+                    "ssoRequired",
+                    "ssoDuration"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -159377,7 +160660,8 @@
                         "theme": "pink",
                         "timezone": "UTC"
                     },
-                    "ssoRequired": false
+                    "ssoRequired": false,
+                    "ssoDuration": 86400
                 }
             },
             "membership": {
@@ -161425,6 +162709,42 @@
                         "example": [
                             "amd64"
                         ]
+                    },
+                    "stage": {
+                        "type": "string",
+                        "description": "Lifecycle stage of the runtime version: supported, deprecated, frozen, migrated or removed. More stages may be added.",
+                        "example": "supported",
+                        "default": "supported"
+                    },
+                    "deprecatedAt": {
+                        "type": "string",
+                        "description": "Date the runtime version is deprecated: it can no longer be picked for new functions and sites, or switched to, in ISO 8601 format. Null when not scheduled.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "frozenAt": {
+                        "type": "string",
+                        "description": "Date the runtime version is frozen: new builds on it are refused, in ISO 8601 format. Null when not scheduled.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "migratedAt": {
+                        "type": "string",
+                        "description": "Date the runtime version is migrated: Appwrite moves the functions and sites still on it to its replacement, in ISO 8601 format. Null when not scheduled.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "removedAt": {
+                        "type": "string",
+                        "description": "Date the runtime version is removed from this server, in ISO 8601 format. Null when not scheduled.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "replacement": {
+                        "type": "string",
+                        "description": "Runtime version that functions and sites on this version are migrated to. Null when not scheduled.",
+                        "example": "node-26",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -161435,7 +162755,8 @@
                     "base",
                     "image",
                     "logo",
-                    "supports"
+                    "supports",
+                    "stage"
                 ],
                 "example": {
                     "$id": "python-3.8",
@@ -161445,7 +162766,13 @@
                     "base": "python:3.8-alpine",
                     "image": "appwrite\\\/runtime-for-python:3.8",
                     "logo": "python.png",
-                    "supports": "amd64"
+                    "supports": "amd64",
+                    "stage": "supported",
+                    "deprecatedAt": "2020-10-15T06:38:00.000+00:00",
+                    "frozenAt": "2020-10-15T06:38:00.000+00:00",
+                    "migratedAt": "2020-10-15T06:38:00.000+00:00",
+                    "removedAt": "2020-10-15T06:38:00.000+00:00",
+                    "replacement": "node-26"
                 }
             },
             "framework": {
@@ -162306,7 +163633,7 @@
                     },
                     "ldapEncryption": {
                         "type": "string",
-                        "description": "LDAP transport encryption: none, ldaps or starttls.",
+                        "description": "LDAP transport encryption: ldaps, starttls or the deprecated none, which sends passwords in plaintext.",
                         "example": "ldaps",
                         "default": "ldaps"
                     },
@@ -164736,6 +166063,19 @@
                             }
                         ],
                         "nullable": true
+                    },
+                    "code": {
+                        "type": "integer",
+                        "description": "Probe monitors: status code an HTTP target answered with, reply code an SMTP server sent, or response code a DNS resolver returned, when the alert opened. Null when the target sent none, and on alerts from before it was recorded.",
+                        "format": "int32",
+                        "example": 503,
+                        "nullable": true
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "description": "Probe monitors: when the failing check that opened the alert ran, in ISO 8601 format. Null on alerts from before it was recorded.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -164791,7 +166131,9 @@
                     "resourceId": "5e5ea5c16897e",
                     "notifications": 1,
                     "latency": 182,
-                    "result": "connect_refused"
+                    "result": "connect_refused",
+                    "code": 503,
+                    "checkedAt": "2020-10-15T06:38:00.000+00:00"
                 }
             },
             "escalationStep": {
@@ -171130,8 +172472,9 @@
                     },
                     "renewAt": {
                         "type": "string",
-                        "description": "Certificate auto-renewal date in ISO 8601 format.",
-                        "example": "datetime"
+                        "description": "Certificate auto-renewal date in ISO 8601 format. Empty when unknown.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "default": ""
                     },
                     "expireAt": {
                         "type": "string",
@@ -171211,7 +172554,7 @@
                     "deploymentVcsProviderBranch": "main",
                     "status": "verified",
                     "logs": "Verification of DNS records failed with DNS resolver 8.8.8.8. Domain stage.myapp.com does not have DNS record.",
-                    "renewAt": "datetime",
+                    "renewAt": "2020-10-15T06:38:00.000+00:00",
                     "expireAt": "2020-10-15T06:38:00.000+00:00",
                     "certificateStatus": "issued",
                     "records": {},
@@ -171832,7 +173175,7 @@
                     },
                     "_APP_DOMAIN_EMAIL": {
                         "type": "string",
-                        "description": "Appwrite-owned zone for function testing email addresses, delivered to {anything}@{functionId}-{projectId}.{zone}. Empty when inbound email is not configured.",
+                        "description": "Appwrite-owned zone for function email addresses: a function receives {anything}@{label}.{zone} once it has an SMTP rule for that label. Empty when inbound email is not configured.",
                         "example": "appwrite.email",
                         "default": ""
                     },
@@ -173826,6 +175169,139 @@
                         "example": 5,
                         "default": 0
                     },
+                    "analytics-visitors": {
+                        "type": "integer",
+                        "description": "Number of days of analytics visitor totals to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-pages": {
+                        "type": "integer",
+                        "description": "Number of days of analytics page breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-entry-pages": {
+                        "type": "integer",
+                        "description": "Number of days of analytics entry page breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-exit-pages": {
+                        "type": "integer",
+                        "description": "Number of days of analytics exit page breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-sources": {
+                        "type": "integer",
+                        "description": "Number of days of analytics referrer source breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-utm-sources": {
+                        "type": "integer",
+                        "description": "Number of days of analytics UTM source breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-utm-mediums": {
+                        "type": "integer",
+                        "description": "Number of days of analytics UTM medium breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-utm-campaigns": {
+                        "type": "integer",
+                        "description": "Number of days of analytics UTM campaign breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-countries": {
+                        "type": "integer",
+                        "description": "Number of days of analytics country breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-regions": {
+                        "type": "integer",
+                        "description": "Number of days of analytics region breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-cities": {
+                        "type": "integer",
+                        "description": "Number of days of analytics city breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-devices": {
+                        "type": "integer",
+                        "description": "Number of days of analytics device breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-browsers": {
+                        "type": "integer",
+                        "description": "Number of days of analytics browser breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-operating-systems": {
+                        "type": "integer",
+                        "description": "Number of days of analytics operating system breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-event-names": {
+                        "type": "integer",
+                        "description": "Number of days of analytics custom event breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-hostnames": {
+                        "type": "integer",
+                        "description": "Number of days of analytics hostname breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-channels": {
+                        "type": "integer",
+                        "description": "Number of days of analytics channel breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-utm-contents": {
+                        "type": "integer",
+                        "description": "Number of days of analytics UTM content breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
+                    "analytics-utm-terms": {
+                        "type": "integer",
+                        "description": "Number of days of analytics UTM term breakdowns to be imported.",
+                        "format": "int32",
+                        "example": 180,
+                        "default": 0
+                    },
                     "backup-policy": {
                         "type": "integer",
                         "description": "Number of backup policies to be migrated.",
@@ -173865,6 +175341,25 @@
                     "size",
                     "version",
                     "oauth2-provider",
+                    "analytics-visitors",
+                    "analytics-pages",
+                    "analytics-entry-pages",
+                    "analytics-exit-pages",
+                    "analytics-sources",
+                    "analytics-utm-sources",
+                    "analytics-utm-mediums",
+                    "analytics-utm-campaigns",
+                    "analytics-countries",
+                    "analytics-regions",
+                    "analytics-cities",
+                    "analytics-devices",
+                    "analytics-browsers",
+                    "analytics-operating-systems",
+                    "analytics-event-names",
+                    "analytics-hostnames",
+                    "analytics-channels",
+                    "analytics-utm-contents",
+                    "analytics-utm-terms",
                     "backup-policy"
                 ],
                 "example": {
@@ -173898,6 +175393,25 @@
                     "size": 30000,
                     "version": "1.4.0",
                     "oauth2-provider": 5,
+                    "analytics-visitors": 180,
+                    "analytics-pages": 180,
+                    "analytics-entry-pages": 180,
+                    "analytics-exit-pages": 180,
+                    "analytics-sources": 180,
+                    "analytics-utm-sources": 180,
+                    "analytics-utm-mediums": 180,
+                    "analytics-utm-campaigns": 180,
+                    "analytics-countries": 180,
+                    "analytics-regions": 180,
+                    "analytics-cities": 180,
+                    "analytics-devices": 180,
+                    "analytics-browsers": 180,
+                    "analytics-operating-systems": 180,
+                    "analytics-event-names": 180,
+                    "analytics-hostnames": 180,
+                    "analytics-channels": 180,
+                    "analytics-utm-contents": 180,
+                    "analytics-utm-terms": 180,
                     "backup-policy": 5
                 }
             },
@@ -175539,7 +177053,7 @@
                     },
                     "resourceType": {
                         "type": "string",
-                        "description": "Resource type (organization or project)",
+                        "description": "Resource type (organization, project or domain)",
                         "example": "organization",
                         "default": ""
                     },
@@ -175671,6 +177185,58 @@
                     "totalCycleDays": 30,
                     "currency": "USD",
                     "billingCycleEnd": "2024-02-01T00:00:00.000+00:00"
+                }
+            },
+            "domainAddonPrice": {
+                "description": "DomainAddonPrice",
+                "type": "object",
+                "properties": {
+                    "addonKey": {
+                        "type": "string",
+                        "description": "Addon key.",
+                        "example": "domainProtection",
+                        "default": ""
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Addon display name.",
+                        "example": "Domain Protection",
+                        "default": ""
+                    },
+                    "yearlyPrice": {
+                        "type": "number",
+                        "description": "Full yearly price of the addon, charged when the domain renews.",
+                        "format": "double",
+                        "example": 12,
+                        "default": 0
+                    },
+                    "proratedAmount": {
+                        "type": "number",
+                        "description": "What the addon costs now, for the time until the domain expires.",
+                        "format": "double",
+                        "example": 6.25,
+                        "default": 0
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Currency code.",
+                        "example": "USD",
+                        "default": "USD"
+                    }
+                },
+                "required": [
+                    "addonKey",
+                    "name",
+                    "yearlyPrice",
+                    "proratedAmount",
+                    "currency"
+                ],
+                "example": {
+                    "addonKey": "domainProtection",
+                    "name": "Domain Protection",
+                    "yearlyPrice": 12,
+                    "proratedAmount": 6.25,
+                    "currency": "USD"
                 }
             },
             "affiliateLink": {
@@ -176411,19 +177977,51 @@
                         "description": "End of the window read, in ISO 8601.",
                         "example": "2020-10-15T06:38:00.000+00:00",
                         "default": ""
+                    },
+                    "imported": {
+                        "type": "boolean",
+                        "description": "Whether imported history contributed to the metrics.",
+                        "example": false,
+                        "default": false
+                    },
+                    "importedExcluded": {
+                        "type": "boolean",
+                        "description": "Whether the window holds imported history that this read left out, because a filter, `goalId`, the `1h` interval or the breakdown dimension is one imported data cannot answer.",
+                        "example": false,
+                        "default": false
+                    },
+                    "summarized": {
+                        "type": "boolean",
+                        "description": "Whether days older than the raw event retention were read from the daily summaries.",
+                        "example": false,
+                        "default": false
+                    },
+                    "summarizedExcluded": {
+                        "type": "boolean",
+                        "description": "Whether the window holds days older than the raw event retention that this read left out, because a filter, `goalId`, the `1h` interval or the breakdown dimension is one the daily summaries cannot answer.",
+                        "example": false,
+                        "default": false
                     }
                 },
                 "required": [
                     "total",
                     "metrics",
                     "startAt",
-                    "endAt"
+                    "endAt",
+                    "imported",
+                    "importedExcluded",
+                    "summarized",
+                    "summarizedExcluded"
                 ],
                 "example": {
                     "total": 30,
                     "metrics": [],
                     "startAt": "2020-10-15T06:38:00.000+00:00",
-                    "endAt": "2020-10-15T06:38:00.000+00:00"
+                    "endAt": "2020-10-15T06:38:00.000+00:00",
+                    "imported": false,
+                    "importedExcluded": false,
+                    "summarized": false,
+                    "summarizedExcluded": false
                 }
             },
             "aiProvider": {
@@ -176922,6 +178520,13 @@
                         "example": 0.8,
                         "default": 0
                     },
+                    "cost": {
+                        "type": "number",
+                        "description": "What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.",
+                        "format": "double",
+                        "example": 0.000412,
+                        "nullable": true
+                    },
                     "apiKeyId": {
                         "type": "string",
                         "description": "ID of the API key the generation was created with. Empty when it was created without one.",
@@ -177142,6 +178747,7 @@
                     "error": "",
                     "async": false,
                     "duration": 0.8,
+                    "cost": 0.000412,
                     "apiKeyId": "5e5ea5c16897e",
                     "guardrailIds": [
                         "support-emails"
@@ -177255,6 +178861,13 @@
                         "example": 0.8,
                         "default": 0
                     },
+                    "cost": {
+                        "type": "number",
+                        "description": "What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.",
+                        "format": "double",
+                        "example": 0.000412,
+                        "nullable": true
+                    },
                     "apiKeyId": {
                         "type": "string",
                         "description": "ID of the API key the generation was created with. Empty when it was created without one.",
@@ -177365,6 +178978,7 @@
                     "error": "",
                     "async": false,
                     "duration": 0.8,
+                    "cost": 0.000412,
                     "apiKeyId": "5e5ea5c16897e",
                     "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
@@ -177464,6 +179078,13 @@
                         "format": "double",
                         "example": 0.8,
                         "default": 0
+                    },
+                    "cost": {
+                        "type": "number",
+                        "description": "What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.",
+                        "format": "double",
+                        "example": 0.000412,
+                        "nullable": true
                     },
                     "apiKeyId": {
                         "type": "string",
@@ -177612,6 +179233,7 @@
                     "error": "",
                     "async": false,
                     "duration": 0.8,
+                    "cost": 0.000412,
                     "apiKeyId": "5e5ea5c16897e",
                     "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
@@ -177714,6 +179336,13 @@
                         "format": "double",
                         "example": 0.8,
                         "default": 0
+                    },
+                    "cost": {
+                        "type": "number",
+                        "description": "What the generation costs the project, in USD, by the price of its model when it was created. Counts every call it made, and a failed or canceled generation the model was paid for. Null for a model of a project's own provider, which bills the project itself, while an `async` generation is processing, and when nothing was billed.",
+                        "format": "double",
+                        "example": 0.000412,
+                        "nullable": true
                     },
                     "apiKeyId": {
                         "type": "string",
@@ -177835,6 +179464,7 @@
                     "error": "",
                     "async": false,
                     "duration": 0.8,
+                    "cost": 0.000412,
                     "apiKeyId": "5e5ea5c16897e",
                     "guardrailIds": [],
                     "bucketId": "5e5ea5c16897e",
@@ -179245,6 +180875,21 @@
                         "example": 25,
                         "default": 0
                     },
+                    "currency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency of `price` and the plan's other amounts: the organization's billing currency for an organization's plan, USD otherwise.",
+                        "example": "USD",
+                        "default": "USD"
+                    },
+                    "prices": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Plan price by ISO 4217 currency. The plan is not offered in a currency missing from it.",
+                        "example": {
+                            "USD": 25
+                        },
+                        "default": {}
+                    },
                     "trial": {
                         "type": "integer",
                         "description": "Trial days",
@@ -179820,6 +181465,12 @@
                         "example": true,
                         "default": true
                     },
+                    "functionsAllowEmail": {
+                        "type": "boolean",
+                        "description": "Does the plan allow inbound email (SMTP) function triggers.",
+                        "example": true,
+                        "default": false
+                    },
                     "databasesAllowEncrypt": {
                         "type": "boolean",
                         "description": "Does the plan support encrypted string attributes or not.",
@@ -179905,6 +181556,8 @@
                     "desc",
                     "order",
                     "price",
+                    "currency",
+                    "prices",
                     "trial",
                     "bandwidth",
                     "storage",
@@ -179973,6 +181626,7 @@
                     "buildSize",
                     "functionsIntervalMinimum",
                     "functionsAllowCron",
+                    "functionsAllowEmail",
                     "databasesAllowEncrypt",
                     "group",
                     "databaseComputeCredit"
@@ -179983,6 +181637,10 @@
                     "desc": "Hobby plan",
                     "order": 0,
                     "price": 25,
+                    "currency": "USD",
+                    "prices": {
+                        "USD": 25
+                    },
                     "trial": 14,
                     "bandwidth": 25,
                     "storage": 25,
@@ -180074,6 +181732,7 @@
                     "buildSize": 2000,
                     "functionsIntervalMinimum": 60,
                     "functionsAllowCron": true,
+                    "functionsAllowEmail": true,
                     "databasesAllowEncrypt": false,
                     "limits": null,
                     "group": "pro",
@@ -180364,9 +182023,9 @@
                     },
                     "maxSqlApiAllowedStatements": {
                         "type": "integer",
-                        "description": "Maximum number of SQL statement types that can be permitted through the SQL API.",
+                        "description": "Maximum number of entries an execution API allow-list can hold: SQL statement types for MySQL and PostgreSQL databases, command names for MongoDB databases.",
                         "format": "int32",
-                        "example": 10,
+                        "example": 15,
                         "default": 0,
                         "nullable": true
                     },
@@ -180429,7 +182088,7 @@
                     "maxSqlApiMaxRows": 1000000,
                     "maxSqlApiMaxBytes": 104857600,
                     "maxSqlApiTimeoutSeconds": 300,
-                    "maxSqlApiAllowedStatements": 10,
+                    "maxSqlApiAllowedStatements": 15,
                     "allowedSqlStatements": [
                         "select",
                         "insert",
@@ -180454,6 +182113,12 @@
                     "baa": {
                         "type": "boolean",
                         "description": "Whether the plan supports BAA (Business Associate Agreement) addon",
+                        "example": true,
+                        "default": false
+                    },
+                    "soc2": {
+                        "type": "boolean",
+                        "description": "Whether the plan supports the SOC 2 addon",
                         "example": true,
                         "default": false
                     },
@@ -180492,25 +182157,35 @@
                         "description": "Whether the plan supports the LDAP addon (project-level)",
                         "example": true,
                         "default": false
+                    },
+                    "domainProtection": {
+                        "type": "boolean",
+                        "description": "Whether the plan supports the Domain Protection addon (domain-level)",
+                        "example": true,
+                        "default": false
                     }
                 },
                 "required": [
                     "baa",
+                    "soc2",
                     "premiumGeoDB",
                     "premiumGeoDBOrg",
                     "sso",
                     "ssoOrg",
                     "backup_recovery",
-                    "ldap"
+                    "ldap",
+                    "domainProtection"
                 ],
                 "example": {
                     "baa": true,
+                    "soc2": true,
                     "premiumGeoDB": true,
                     "premiumGeoDBOrg": true,
                     "sso": true,
                     "ssoOrg": true,
                     "backup_recovery": true,
-                    "ldap": true
+                    "ldap": true,
+                    "domainProtection": true
                 }
             },
             "block": {
@@ -180956,6 +182631,12 @@
                         "description": "Status of the credit. Can be one of `disabled`, `active` or `expired`.",
                         "example": "disabled",
                         "default": ""
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency of the credit amounts",
+                        "example": "USD",
+                        "default": "USD"
                     }
                 },
                 "required": [
@@ -180969,7 +182650,8 @@
                     "credits",
                     "total",
                     "expiration",
-                    "status"
+                    "status",
+                    "currency"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -180984,7 +182666,8 @@
                     "credits": 50,
                     "total": 50,
                     "expiration": "2020-10-15T06:38:00.000+00:00",
-                    "status": "disabled"
+                    "status": "disabled",
+                    "currency": "USD"
                 }
             },
             "creditAvailable": {
@@ -181500,25 +183183,20 @@
                     },
                     "sqlApiEnabled": {
                         "type": "boolean",
-                        "description": "Whether the SQL API sidecar is enabled for this database.",
+                        "description": "Whether the execution API sidecar is enabled for this database. Executions run SQL statements on MySQL and PostgreSQL databases and commands on MongoDB databases.",
                         "example": true,
                         "default": true
                     },
                     "sqlApiAllowedStatements": {
                         "type": "array",
-                        "description": "Statement types accepted by the SQL API. Defaults to read\/write DML only; DDL\/DCL types (CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE) are opt-in per database. Allowed values: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE.",
+                        "description": "Statement types accepted by the execution API, always populated with the database's effective list. The default is engine dependent: for MySQL and PostgreSQL databases these are SQL statement types, defaulting to SELECT, INSERT, UPDATE, DELETE, with CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE opt-in. For MongoDB databases these are case-sensitive command names, defaulting to find, aggregate, count, distinct, insert, update, delete, with listCollections, listIndexes, findAndModify and the schema commands create, createIndexes, collMod, drop, dropIndexes opt-in. An empty list allows no statements.",
                         "items": {
                             "type": "string"
                         },
                         "example": [
                             "SELECT"
                         ],
-                        "default": [
-                            "SELECT",
-                            "INSERT",
-                            "UPDATE",
-                            "DELETE"
-                        ]
+                        "default": []
                     },
                     "sqlApiMaxRows": {
                         "type": "integer",
@@ -182103,7 +183781,7 @@
                     },
                     "lock": {
                         "type": "boolean",
-                        "description": "Whether this record is locked (read-only).",
+                        "description": "Whether this record is read-only. Only apex NS records naming an Appwrite nameserver are, as they follow the domain nameservers.",
                         "example": false,
                         "default": false
                     },
@@ -182126,6 +183804,29 @@
                         "description": "Comment for the DNS record.",
                         "example": "Mail server record",
                         "default": ""
+                    },
+                    "review": {
+                        "description": "Why a record copied during a transfer needs the owner. `provider`: it only works while the previous DNS provider serves the domain. `missing`: records may be missing at this name. Null when there is nothing to check.",
+                        "example": "provider",
+                        "title": "DNSRecordReview",
+                        "type": "string",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "provider"
+                                ],
+                                "title": "provider"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "missing"
+                                ],
+                                "title": "missing"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -182154,7 +183855,8 @@
                     "lock": false,
                     "weight": 10,
                     "port": 443,
-                    "comment": "Mail server record"
+                    "comment": "Mail server record",
+                    "review": "provider"
                 }
             },
             "ssoDomain": {
@@ -182628,6 +184330,50 @@
                         ],
                         "nullable": true
                     },
+                    "delegation": {
+                        "description": "Who serves the DNS of a transferred domain. `external`: the current provider, by choice. `pending`: switches to Appwrite when the transfer completes. `review`: on hold until the owner has checked the DNS records. `switched`: Appwrite. `failed`: the registrar refused the switch. Null when the domain was not transferred in.",
+                        "example": "pending",
+                        "title": "DomainDelegation",
+                        "type": "string",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "external"
+                                ],
+                                "title": "external"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "pending"
+                                ],
+                                "title": "pending"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "review"
+                                ],
+                                "title": "review"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "switched"
+                                ],
+                                "title": "switched"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "failed"
+                                ],
+                                "title": "failed"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "registrantVerificationEmail": {
                         "type": "string",
                         "description": "Registrant email address that still has to be confirmed. Null when no verification is pending.",
@@ -182638,6 +184384,43 @@
                         "type": "string",
                         "description": "Date by which the registrant must confirm their email address, in ISO 8601 format. The domain can be suspended once it passes. Null when no verification is pending.",
                         "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "dnssec": {
+                        "description": "DNSSEC status. Signatures are checked while it is active. Null when DNSSEC is off.",
+                        "example": "active",
+                        "title": "DomainDnssecStatus",
+                        "type": "string",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "enabling"
+                                ],
+                                "title": "enabling"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "submitted"
+                                ],
+                                "title": "submitted"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "active"
+                                ],
+                                "title": "active"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "disabling"
+                                ],
+                                "title": "disabling"
+                            }
+                        ],
                         "nullable": true
                     },
                     "teamId": {
@@ -182681,8 +184464,10 @@
                     "autoRenewal": true,
                     "renewalPrice": 2599,
                     "transferStatus": "pending_registry",
+                    "delegation": "pending",
                     "registrantVerificationEmail": "owner@example.com",
                     "registrantVerificationDeadline": "2020-10-15T06:38:00.000+00:00",
+                    "dnssec": "active",
                     "teamId": "5e5ea5c16897e",
                     "dnsRecords": []
                 }
@@ -183216,6 +185001,37 @@
                         "description": "Trial end date",
                         "example": "2020-10-15T06:38:00.000+00:00",
                         "nullable": true
+                    },
+                    "recurringCharge": {
+                        "type": "number",
+                        "description": "Plan fee charged every recurring interval",
+                        "format": "double",
+                        "example": 25,
+                        "default": 0
+                    },
+                    "recurringInterval": {
+                        "type": "string",
+                        "description": "Period the plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise",
+                        "example": "P1Y",
+                        "default": ""
+                    },
+                    "termStartDate": {
+                        "type": "string",
+                        "description": "Start date of the annual term the plan fee pays for. Null on a plan paid every cycle.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "termEndDate": {
+                        "type": "string",
+                        "description": "End date of the annual term the plan fee pays for. Null on a plan paid every cycle.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency of every amount",
+                        "example": "USD",
+                        "default": "USD"
                     }
                 },
                 "required": [
@@ -183224,7 +185040,10 @@
                     "credits",
                     "items",
                     "discounts",
-                    "trialDays"
+                    "trialDays",
+                    "recurringCharge",
+                    "recurringInterval",
+                    "currency"
                 ],
                 "example": {
                     "amount": 50,
@@ -183234,7 +185053,12 @@
                     "items": [],
                     "discounts": [],
                     "trialDays": 14,
-                    "trialEndDate": "2020-10-15T06:38:00.000+00:00"
+                    "trialEndDate": "2020-10-15T06:38:00.000+00:00",
+                    "recurringCharge": 25,
+                    "recurringInterval": "P1Y",
+                    "termStartDate": "2020-10-15T06:38:00.000+00:00",
+                    "termEndDate": "2020-10-15T06:38:00.000+00:00",
+                    "currency": "USD"
                 }
             },
             "estimationDeleteOrganization": {
@@ -183401,6 +185225,37 @@
                         "example": "2020-10-15T06:38:00.000+00:00",
                         "nullable": true
                     },
+                    "recurringCharge": {
+                        "type": "number",
+                        "description": "Plan fee charged every recurring interval",
+                        "format": "double",
+                        "example": 25,
+                        "default": 0
+                    },
+                    "recurringInterval": {
+                        "type": "string",
+                        "description": "Period the plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise",
+                        "example": "P1Y",
+                        "default": ""
+                    },
+                    "termStartDate": {
+                        "type": "string",
+                        "description": "Start date of the annual term the plan fee pays for. Null on a plan paid every cycle.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "termEndDate": {
+                        "type": "string",
+                        "description": "End date of the annual term the plan fee pays for. Null on a plan paid every cycle.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency of every amount",
+                        "example": "USD",
+                        "default": "USD"
+                    },
                     "organizationCredits": {
                         "type": "number",
                         "description": "Organization's existing credits",
@@ -183416,6 +185271,9 @@
                     "items",
                     "discounts",
                     "trialDays",
+                    "recurringCharge",
+                    "recurringInterval",
+                    "currency",
                     "organizationCredits"
                 ],
                 "example": {
@@ -183427,6 +185285,11 @@
                     "discounts": [],
                     "trialDays": 14,
                     "trialEndDate": "2020-10-15T06:38:00.000+00:00",
+                    "recurringCharge": 25,
+                    "recurringInterval": "P1Y",
+                    "termStartDate": "2020-10-15T06:38:00.000+00:00",
+                    "termEndDate": "2020-10-15T06:38:00.000+00:00",
+                    "currency": "USD",
                     "organizationCredits": 0
                 }
             },
@@ -184620,6 +186483,12 @@
                             }
                         ]
                     },
+                    "billingCurrency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency the organization is billed in.",
+                        "example": "USD",
+                        "default": "USD"
+                    },
                     "billingEmail": {
                         "type": "string",
                         "description": "Billing email set for the organization.",
@@ -184641,6 +186510,18 @@
                     "billingNextInvoiceDate": {
                         "type": "string",
                         "description": "Next invoice cycle start date.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "billingTermStartDate": {
+                        "type": "string",
+                        "description": "Start date of the term the plan fee was paid for. Null on a plan paid every cycle.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "billingTermEndDate": {
+                        "type": "string",
+                        "description": "End date of the term the plan fee was paid for, when it renews or the organization moves to its scheduled plan. Null on a plan paid every cycle.",
                         "example": "2020-10-15T06:38:00.000+00:00",
                         "nullable": true
                     },
@@ -184768,6 +186649,13 @@
                         "example": false,
                         "default": false
                     },
+                    "ssoDuration": {
+                        "type": "integer",
+                        "description": "How long a single sign-on session reaches the organization, in seconds, before the member has to sign in through single sign-on again. Applies while `ssoRequired` is true.",
+                        "format": "int32",
+                        "example": 86400,
+                        "default": 86400
+                    },
                     "platform": {
                         "type": "string",
                         "description": "Product with which the organization is associated (appwrite or imagine)",
@@ -184782,6 +186670,12 @@
                         },
                         "example": [],
                         "default": []
+                    },
+                    "domainClaim": {
+                        "type": "string",
+                        "description": "TXT record value that, at `_appwrite.<domain>`, lets the organization claim a domain another organization holds.",
+                        "example": "domain:5e5ea5c16897e:1",
+                        "default": ""
                     }
                 },
                 "required": [
@@ -184798,12 +186692,15 @@
                     "billingPlan",
                     "billingPlanId",
                     "billingPlanDetails",
+                    "billingCurrency",
                     "billingEmail",
                     "status",
                     "markedForDeletion",
                     "ssoRequired",
+                    "ssoDuration",
                     "platform",
-                    "projects"
+                    "projects",
+                    "domainClaim"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -184831,10 +186728,13 @@
                     "billingPlan": "tier-1",
                     "billingPlanId": "tier-1",
                     "billingPlanDetails": null,
+                    "billingCurrency": "USD",
                     "billingEmail": "billing@org.example",
                     "billingStartDate": "2020-10-15T06:38:00.000+00:00",
                     "billingCurrentInvoiceDate": "2020-10-15T06:38:00.000+00:00",
                     "billingNextInvoiceDate": "2020-10-15T06:38:00.000+00:00",
+                    "billingTermStartDate": "2020-10-15T06:38:00.000+00:00",
+                    "billingTermEndDate": "2020-10-15T06:38:00.000+00:00",
                     "billingTrialStartDate": "2020-10-15T06:38:00.000+00:00",
                     "billingTrialDays": 14,
                     "billingAggregationId": "adbc3de4rddfsd",
@@ -184855,8 +186755,10 @@
                     "billingTaxId": "",
                     "markedForDeletion": "",
                     "ssoRequired": false,
+                    "ssoDuration": 86400,
                     "platform": "imagine",
-                    "projects": ""
+                    "projects": "",
+                    "domainClaim": "domain:5e5ea5c16897e:1"
                 }
             },
             "payment": {
@@ -185282,6 +187184,31 @@
                         "example": "2025-12-01T00:00:00.000Z",
                         "default": ""
                     },
+                    "recurringCharge": {
+                        "type": "number",
+                        "description": "Target plan fee charged every recurring interval",
+                        "format": "double",
+                        "example": 25,
+                        "default": 0
+                    },
+                    "recurringInterval": {
+                        "type": "string",
+                        "description": "Period the target plan fee covers, as an ISO 8601 duration: P1Y on an annual plan, the billing cycle otherwise",
+                        "example": "P1Y",
+                        "default": ""
+                    },
+                    "termStartDate": {
+                        "type": "string",
+                        "description": "Start date of the annual term the change starts. Null when the target plan is not annual.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
+                    "termEndDate": {
+                        "type": "string",
+                        "description": "End date of the annual term the change starts. Null when the target plan is not annual.",
+                        "example": "2020-10-15T06:38:00.000+00:00",
+                        "nullable": true
+                    },
                     "items": {
                         "type": "array",
                         "description": "Line items breakdown",
@@ -185323,6 +187250,8 @@
                     "discount",
                     "amount",
                     "nextInvoiceDate",
+                    "recurringCharge",
+                    "recurringInterval",
                     "items",
                     "discounts"
                 ],
@@ -185334,6 +187263,10 @@
                     "discount": 0,
                     "amount": 20,
                     "nextInvoiceDate": "2025-12-01T00:00:00.000Z",
+                    "recurringCharge": 25,
+                    "recurringInterval": "P1Y",
+                    "termStartDate": "2020-10-15T06:38:00.000+00:00",
+                    "termEndDate": "2020-10-15T06:38:00.000+00:00",
                     "items": [
                         {
                             "label": "Free plan",
@@ -186735,21 +188668,27 @@
                     },
                     "price": {
                         "type": "number",
-                        "description": "Monthly price of the specification in USD.",
+                        "description": "Monthly price of the specification, in `currency`.",
                         "format": "double",
                         "example": 20,
                         "default": 0
                     },
+                    "currency": {
+                        "type": "string",
+                        "description": "ISO 4217 currency of the price and the overage rates.",
+                        "example": "USD",
+                        "default": "USD"
+                    },
                     "storageOverageRate": {
                         "type": "number",
-                        "description": "Price per GB of storage above the included amount, per month, in USD.",
+                        "description": "Price per GB of storage above the included amount, per month, in `currency`.",
                         "format": "double",
                         "example": 0.125,
                         "default": 0
                     },
                     "bandwidthOverageRate": {
                         "type": "number",
-                        "description": "Price per GB of bandwidth above the included amount, per month, in USD.",
+                        "description": "Price per GB of bandwidth above the included amount, per month, in `currency`.",
                         "format": "double",
                         "example": 0.08,
                         "default": 0
@@ -186814,6 +188753,7 @@
                     "slug",
                     "name",
                     "price",
+                    "currency",
                     "storageOverageRate",
                     "bandwidthOverageRate",
                     "replicaRate",
@@ -186829,6 +188769,7 @@
                     "slug": "s-2vcpu-2gb",
                     "name": "Standard",
                     "price": 20,
+                    "currency": "USD",
                     "storageOverageRate": 0.125,
                     "bandwidthOverageRate": 0.08,
                     "replicaRate": 1,
