@@ -6491,8 +6491,8 @@ export class Messaging {
      * @param {number} params.port - The default SMTP server port.
      * @param {string} params.username - Authentication username.
      * @param {string} params.password - Authentication password.
-     * @param {SmtpEncryption} params.encryption - Encryption type. Can be omitted, 'ssl', or 'tls'
-     * @param {boolean} params.autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} params.encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, autoTLS decides.
+     * @param {boolean} params.autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} params.mailer - The value to use for the X-Mailer header.
      * @param {string} params.fromName - Sender Name.
      * @param {string} params.fromEmail - Sender email address.
@@ -6528,8 +6528,8 @@ export class Messaging {
      * @param {number} port - The default SMTP server port.
      * @param {string} username - Authentication username.
      * @param {string} password - Authentication password.
-     * @param {SmtpEncryption} encryption - Encryption type. Can be omitted, 'ssl', or 'tls'
-     * @param {boolean} autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, autoTLS decides.
+     * @param {boolean} autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} mailer - The value to use for the X-Mailer header.
      * @param {string} fromName - Sender Name.
      * @param {string} fromEmail - Sender email address.
@@ -6757,8 +6757,8 @@ export class Messaging {
      * @param {number} params.port - The default SMTP server port.
      * @param {string} params.username - Authentication username.
      * @param {string} params.password - Authentication password.
-     * @param {SmtpEncryption} params.encryption - Encryption type. Can be omitted, 'ssl', or 'tls'
-     * @param {boolean} params.autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} params.encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, autoTLS decides.
+     * @param {boolean} params.autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} params.mailer - The value to use for the X-Mailer header.
      * @param {string} params.fromName - Sender Name.
      * @param {string} params.fromEmail - Sender email address.
@@ -6793,8 +6793,8 @@ export class Messaging {
      * @param {number} port - The default SMTP server port.
      * @param {string} username - Authentication username.
      * @param {string} password - Authentication password.
-     * @param {SmtpEncryption} encryption - Encryption type. Can be omitted, 'ssl', or 'tls'
-     * @param {boolean} autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, autoTLS decides.
+     * @param {boolean} autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} mailer - The value to use for the X-Mailer header.
      * @param {string} fromName - Sender Name.
      * @param {string} fromEmail - Sender email address.
@@ -7022,8 +7022,8 @@ export class Messaging {
      * @param {number | null} params.port - SMTP port.
      * @param {string} params.username - Authentication username.
      * @param {string} params.password - Authentication password.
-     * @param {SmtpEncryption} params.encryption - Encryption type. Can be 'ssl' or 'tls'
-     * @param {boolean | null} params.autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} params.encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, the current setting is kept.
+     * @param {boolean | null} params.autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} params.mailer - The value to use for the X-Mailer header.
      * @param {string} params.fromName - Sender Name.
      * @param {string} params.fromEmail - Sender email address.
@@ -7059,8 +7059,8 @@ export class Messaging {
      * @param {number | null} port - SMTP port.
      * @param {string} username - Authentication username.
      * @param {string} password - Authentication password.
-     * @param {SmtpEncryption} encryption - Encryption type. Can be 'ssl' or 'tls'
-     * @param {boolean | null} autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, the current setting is kept.
+     * @param {boolean | null} autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} mailer - The value to use for the X-Mailer header.
      * @param {string} fromName - Sender Name.
      * @param {string} fromEmail - Sender email address.
@@ -7282,8 +7282,8 @@ export class Messaging {
      * @param {number | null} params.port - SMTP port.
      * @param {string} params.username - Authentication username.
      * @param {string} params.password - Authentication password.
-     * @param {SmtpEncryption} params.encryption - Encryption type. Can be 'ssl' or 'tls'
-     * @param {boolean | null} params.autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} params.encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, the current setting is kept.
+     * @param {boolean | null} params.autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} params.mailer - The value to use for the X-Mailer header.
      * @param {string} params.fromName - Sender Name.
      * @param {string} params.fromEmail - Sender email address.
@@ -7318,8 +7318,8 @@ export class Messaging {
      * @param {number | null} port - SMTP port.
      * @param {string} username - Authentication username.
      * @param {string} password - Authentication password.
-     * @param {SmtpEncryption} encryption - Encryption type. Can be 'ssl' or 'tls'
-     * @param {boolean | null} autoTLS - Enable SMTP AutoTLS feature.
+     * @param {SmtpEncryption} encryption - Encryption type. `tls` requires STARTTLS, `ssl` uses implicit TLS, and `none` sends mail and credentials in plaintext without STARTTLS. When omitted, the current setting is kept.
+     * @param {boolean | null} autoTLS - Used when no encryption type is set. When true, upgrade with STARTTLS if the server offers it, and refuse authentication if it does not. When false, send mail and credentials in plaintext.
      * @param {string} mailer - The value to use for the X-Mailer header.
      * @param {string} fromName - Sender Name.
      * @param {string} fromEmail - Sender email address.

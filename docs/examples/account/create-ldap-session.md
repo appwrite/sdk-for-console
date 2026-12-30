@@ -9,7 +9,7 @@ const account = new Account(client);
 
 const result = await account.createLDAPSession({
     username: '<USERNAME>',
-    password: 'password',
+    password: '<PASSWORD>',
     duration: 60, // optional
 });
 

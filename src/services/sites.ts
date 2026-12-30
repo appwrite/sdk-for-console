@@ -807,6 +807,106 @@ export class Sites {
     }
 
     /**
+     * Get a list of all build runtimes that are currently active for sites on your instance, with each version's lifecycle stage.
+     *
+     * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.RuntimeList>}
+     */
+    listRuntimes(params?: {
+        total?: boolean;
+        queries?: string[];
+    }): Promise<Models.RuntimeList>;
+    /**
+     * Get a list of all build runtimes that are currently active for sites on your instance, with each version's lifecycle stage.
+     *
+     * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.RuntimeList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    listRuntimes(
+        total?: boolean,
+        queries?: string[],
+    ): Promise<Models.RuntimeList>;
+    listRuntimes(
+        paramsOrFirst?: { total?: boolean; queries?: string[] } | boolean,
+        ...rest: [string[]?]
+    ): Promise<Models.RuntimeList> {
+        let params: { total?: boolean; queries?: string[] };
+
+        if (
+            (typeof paramsOrFirst === 'undefined' && rest.length === 0) ||
+            (paramsOrFirst &&
+                typeof paramsOrFirst === 'object' &&
+                !Array.isArray(paramsOrFirst))
+        ) {
+            params = (paramsOrFirst || {}) as {
+                total?: boolean;
+                queries?: string[];
+            };
+        } else {
+            params = {
+                total: paramsOrFirst as boolean,
+                queries: rest[0] as string[],
+            };
+        }
+
+        const total = params.total;
+        const queries = params.queries;
+
+        const apiPath = '/sites/runtimes';
+        const apiPayload: Payload = {};
+        if (typeof total !== 'undefined') {
+            apiPayload['total'] = total;
+        }
+        if (typeof queries !== 'undefined') {
+            apiPayload['queries'] = queries;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('get', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'runtimeList',
+            models: {
+                runtimeList: {
+                    defaults: {
+                        total: 0,
+                        runtimes: [],
+                    },
+                    properties: {
+                        runtimes: {
+                            items: 'runtime',
+                        },
+                    },
+                },
+                runtime: {
+                    defaults: {
+                        $id: '',
+                        key: '',
+                        name: '',
+                        version: '',
+                        base: '',
+                        image: '',
+                        logo: '',
+                        supports: [],
+                        stage: 'supported',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
      * List allowed site specifications for this instance.
      *
      * @param {string} params.type - Specification type to list. Can be one of: runtimes, builds. Defaults to runtimes.

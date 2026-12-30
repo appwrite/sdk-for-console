@@ -6295,6 +6295,7 @@ export class Account {
                         total: 0,
                         expiration: '',
                         status: '',
+                        currency: 'USD',
                     },
                 },
             },

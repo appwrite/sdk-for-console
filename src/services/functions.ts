@@ -212,6 +212,7 @@ export class Functions {
      * @param {boolean} params.providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} params.framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
      * @param {string[]} params.guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
+     * @param {boolean} params.emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      */
@@ -245,6 +246,7 @@ export class Functions {
         providerStatuses?: boolean;
         framework?: string;
         guardrailIds?: string[];
+        emailEnabled?: boolean;
     }): Promise<Models.Function>;
     /**
      * Create a new function. You can pass a list of [permissions](https://appwrite.io/docs/permissions) to allow different project users or team with access to execute the function using the client API.
@@ -278,6 +280,7 @@ export class Functions {
      * @param {boolean} providerStatuses - Report the build status on each commit for the repo linked to the function. Ignored in silent mode.
      * @param {string} framework - Web framework the function runs, such as `express`. The function's code is then an app of that framework, listening on the `PORT` environment variable. Leave empty for a function written for the Appwrite runtime.
      * @param {string[]} guardrailIds - IDs of the AI guardrails that check what this function sends to a model and what it gets back, in the order they run. Each has to be a guardrail of the project. Maximum of 10 guardrails are allowed.
+     * @param {boolean} emailEnabled - Enable inbound email triggering for this function. When false, SMTP recipients are rejected. Opt-in; default is off.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Function>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -312,6 +315,7 @@ export class Functions {
         providerStatuses?: boolean,
         framework?: string,
         guardrailIds?: string[],
+        emailEnabled?: boolean,
     ): Promise<Models.Function>;
     create(
         paramsOrFirst:
@@ -345,6 +349,7 @@ export class Functions {
                   providerStatuses?: boolean;
                   framework?: string;
                   guardrailIds?: string[];
+                  emailEnabled?: boolean;
               }
             | string,
         ...rest: [
@@ -376,6 +381,7 @@ export class Functions {
             boolean?,
             string?,
             string[]?,
+            boolean?,
         ]
     ): Promise<Models.Function> {
         let params: {
@@ -408,6 +414,7 @@ export class Functions {
             providerStatuses?: boolean;
             framework?: string;
             guardrailIds?: string[];
+            emailEnabled?: boolean;
         };
 
         if (
@@ -445,6 +452,7 @@ export class Functions {
                 providerStatuses?: boolean;
                 framework?: string;
                 guardrailIds?: string[];
+                emailEnabled?: boolean;
             };
         } else {
             params = {
@@ -477,6 +485,7 @@ export class Functions {
                 providerStatuses: rest[25] as boolean,
                 framework: rest[26] as string,
                 guardrailIds: rest[27] as string[],
+                emailEnabled: rest[28] as boolean,
             };
         }
 
@@ -509,6 +518,7 @@ export class Functions {
         const providerStatuses = params.providerStatuses;
         const framework = params.framework;
         const guardrailIds = params.guardrailIds;
+        const emailEnabled = params.emailEnabled;
 
         if (typeof functionId === 'undefined') {
             throw new AppwriteException(
@@ -611,6 +621,9 @@ export class Functions {
         }
         if (typeof guardrailIds !== 'undefined') {
             apiPayload['guardrailIds'] = guardrailIds;
+        }
+        if (typeof emailEnabled !== 'undefined') {
+            apiPayload['emailEnabled'] = emailEnabled;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -791,7 +804,7 @@ export class Functions {
      * Get a list of all runtimes that are currently active on your instance.
      *
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
-     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports
+     * @param {string[]} params.queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage
      * @throws {AppwriteException}
      * @returns {Promise<Models.RuntimeList>}
      */
@@ -803,7 +816,7 @@ export class Functions {
      * Get a list of all runtimes that are currently active on your instance.
      *
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
-     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports
+     * @param {string[]} queries - Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, version, base, image, logo, supports, stage
      * @throws {AppwriteException}
      * @returns {Promise<Models.RuntimeList>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -878,6 +891,7 @@ export class Functions {
                         image: '',
                         logo: '',
                         supports: [],
+                        stage: 'supported',
                     },
                 },
             },

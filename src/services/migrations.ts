@@ -11,6 +11,7 @@ import { AppwriteMigrationResource } from '../enums/appwrite-migration-resource'
 import { OnDuplicate } from '../enums/on-duplicate';
 import { FirebaseMigrationResource } from '../enums/firebase-migration-resource';
 import { NHostMigrationResource } from '../enums/n-host-migration-resource';
+import { PlausibleMigrationResource } from '../enums/plausible-migration-resource';
 import { SupabaseMigrationResource } from '../enums/supabase-migration-resource';
 export class Migrations {
     client: Client;
@@ -465,6 +466,25 @@ export class Migrations {
                         size: 0,
                         version: '',
                         'oauth2-provider': 0,
+                        'analytics-visitors': 0,
+                        'analytics-pages': 0,
+                        'analytics-entry-pages': 0,
+                        'analytics-exit-pages': 0,
+                        'analytics-sources': 0,
+                        'analytics-utm-sources': 0,
+                        'analytics-utm-mediums': 0,
+                        'analytics-utm-campaigns': 0,
+                        'analytics-countries': 0,
+                        'analytics-regions': 0,
+                        'analytics-cities': 0,
+                        'analytics-devices': 0,
+                        'analytics-browsers': 0,
+                        'analytics-operating-systems': 0,
+                        'analytics-event-names': 0,
+                        'analytics-hostnames': 0,
+                        'analytics-channels': 0,
+                        'analytics-utm-contents': 0,
+                        'analytics-utm-terms': 0,
                         'backup-policy': 0,
                     },
                 },
@@ -1113,6 +1133,25 @@ export class Migrations {
                         size: 0,
                         version: '',
                         'oauth2-provider': 0,
+                        'analytics-visitors': 0,
+                        'analytics-pages': 0,
+                        'analytics-entry-pages': 0,
+                        'analytics-exit-pages': 0,
+                        'analytics-sources': 0,
+                        'analytics-utm-sources': 0,
+                        'analytics-utm-mediums': 0,
+                        'analytics-utm-campaigns': 0,
+                        'analytics-countries': 0,
+                        'analytics-regions': 0,
+                        'analytics-cities': 0,
+                        'analytics-devices': 0,
+                        'analytics-browsers': 0,
+                        'analytics-operating-systems': 0,
+                        'analytics-event-names': 0,
+                        'analytics-hostnames': 0,
+                        'analytics-channels': 0,
+                        'analytics-utm-contents': 0,
+                        'analytics-utm-terms': 0,
                         'backup-policy': 0,
                     },
                 },
@@ -1917,6 +1956,430 @@ export class Migrations {
                         size: 0,
                         version: '',
                         'oauth2-provider': 0,
+                        'analytics-visitors': 0,
+                        'analytics-pages': 0,
+                        'analytics-entry-pages': 0,
+                        'analytics-exit-pages': 0,
+                        'analytics-sources': 0,
+                        'analytics-utm-sources': 0,
+                        'analytics-utm-mediums': 0,
+                        'analytics-utm-campaigns': 0,
+                        'analytics-countries': 0,
+                        'analytics-regions': 0,
+                        'analytics-cities': 0,
+                        'analytics-devices': 0,
+                        'analytics-browsers': 0,
+                        'analytics-operating-systems': 0,
+                        'analytics-event-names': 0,
+                        'analytics-hostnames': 0,
+                        'analytics-channels': 0,
+                        'analytics-utm-contents': 0,
+                        'analytics-utm-terms': 0,
+                        'backup-policy': 0,
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Import daily analytics history from Plausible into an analytics property. The range ends the day before the property received its first event.
+     *
+     * @param {string} params.apiKey - Plausible Stats API key.
+     * @param {string} params.siteId - Plausible site ID, the domain as it appears in Plausible.
+     * @param {string} params.propertyId - Analytics property unique ID to import into.
+     * @param {string} params.startDate - First day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Clamped to the last 5 years, as older days are not kept.
+     * @param {string} params.endDate - Last day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Clamped to yesterday and to the day before the property's first event.
+     * @param {PlausibleMigrationResource[]} params.resources - List of resources to migrate. Defaults to every analytics resource.
+     * @param {string} params.endpoint - Plausible instance URL. Self-hosted instances must use HTTPS.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Migration>}
+     */
+    createPlausibleMigration(params: {
+        apiKey: string;
+        siteId: string;
+        propertyId: string;
+        startDate: string;
+        endDate: string;
+        resources?: PlausibleMigrationResource[];
+        endpoint?: string;
+    }): Promise<Models.Migration>;
+    /**
+     * Import daily analytics history from Plausible into an analytics property. The range ends the day before the property received its first event.
+     *
+     * @param {string} apiKey - Plausible Stats API key.
+     * @param {string} siteId - Plausible site ID, the domain as it appears in Plausible.
+     * @param {string} propertyId - Analytics property unique ID to import into.
+     * @param {string} startDate - First day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Clamped to the last 5 years, as older days are not kept.
+     * @param {string} endDate - Last day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Clamped to yesterday and to the day before the property's first event.
+     * @param {PlausibleMigrationResource[]} resources - List of resources to migrate. Defaults to every analytics resource.
+     * @param {string} endpoint - Plausible instance URL. Self-hosted instances must use HTTPS.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Migration>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createPlausibleMigration(
+        apiKey: string,
+        siteId: string,
+        propertyId: string,
+        startDate: string,
+        endDate: string,
+        resources?: PlausibleMigrationResource[],
+        endpoint?: string,
+    ): Promise<Models.Migration>;
+    createPlausibleMigration(
+        paramsOrFirst:
+            | {
+                  apiKey: string;
+                  siteId: string;
+                  propertyId: string;
+                  startDate: string;
+                  endDate: string;
+                  resources?: PlausibleMigrationResource[];
+                  endpoint?: string;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string?,
+            string?,
+            string?,
+            PlausibleMigrationResource[]?,
+            string?,
+        ]
+    ): Promise<Models.Migration> {
+        let params: {
+            apiKey: string;
+            siteId: string;
+            propertyId: string;
+            startDate: string;
+            endDate: string;
+            resources?: PlausibleMigrationResource[];
+            endpoint?: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                apiKey: string;
+                siteId: string;
+                propertyId: string;
+                startDate: string;
+                endDate: string;
+                resources?: PlausibleMigrationResource[];
+                endpoint?: string;
+            };
+        } else {
+            params = {
+                apiKey: paramsOrFirst as string,
+                siteId: rest[0] as string,
+                propertyId: rest[1] as string,
+                startDate: rest[2] as string,
+                endDate: rest[3] as string,
+                resources: rest[4] as PlausibleMigrationResource[],
+                endpoint: rest[5] as string,
+            };
+        }
+
+        const apiKey = params.apiKey;
+        const siteId = params.siteId;
+        const propertyId = params.propertyId;
+        const startDate = params.startDate;
+        const endDate = params.endDate;
+        const resources = params.resources;
+        const endpoint = params.endpoint;
+
+        if (typeof apiKey === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "apiKey"');
+        }
+        if (typeof siteId === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "siteId"');
+        }
+        if (typeof propertyId === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "propertyId"',
+            );
+        }
+        if (typeof startDate === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "startDate"',
+            );
+        }
+        if (typeof endDate === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "endDate"',
+            );
+        }
+        const apiPath = '/migrations/plausible';
+        const apiPayload: Payload = {};
+        if (typeof resources !== 'undefined') {
+            apiPayload['resources'] = resources;
+        }
+        if (typeof endpoint !== 'undefined') {
+            apiPayload['endpoint'] = endpoint;
+        }
+        if (typeof apiKey !== 'undefined') {
+            apiPayload['apiKey'] = apiKey;
+        }
+        if (typeof siteId !== 'undefined') {
+            apiPayload['siteId'] = siteId;
+        }
+        if (typeof propertyId !== 'undefined') {
+            apiPayload['propertyId'] = propertyId;
+        }
+        if (typeof startDate !== 'undefined') {
+            apiPayload['startDate'] = startDate;
+        }
+        if (typeof endDate !== 'undefined') {
+            apiPayload['endDate'] = endDate;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'migration',
+            models: {
+                migration: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        status: '',
+                        stage: '',
+                        source: '',
+                        destination: 'Appwrite',
+                        resources: [],
+                        resourceId: '',
+                        resourceInternalId: '',
+                        resourceType: '',
+                        parentResourceId: '',
+                        parentResourceInternalId: '',
+                        parentResourceType: '',
+                        destinationResourceId: '',
+                        destinationResourceInternalId: '',
+                        destinationResourceType: '',
+                        statusCounters: {},
+                        resourceData: [],
+                        errors: [],
+                        options: {},
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Check the Plausible credentials and count the days with visitors in the range, for each resource.
+     *
+     * @param {string} params.apiKey - Plausible Stats API key.
+     * @param {string} params.siteId - Plausible site ID, the domain as it appears in Plausible.
+     * @param {string} params.startDate - First day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+     * @param {string} params.endDate - Last day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+     * @param {PlausibleMigrationResource[]} params.resources - List of resources to migrate. Defaults to every analytics resource.
+     * @param {string} params.endpoint - Plausible instance URL. Self-hosted instances must use HTTPS.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.MigrationReport>}
+     */
+    createPlausibleReport(params: {
+        apiKey: string;
+        siteId: string;
+        startDate: string;
+        endDate: string;
+        resources?: PlausibleMigrationResource[];
+        endpoint?: string;
+    }): Promise<Models.MigrationReport>;
+    /**
+     * Check the Plausible credentials and count the days with visitors in the range, for each resource.
+     *
+     * @param {string} apiKey - Plausible Stats API key.
+     * @param {string} siteId - Plausible site ID, the domain as it appears in Plausible.
+     * @param {string} startDate - First day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+     * @param {string} endDate - Last day to import, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+     * @param {PlausibleMigrationResource[]} resources - List of resources to migrate. Defaults to every analytics resource.
+     * @param {string} endpoint - Plausible instance URL. Self-hosted instances must use HTTPS.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.MigrationReport>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createPlausibleReport(
+        apiKey: string,
+        siteId: string,
+        startDate: string,
+        endDate: string,
+        resources?: PlausibleMigrationResource[],
+        endpoint?: string,
+    ): Promise<Models.MigrationReport>;
+    createPlausibleReport(
+        paramsOrFirst:
+            | {
+                  apiKey: string;
+                  siteId: string;
+                  startDate: string;
+                  endDate: string;
+                  resources?: PlausibleMigrationResource[];
+                  endpoint?: string;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string?,
+            string?,
+            PlausibleMigrationResource[]?,
+            string?,
+        ]
+    ): Promise<Models.MigrationReport> {
+        let params: {
+            apiKey: string;
+            siteId: string;
+            startDate: string;
+            endDate: string;
+            resources?: PlausibleMigrationResource[];
+            endpoint?: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                apiKey: string;
+                siteId: string;
+                startDate: string;
+                endDate: string;
+                resources?: PlausibleMigrationResource[];
+                endpoint?: string;
+            };
+        } else {
+            params = {
+                apiKey: paramsOrFirst as string,
+                siteId: rest[0] as string,
+                startDate: rest[1] as string,
+                endDate: rest[2] as string,
+                resources: rest[3] as PlausibleMigrationResource[],
+                endpoint: rest[4] as string,
+            };
+        }
+
+        const apiKey = params.apiKey;
+        const siteId = params.siteId;
+        const startDate = params.startDate;
+        const endDate = params.endDate;
+        const resources = params.resources;
+        const endpoint = params.endpoint;
+
+        if (typeof apiKey === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "apiKey"');
+        }
+        if (typeof siteId === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "siteId"');
+        }
+        if (typeof startDate === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "startDate"',
+            );
+        }
+        if (typeof endDate === 'undefined') {
+            throw new AppwriteException(
+                'Missing required parameter: "endDate"',
+            );
+        }
+        const apiPath = '/migrations/plausible/report';
+        const apiPayload: Payload = {};
+        if (typeof resources !== 'undefined') {
+            apiPayload['resources'] = resources;
+        }
+        if (typeof endpoint !== 'undefined') {
+            apiPayload['endpoint'] = endpoint;
+        }
+        if (typeof apiKey !== 'undefined') {
+            apiPayload['apiKey'] = apiKey;
+        }
+        if (typeof siteId !== 'undefined') {
+            apiPayload['siteId'] = siteId;
+        }
+        if (typeof startDate !== 'undefined') {
+            apiPayload['startDate'] = startDate;
+        }
+        if (typeof endDate !== 'undefined') {
+            apiPayload['endDate'] = endDate;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'migrationReport',
+            models: {
+                migrationReport: {
+                    defaults: {
+                        user: 0,
+                        team: 0,
+                        membership: 0,
+                        database: 0,
+                        row: 0,
+                        file: 0,
+                        bucket: 0,
+                        function: 0,
+                        platform: 0,
+                        'api-key': 0,
+                        'project-variable': 0,
+                        webhook: 0,
+                        'auth-methods': 0,
+                        'project-protocols': 0,
+                        'project-labels': 0,
+                        'project-preferences': 0,
+                        'project-services': 0,
+                        policies: 0,
+                        smtp: 0,
+                        rule: 0,
+                        'project-email-template': 0,
+                        'project-environment': 0,
+                        site: 0,
+                        provider: 0,
+                        topic: 0,
+                        subscriber: 0,
+                        message: 0,
+                        size: 0,
+                        version: '',
+                        'oauth2-provider': 0,
+                        'analytics-visitors': 0,
+                        'analytics-pages': 0,
+                        'analytics-entry-pages': 0,
+                        'analytics-exit-pages': 0,
+                        'analytics-sources': 0,
+                        'analytics-utm-sources': 0,
+                        'analytics-utm-mediums': 0,
+                        'analytics-utm-campaigns': 0,
+                        'analytics-countries': 0,
+                        'analytics-regions': 0,
+                        'analytics-cities': 0,
+                        'analytics-devices': 0,
+                        'analytics-browsers': 0,
+                        'analytics-operating-systems': 0,
+                        'analytics-event-names': 0,
+                        'analytics-hostnames': 0,
+                        'analytics-channels': 0,
+                        'analytics-utm-contents': 0,
+                        'analytics-utm-terms': 0,
                         'backup-policy': 0,
                     },
                 },
@@ -2334,6 +2797,25 @@ export class Migrations {
                         size: 0,
                         version: '',
                         'oauth2-provider': 0,
+                        'analytics-visitors': 0,
+                        'analytics-pages': 0,
+                        'analytics-entry-pages': 0,
+                        'analytics-exit-pages': 0,
+                        'analytics-sources': 0,
+                        'analytics-utm-sources': 0,
+                        'analytics-utm-mediums': 0,
+                        'analytics-utm-campaigns': 0,
+                        'analytics-countries': 0,
+                        'analytics-regions': 0,
+                        'analytics-cities': 0,
+                        'analytics-devices': 0,
+                        'analytics-browsers': 0,
+                        'analytics-operating-systems': 0,
+                        'analytics-event-names': 0,
+                        'analytics-hostnames': 0,
+                        'analytics-channels': 0,
+                        'analytics-utm-contents': 0,
+                        'analytics-utm-terms': 0,
                         'backup-policy': 0,
                     },
                 },

@@ -16,6 +16,7 @@ const result = await organizations.updatePlan({
     couponId: '<COUPON_ID>', // optional
     taxId: '<TAX_ID>', // optional
     budget: 0, // optional
+    currency: '<CURRENCY>', // optional
 });
 
 console.log(result);

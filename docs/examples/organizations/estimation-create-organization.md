@@ -13,6 +13,7 @@ const result = await organizations.estimationCreateOrganization({
     invites: [], // optional
     couponId: '<COUPON_ID>', // optional
     platform: Platform.Appwrite, // optional
+    currency: '<CURRENCY>', // optional
 });
 
 console.log(result);

@@ -116,6 +116,7 @@ export class Teams {
                         name: '',
                         total: 0,
                         ssoRequired: false,
+                        ssoDuration: 0,
                     },
                 },
             },
@@ -221,6 +222,7 @@ export class Teams {
                         name: '',
                         total: 0,
                         ssoRequired: false,
+                        ssoDuration: 0,
                     },
                 },
             },
@@ -296,6 +298,7 @@ export class Teams {
                         name: '',
                         total: 0,
                         ssoRequired: false,
+                        ssoDuration: 0,
                     },
                 },
             },
@@ -388,6 +391,7 @@ export class Teams {
                         name: '',
                         total: 0,
                         ssoRequired: false,
+                        ssoDuration: 0,
                     },
                 },
             },
@@ -3050,6 +3054,7 @@ export class Teams {
      *
      * @param {string} params.teamId - Team ID.
      * @param {boolean} params.required - Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
+     * @param {number} params.duration - How long a single sign-on session reaches the team, in seconds, before the member has to sign in through single sign-on again. Minimum is 3600 seconds (1 hour), and maximum is 2592000 seconds (30 days). Pass 0 for no limit, which is the default for the teams of a project. An organization always has a limit, 86400 seconds (24 hours) by default. When omitted, the current value is kept.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Team<Preferences>>}
      */
@@ -3058,26 +3063,33 @@ export class Teams {
     >(params: {
         teamId: string;
         required: boolean;
+        duration?: number;
     }): Promise<Models.Team<Preferences>>;
     /**
      * Require single sign-on for a team, or stop requiring it. While required, members with an email on the team's verified domains can reach the team only on a session from single sign-on. Owners are never required: they can always sign in with any method, so a broken identity provider cannot lock the team out. Requiring it needs a verified domain and an enabled identity provider.
      *
      * @param {string} teamId - Team ID.
      * @param {boolean} required - Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
+     * @param {number} duration - How long a single sign-on session reaches the team, in seconds, before the member has to sign in through single sign-on again. Minimum is 3600 seconds (1 hour), and maximum is 2592000 seconds (30 days). Pass 0 for no limit, which is the default for the teams of a project. An organization always has a limit, 86400 seconds (24 hours) by default. When omitted, the current value is kept.
      * @throws {AppwriteException}
      * @returns {Promise<Models.Team<Preferences>>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
     updateSSORequired<
         Preferences extends Models.Preferences = Models.DefaultPreferences,
-    >(teamId: string, required: boolean): Promise<Models.Team<Preferences>>;
+    >(
+        teamId: string,
+        required: boolean,
+        duration?: number,
+    ): Promise<Models.Team<Preferences>>;
     updateSSORequired<
         Preferences extends Models.Preferences = Models.DefaultPreferences,
     >(
-        paramsOrFirst: { teamId: string; required: boolean } | string,
-        ...rest: [boolean?]
+        paramsOrFirst:
+            { teamId: string; required: boolean; duration?: number } | string,
+        ...rest: [boolean?, number?]
     ): Promise<Models.Team<Preferences>> {
-        let params: { teamId: string; required: boolean };
+        let params: { teamId: string; required: boolean; duration?: number };
 
         if (
             paramsOrFirst &&
@@ -3087,16 +3099,19 @@ export class Teams {
             params = (paramsOrFirst || {}) as {
                 teamId: string;
                 required: boolean;
+                duration?: number;
             };
         } else {
             params = {
                 teamId: paramsOrFirst as string,
                 required: rest[0] as boolean,
+                duration: rest[1] as number,
             };
         }
 
         const teamId = params.teamId;
         const required = params.required;
+        const duration = params.duration;
 
         if (typeof teamId === 'undefined' || teamId === '') {
             throw new AppwriteException('Missing required parameter: "teamId"');
@@ -3113,6 +3128,9 @@ export class Teams {
         const apiPayload: Payload = {};
         if (typeof required !== 'undefined') {
             apiPayload['required'] = required;
+        }
+        if (typeof duration !== 'undefined') {
+            apiPayload['duration'] = duration;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -3134,6 +3152,7 @@ export class Teams {
                         name: '',
                         total: 0,
                         ssoRequired: false,
+                        ssoDuration: 0,
                     },
                 },
             },
