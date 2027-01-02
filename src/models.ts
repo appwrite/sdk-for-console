@@ -14456,6 +14456,30 @@ export namespace Models {
          * OpenID Connect user info endpoint, overriding the one from the discovery URL.
          */
         oidcUserInfoURL: string;
+        /**
+         * SAML metadata URL of the identity provider. When set, the entity ID, sign-in URL and certificate are read from it.
+         */
+        samlMetadataURL: string;
+        /**
+         * SAML entity ID (issuer) of the identity provider, used without a metadata URL.
+         */
+        samlEntityId: string;
+        /**
+         * SAML single sign-on URL of the identity provider, used without a metadata URL.
+         */
+        samlSSOURL: string;
+        /**
+         * X.509 certificate, in PEM, that the identity provider signs its SAML responses with, used without a metadata URL.
+         */
+        samlCertificate: string;
+        /**
+         * Entity ID (audience) to register at the SAML identity provider. It is also the URL of the service provider metadata, which the identity provider can import instead.
+         */
+        samlSPEntityId: string;
+        /**
+         * Assertion consumer service (ACS) URL, the reply URL to register at the SAML identity provider.
+         */
+        samlACSURL: string;
     };
 
     /**
