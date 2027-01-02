@@ -2411,6 +2411,12 @@ export class Teams {
                         oidcAuthorizationURL: '',
                         oidcTokenURL: '',
                         oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
                     },
                 },
             },
@@ -2638,6 +2644,12 @@ export class Teams {
                         oidcAuthorizationURL: '',
                         oidcTokenURL: '',
                         oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
                     },
                 },
             },
@@ -2874,6 +2886,420 @@ export class Teams {
                         oidcAuthorizationURL: '',
                         oidcTokenURL: '',
                         oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Connect a SAML 2.0 identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the identity provider's metadata URL, or its entity ID, single sign-on URL and certificate when it publishes no metadata. Only team owners can connect identity providers.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.name - Name people see when they choose how to sign in, for example `Okta`.
+     * @param {string[]} params.roles - Roles people get when they join the team through this identity provider, for example `["developer"]`. At least one is required.
+     * @param {string} params.metadataURL - SAML metadata URL of the identity provider, for example `https://example.okta.com/app/exk1a2b3c4/sso/saml/metadata`.
+     * @param {string} params.entityId - Entity ID (issuer) of the identity provider. Required without a metadata URL.
+     * @param {string} params.ssoURL - Single sign-on URL of the identity provider. Required without a metadata URL.
+     * @param {string} params.certificate - X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.
+     * @param {boolean} params.enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     */
+    createSamlSsoProvider(params: {
+        teamId: string;
+        name: string;
+        roles: string[];
+        metadataURL?: string;
+        entityId?: string;
+        ssoURL?: string;
+        certificate?: string;
+        enabled?: boolean;
+    }): Promise<Models.SsoProvider>;
+    /**
+     * Connect a SAML 2.0 identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the identity provider's metadata URL, or its entity ID, single sign-on URL and certificate when it publishes no metadata. Only team owners can connect identity providers.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} name - Name people see when they choose how to sign in, for example `Okta`.
+     * @param {string[]} roles - Roles people get when they join the team through this identity provider, for example `["developer"]`. At least one is required.
+     * @param {string} metadataURL - SAML metadata URL of the identity provider, for example `https://example.okta.com/app/exk1a2b3c4/sso/saml/metadata`.
+     * @param {string} entityId - Entity ID (issuer) of the identity provider. Required without a metadata URL.
+     * @param {string} ssoURL - Single sign-on URL of the identity provider. Required without a metadata URL.
+     * @param {string} certificate - X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.
+     * @param {boolean} enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    createSamlSsoProvider(
+        teamId: string,
+        name: string,
+        roles: string[],
+        metadataURL?: string,
+        entityId?: string,
+        ssoURL?: string,
+        certificate?: string,
+        enabled?: boolean,
+    ): Promise<Models.SsoProvider>;
+    createSamlSsoProvider(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  name: string;
+                  roles: string[];
+                  metadataURL?: string;
+                  entityId?: string;
+                  ssoURL?: string;
+                  certificate?: string;
+                  enabled?: boolean;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string[]?,
+            string?,
+            string?,
+            string?,
+            string?,
+            boolean?,
+        ]
+    ): Promise<Models.SsoProvider> {
+        let params: {
+            teamId: string;
+            name: string;
+            roles: string[];
+            metadataURL?: string;
+            entityId?: string;
+            ssoURL?: string;
+            certificate?: string;
+            enabled?: boolean;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                name: string;
+                roles: string[];
+                metadataURL?: string;
+                entityId?: string;
+                ssoURL?: string;
+                certificate?: string;
+                enabled?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                name: rest[0] as string,
+                roles: rest[1] as string[],
+                metadataURL: rest[2] as string,
+                entityId: rest[3] as string,
+                ssoURL: rest[4] as string,
+                certificate: rest[5] as string,
+                enabled: rest[6] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const name = params.name;
+        const roles = params.roles;
+        const metadataURL = params.metadataURL;
+        const entityId = params.entityId;
+        const ssoURL = params.ssoURL;
+        const certificate = params.certificate;
+        const enabled = params.enabled;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof roles === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "roles"');
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/saml'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
+        if (typeof metadataURL !== 'undefined') {
+            apiPayload['metadataURL'] = metadataURL;
+        }
+        if (typeof entityId !== 'undefined') {
+            apiPayload['entityId'] = entityId;
+        }
+        if (typeof ssoURL !== 'undefined') {
+            apiPayload['ssoURL'] = ssoURL;
+        }
+        if (typeof certificate !== 'undefined') {
+            apiPayload['certificate'] = certificate;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('post', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProvider',
+            models: {
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Update one of the team's SAML 2.0 identity providers. Pass the metadata URL, or the entity ID, single sign-on URL and certificate. Only team owners can change identity providers.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {string} params.providerId - Identity provider ID.
+     * @param {string} params.name - Name people see when they choose how to sign in.
+     * @param {string[]} params.roles - Roles people get when they join the team through this identity provider. At least one is required.
+     * @param {string} params.metadataURL - SAML metadata URL of the identity provider.
+     * @param {string} params.entityId - Entity ID (issuer) of the identity provider. Required without a metadata URL.
+     * @param {string} params.ssoURL - Single sign-on URL of the identity provider. Required without a metadata URL.
+     * @param {string} params.certificate - X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.
+     * @param {boolean} params.enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     */
+    updateSamlSsoProvider(params: {
+        teamId: string;
+        providerId: string;
+        name: string;
+        roles: string[];
+        metadataURL?: string;
+        entityId?: string;
+        ssoURL?: string;
+        certificate?: string;
+        enabled?: boolean;
+    }): Promise<Models.SsoProvider>;
+    /**
+     * Update one of the team's SAML 2.0 identity providers. Pass the metadata URL, or the entity ID, single sign-on URL and certificate. Only team owners can change identity providers.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {string} providerId - Identity provider ID.
+     * @param {string} name - Name people see when they choose how to sign in.
+     * @param {string[]} roles - Roles people get when they join the team through this identity provider. At least one is required.
+     * @param {string} metadataURL - SAML metadata URL of the identity provider.
+     * @param {string} entityId - Entity ID (issuer) of the identity provider. Required without a metadata URL.
+     * @param {string} ssoURL - Single sign-on URL of the identity provider. Required without a metadata URL.
+     * @param {string} certificate - X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.
+     * @param {boolean} enabled - Whether people can sign in through the identity provider.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.SsoProvider>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateSamlSsoProvider(
+        teamId: string,
+        providerId: string,
+        name: string,
+        roles: string[],
+        metadataURL?: string,
+        entityId?: string,
+        ssoURL?: string,
+        certificate?: string,
+        enabled?: boolean,
+    ): Promise<Models.SsoProvider>;
+    updateSamlSsoProvider(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  providerId: string;
+                  name: string;
+                  roles: string[];
+                  metadataURL?: string;
+                  entityId?: string;
+                  ssoURL?: string;
+                  certificate?: string;
+                  enabled?: boolean;
+              }
+            | string,
+        ...rest: [
+            string?,
+            string?,
+            string[]?,
+            string?,
+            string?,
+            string?,
+            string?,
+            boolean?,
+        ]
+    ): Promise<Models.SsoProvider> {
+        let params: {
+            teamId: string;
+            providerId: string;
+            name: string;
+            roles: string[];
+            metadataURL?: string;
+            entityId?: string;
+            ssoURL?: string;
+            certificate?: string;
+            enabled?: boolean;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                providerId: string;
+                name: string;
+                roles: string[];
+                metadataURL?: string;
+                entityId?: string;
+                ssoURL?: string;
+                certificate?: string;
+                enabled?: boolean;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                providerId: rest[0] as string,
+                name: rest[1] as string,
+                roles: rest[2] as string[],
+                metadataURL: rest[3] as string,
+                entityId: rest[4] as string,
+                ssoURL: rest[5] as string,
+                certificate: rest[6] as string,
+                enabled: rest[7] as boolean,
+            };
+        }
+
+        const teamId = params.teamId;
+        const providerId = params.providerId;
+        const name = params.name;
+        const roles = params.roles;
+        const metadataURL = params.metadataURL;
+        const entityId = params.entityId;
+        const ssoURL = params.ssoURL;
+        const certificate = params.certificate;
+        const enabled = params.enabled;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof providerId === 'undefined' || providerId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "providerId"',
+            );
+        }
+        if (typeof name === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "name"');
+        }
+        if (typeof roles === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "roles"');
+        }
+        const apiPath = '/teams/{teamId}/sso/providers/saml/{providerId}'
+            .replace('{teamId}', encodePath(teamId))
+            .replace('{providerId}', encodePath(providerId));
+        const apiPayload: Payload = {};
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
+        if (typeof metadataURL !== 'undefined') {
+            apiPayload['metadataURL'] = metadataURL;
+        }
+        if (typeof entityId !== 'undefined') {
+            apiPayload['entityId'] = entityId;
+        }
+        if (typeof ssoURL !== 'undefined') {
+            apiPayload['ssoURL'] = ssoURL;
+        }
+        if (typeof certificate !== 'undefined') {
+            apiPayload['certificate'] = certificate;
+        }
+        if (typeof enabled !== 'undefined') {
+            apiPayload['enabled'] = enabled;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('put', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'ssoProvider',
+            models: {
+                ssoProvider: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        teamId: '',
+                        type: 'oidc',
+                        name: '',
+                        roles: [],
+                        enabled: false,
+                        oidcClientId: '',
+                        oidcClientSecretSet: false,
+                        oidcWellKnownURL: '',
+                        oidcAuthorizationURL: '',
+                        oidcTokenURL: '',
+                        oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
                     },
                 },
             },
@@ -2971,6 +3397,12 @@ export class Teams {
                         oidcAuthorizationURL: '',
                         oidcTokenURL: '',
                         oidcUserInfoURL: '',
+                        samlMetadataURL: '',
+                        samlEntityId: '',
+                        samlSSOURL: '',
+                        samlCertificate: '',
+                        samlSPEntityId: '',
+                        samlACSURL: '',
                     },
                 },
             },

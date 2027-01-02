@@ -13,6 +13,13 @@ const result = await domains.createTransferIn({
     authCode: '<AUTH_CODE>',
     paymentMethodId: '<PAYMENT_METHOD_ID>',
     autoRenewal: false, // optional
+    firstName: '<FIRST_NAME>', // optional
+    lastName: '<LAST_NAME>', // optional
+    email: 'email@example.com', // optional
+    phone: '+12065550100', // optional
+    billingAddressId: '<BILLING_ADDRESS_ID>', // optional
+    addressLine3: '<ADDRESS_LINE3>', // optional
+    companyName: '<COMPANY_NAME>', // optional
 });
 
 console.log(result);

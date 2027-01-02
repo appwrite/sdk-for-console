@@ -3983,7 +3983,7 @@
                                     "expiryYear": {
                                         "description": "Expiry year",
                                         "type": "integer",
-                                        "example": 2026,
+                                        "example": 2027,
                                         "format": "int32"
                                     },
                                     "state": {
@@ -10017,6 +10017,96 @@
                                         "example": "<REASON>"
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/admin\/invoices\/{invoiceId}\/status": {
+            "patch": {
+                "summary": "Update invoice status",
+                "operationId": "adminUpdateInvoiceStatus",
+                "tags": [
+                    "admin"
+                ],
+                "description": "Cancel an unpaid subscription invoice, so it is never charged again. Only a `due`, `failed` or `requires_authentication` invoice can be cancelled: a `pending` one belongs to a billing cycle that is still running, and a paid one is refunded instead. Its open payment is cancelled at the payment provider first, and the credits it used are given back. An organization that is read-only over unpaid invoices is unblocked, unless another one still blocks it. A cancelled invoice cannot be reopened. The reason goes to the audit log.",
+                "responses": {
+                    "200": {
+                        "description": "Invoice",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/invoice"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "invoices",
+                    "demo": "admin\/update-invoice-status.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "console",
+                    "platforms": [
+                        "console"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "invoiceId",
+                        "description": "Invoice ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<INVOICE_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "description": "Invoice status. `cancelled` writes the unpaid invoice off.",
+                                        "type": "string",
+                                        "example": "cancelled",
+                                        "title": "InvoiceStatus",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "cancelled"
+                                                ],
+                                                "title": "cancelled"
+                                            }
+                                        ]
+                                    },
+                                    "reason": {
+                                        "description": "Why the invoice is cancelled, for the audit log: a ticket link or a short note. One line, at most 256 chars.",
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "status",
+                                    "reason"
+                                ]
                             }
                         }
                     }
@@ -22111,8 +22201,7 @@
                     {
                         "Project": [],
                         "Session": [],
-                        "Key": [],
-                        "JWT": []
+                        "Key": []
                     }
                 ],
                 "parameters": [
@@ -46286,6 +46375,50 @@
                                         "description": "Payment method ID to authorize and capture the transfer.",
                                         "type": "string",
                                         "example": "<PAYMENT_METHOD_ID>"
+                                    },
+                                    "firstName": {
+                                        "description": "Registrant first name. Send all registrant details together; .eu domains require them.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<FIRST_NAME>"
+                                    },
+                                    "lastName": {
+                                        "description": "Registrant last name.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<LAST_NAME>"
+                                    },
+                                    "email": {
+                                        "description": "Registrant email address for registration and notices.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "email@example.com",
+                                        "format": "email"
+                                    },
+                                    "phone": {
+                                        "description": "Registrant phone number in E.164 format (for example, +15555551234).",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "+12065550100",
+                                        "format": "phone"
+                                    },
+                                    "billingAddressId": {
+                                        "description": "Billing address ID used for registration contact details.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<BILLING_ADDRESS_ID>"
+                                    },
+                                    "addressLine3": {
+                                        "description": "Additional address line for the registrant (line 3).",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<ADDRESS_LINE3>"
+                                    },
+                                    "companyName": {
+                                        "description": "Company or organization name for the registrant.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<COMPANY_NAME>"
                                     }
                                 },
                                 "required": [
@@ -51699,7 +51832,7 @@
                                         "example": false
                                     },
                                     "logging": {
-                                        "description": "When disabled, executions will exclude logs and errors, and will be slightly faster. Disabled by default.",
+                                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, executions will exclude logs and errors, and will be slightly faster. Disabled by default.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -54122,7 +54255,7 @@
                                         "nullable": true
                                     },
                                     "logging": {
-                                        "description": "When disabled, executions will exclude logs and errors, and will be slightly faster.",
+                                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, executions will exclude logs and errors, and will be slightly faster.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
@@ -78952,7 +79085,7 @@
                 "parameters": [
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: expire, accessedAt, name, scopes",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/databases#querying-documents). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: expire, accessedAt, name, scopes",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -80278,7 +80411,7 @@
                 "tags": [
                     "organization"
                 ],
-                "description": "Get a list of all API keys of a project in your organization.",
+                "description": "Get a list of all API keys from the given project.",
                 "responses": {
                     "200": {
                         "description": "API Keys List",
@@ -80332,7 +80465,7 @@
                     },
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: expire, accessedAt, name, scopes",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/databases#querying-documents). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: expire, accessedAt, name, scopes",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -83937,7 +84070,7 @@
                     },
                     {
                         "name": "queries",
-                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: recipientId, expire",
+                        "description": "Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https:\/\/appwrite.io\/docs\/databases#querying-documents). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: recipientId, expire",
                         "required": false,
                         "schema": {
                             "type": "array",
@@ -84044,7 +84177,7 @@
                 "tags": [
                     "organization"
                 ],
-                "description": "Get a project transfer by its unique ID. The organization that owns the project can get it without a secret. Any other organization needs the transfer secret, so it can see which project it is about to claim and which organizations are involved.\n\nOnly an owner of the organization that owns the project reads the secret back.",
+                "description": "Get a project transfer by its unique ID. The organization that owns the project can get it without a secret. Any other organization needs the transfer secret, so it can see which project it is about to claim and which organizations are involved. Only an owner of the organization that owns the project reads the secret back.",
                 "responses": {
                     "200": {
                         "description": "Transfer",
@@ -114340,7 +114473,7 @@
                                         "example": false
                                     },
                                     "logging": {
-                                        "description": "When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
+                                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
                                         "type": "boolean",
                                         "default": true,
                                         "example": false
@@ -116880,7 +117013,7 @@
                                         "nullable": true
                                     },
                                     "logging": {
-                                        "description": "When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
+                                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
                                         "type": "boolean",
                                         "example": false,
                                         "nullable": true
@@ -133336,6 +133469,242 @@
                 }
             }
         },
+        "\/teams\/{teamId}\/sso\/providers\/saml": {
+            "post": {
+                "summary": "Create team SAML SSO identity provider",
+                "operationId": "teamsCreateSamlSsoProvider",
+                "tags": [
+                    "teams"
+                ],
+                "description": "Connect a SAML 2.0 identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the identity provider's metadata URL, or its entity ID, single sign-on URL and certificate when it publishes no metadata. Only team owners can connect identity providers.",
+                "responses": {
+                    "201": {
+                        "description": "SSOProvider",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/ssoProvider"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "sso",
+                    "demo": "teams\/create-saml-sso-provider.md",
+                    "rate-limit": 60,
+                    "rate-time": 60,
+                    "rate-key": "ip:{ip},method:{method},url:{url},userId:{userId}",
+                    "scope": "teams.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "teamId",
+                        "description": "Team ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<TEAM_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Name people see when they choose how to sign in, for example `Okta`.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "roles": {
+                                        "description": "Roles people get when they join the team through this identity provider, for example `[\"developer\"]`. At least one is required.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "metadataURL": {
+                                        "description": "SAML metadata URL of the identity provider, for example `https:\/\/example.okta.com\/app\/exk1a2b3c4\/sso\/saml\/metadata`.",
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "entityId": {
+                                        "description": "Entity ID (issuer) of the identity provider. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<ENTITY_ID>"
+                                    },
+                                    "ssoURL": {
+                                        "description": "Single sign-on URL of the identity provider. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "certificate": {
+                                        "description": "X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<CERTIFICATE>"
+                                    },
+                                    "enabled": {
+                                        "description": "Whether people can sign in through the identity provider.",
+                                        "type": "boolean",
+                                        "default": true,
+                                        "example": false
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "roles"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/teams\/{teamId}\/sso\/providers\/saml\/{providerId}": {
+            "put": {
+                "summary": "Update team SAML SSO identity provider",
+                "operationId": "teamsUpdateSamlSsoProvider",
+                "tags": [
+                    "teams"
+                ],
+                "description": "Update one of the team's SAML 2.0 identity providers. Pass the metadata URL, or the entity ID, single sign-on URL and certificate. Only team owners can change identity providers.",
+                "responses": {
+                    "200": {
+                        "description": "SSOProvider",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/ssoProvider"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "sso",
+                    "demo": "teams\/update-saml-sso-provider.md",
+                    "rate-limit": 60,
+                    "rate-time": 60,
+                    "rate-key": "ip:{ip},method:{method},url:{url},userId:{userId}",
+                    "scope": "teams.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "teamId",
+                        "description": "Team ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<TEAM_ID>"
+                        },
+                        "in": "path"
+                    },
+                    {
+                        "name": "providerId",
+                        "description": "Identity provider ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<PROVIDER_ID>"
+                        },
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "description": "Name people see when they choose how to sign in.",
+                                        "type": "string",
+                                        "example": "<NAME>"
+                                    },
+                                    "roles": {
+                                        "description": "Roles people get when they join the team through this identity provider. At least one is required.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "metadataURL": {
+                                        "description": "SAML metadata URL of the identity provider.",
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "entityId": {
+                                        "description": "Entity ID (issuer) of the identity provider. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<ENTITY_ID>"
+                                    },
+                                    "ssoURL": {
+                                        "description": "Single sign-on URL of the identity provider. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "certificate": {
+                                        "description": "X.509 signing certificate of the identity provider, in PEM or base64. Required without a metadata URL.",
+                                        "type": "string",
+                                        "default": "",
+                                        "example": "<CERTIFICATE>"
+                                    },
+                                    "enabled": {
+                                        "description": "Whether people can sign in through the identity provider.",
+                                        "type": "boolean",
+                                        "default": true,
+                                        "example": false
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "roles"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/teams\/{teamId}\/sso\/providers\/{providerId}": {
             "get": {
                 "summary": "Get team SSO identity provider",
@@ -138507,6 +138876,55 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "summary": "Delete user password",
+                "operationId": "usersDeletePassword",
+                "tags": [
+                    "users"
+                ],
+                "description": "Delete a user's password by the user's unique ID, forcing the user to reset it. The current password stops working for email and password sign-in immediately: signing in returns a `user_password_reset_required` error until the user sets a new password through password recovery, or until a new password is set for them with the Users API. Existing sessions are not affected, and a signed-in user who knows the current password can still change it; call the delete user sessions endpoint to sign the user out as well. Users without a password are not affected by this action.",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    }
+                },
+                "deprecated": false,
+                "x-appwrite": {
+                    "group": "users",
+                    "demo": "users\/delete-password.md",
+                    "rate-limit": 0,
+                    "rate-time": 3600,
+                    "rate-key": "url:{url},ip:{ip}",
+                    "scope": "users.write",
+                    "platforms": [
+                        "console",
+                        "server"
+                    ],
+                    "packaging": false,
+                    "public": true,
+                    "auth": {
+                        "Project": []
+                    }
+                },
+                "security": [
+                    {
+                        "Project": [],
+                        "Key": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "description": "User ID.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "<USER_ID>"
+                        },
+                        "in": "path"
+                    }
+                ]
             }
         },
         "\/users\/{userId}\/phone": {
@@ -146272,6 +146690,13 @@
                                         "example": 900,
                                         "format": "int32"
                                     },
+                                    "schedule": {
+                                        "description": "When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.",
+                                        "type": "object",
+                                        "default": {},
+                                        "example": {},
+                                        "nullable": true
+                                    },
                                     "password": {
                                         "description": "Password visitors enter to pass the challenge, 8 to 256 characters. Required when `challengeType` is `password`, and only accepted then. Only a hash is stored.",
                                         "type": "string",
@@ -146291,13 +146716,6 @@
                                         "type": "integer",
                                         "example": 60,
                                         "format": "int32",
-                                        "nullable": true
-                                    },
-                                    "schedule": {
-                                        "description": "When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.",
-                                        "type": "object",
-                                        "default": {},
-                                        "example": {},
                                         "nullable": true
                                     }
                                 },
@@ -146452,6 +146870,13 @@
                                         "format": "int32",
                                         "nullable": true
                                     },
+                                    "schedule": {
+                                        "description": "When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.",
+                                        "type": "object",
+                                        "default": {},
+                                        "example": {},
+                                        "nullable": true
+                                    },
                                     "password": {
                                         "description": "Password visitors enter to pass the challenge, 8 to 256 characters. Only accepted for password challenges. Leave out to keep the current password; required when switching to `password`. Only a hash is stored.",
                                         "type": "string",
@@ -146471,13 +146896,6 @@
                                         "type": "integer",
                                         "example": 60,
                                         "format": "int32",
-                                        "nullable": true
-                                    },
-                                    "schedule": {
-                                        "description": "When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.",
-                                        "type": "object",
-                                        "default": {},
-                                        "example": {},
                                         "nullable": true
                                     }
                                 }
@@ -160849,7 +161267,7 @@
                     },
                     "logging": {
                         "type": "boolean",
-                        "description": "When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
+                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, request logs will exclude logs and errors, and site responses will be slightly faster.",
                         "example": false,
                         "default": true
                     },
@@ -161455,7 +161873,7 @@
                     },
                     "logging": {
                         "type": "boolean",
-                        "description": "When disabled, executions will exclude logs and errors, and will be slightly faster.",
+                        "description": "Deprecated: on Appwrite Cloud, read code output in runtime logs instead. When disabled, executions will exclude logs and errors, and will be slightly faster.",
                         "example": false,
                         "default": true
                     },
@@ -163429,13 +163847,13 @@
                     },
                     "logs": {
                         "type": "string",
-                        "description": "Resource logs. Includes the last 4,000 characters. This will return an empty string unless the response is returned using an API key or as part of a webhook payload.",
+                        "description": "Deprecated: Appwrite Cloud no longer stores code output here, read it in runtime logs instead. Resource logs. Includes the last 4,000 characters. This will return an empty string unless the response is returned using an API key or as part of a webhook payload.",
                         "example": "",
                         "default": ""
                     },
                     "errors": {
                         "type": "string",
-                        "description": "Resource errors. Includes the last 4,000 characters. This will return an empty string unless the response is returned using an API key or as part of a webhook payload.",
+                        "description": "Deprecated: Appwrite Cloud only stores platform errors here, read code output in runtime logs instead. Resource errors. Includes the last 4,000 characters. This will return an empty string unless the response is returned using an API key or as part of a webhook payload.",
                         "example": "",
                         "default": ""
                     },
@@ -184017,6 +184435,13 @@
                                     "oidc"
                                 ],
                                 "title": "oidc"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "saml"
+                                ],
+                                "title": "saml"
                             }
                         ],
                         "default": "oidc"
@@ -184079,6 +184504,42 @@
                         "description": "OpenID Connect user info endpoint, overriding the one from the discovery URL.",
                         "example": "",
                         "default": ""
+                    },
+                    "samlMetadataURL": {
+                        "type": "string",
+                        "description": "SAML metadata URL of the identity provider. When set, the entity ID, sign-in URL and certificate are read from it.",
+                        "example": "https:\/\/example.okta.com\/app\/exk1a2b3c4\/sso\/saml\/metadata",
+                        "default": ""
+                    },
+                    "samlEntityId": {
+                        "type": "string",
+                        "description": "SAML entity ID (issuer) of the identity provider, used without a metadata URL.",
+                        "example": "",
+                        "default": ""
+                    },
+                    "samlSSOURL": {
+                        "type": "string",
+                        "description": "SAML single sign-on URL of the identity provider, used without a metadata URL.",
+                        "example": "",
+                        "default": ""
+                    },
+                    "samlCertificate": {
+                        "type": "string",
+                        "description": "X.509 certificate, in PEM, that the identity provider signs its SAML responses with, used without a metadata URL.",
+                        "example": "",
+                        "default": ""
+                    },
+                    "samlSPEntityId": {
+                        "type": "string",
+                        "description": "Entity ID (audience) to register at the SAML identity provider. It is also the URL of the service provider metadata, which the identity provider can import instead.",
+                        "example": "https:\/\/cloud.appwrite.io\/v1\/account\/sessions\/sso\/saml\/metadata\/5e5ea5c16897e",
+                        "default": ""
+                    },
+                    "samlACSURL": {
+                        "type": "string",
+                        "description": "Assertion consumer service (ACS) URL, the reply URL to register at the SAML identity provider.",
+                        "example": "https:\/\/cloud.appwrite.io\/v1\/account\/sessions\/sso\/saml\/callback",
+                        "default": ""
                     }
                 },
                 "required": [
@@ -184095,7 +184556,13 @@
                     "oidcWellKnownURL",
                     "oidcAuthorizationURL",
                     "oidcTokenURL",
-                    "oidcUserInfoURL"
+                    "oidcUserInfoURL",
+                    "samlMetadataURL",
+                    "samlEntityId",
+                    "samlSSOURL",
+                    "samlCertificate",
+                    "samlSPEntityId",
+                    "samlACSURL"
                 ],
                 "example": {
                     "$id": "5e5ea5c16897e",
@@ -184113,7 +184580,13 @@
                     "oidcWellKnownURL": "https:\/\/example.okta.com\/.well-known\/openid-configuration",
                     "oidcAuthorizationURL": "",
                     "oidcTokenURL": "",
-                    "oidcUserInfoURL": ""
+                    "oidcUserInfoURL": "",
+                    "samlMetadataURL": "https:\/\/example.okta.com\/app\/exk1a2b3c4\/sso\/saml\/metadata",
+                    "samlEntityId": "",
+                    "samlSSOURL": "",
+                    "samlCertificate": "",
+                    "samlSPEntityId": "https:\/\/cloud.appwrite.io\/v1\/account\/sessions\/sso\/saml\/metadata\/5e5ea5c16897e",
+                    "samlACSURL": "https:\/\/cloud.appwrite.io\/v1\/account\/sessions\/sso\/saml\/callback"
                 }
             },
             "ssoProviderList": {

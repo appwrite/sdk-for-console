@@ -12,6 +12,7 @@ import { BlockMode } from '../enums/block-mode';
 import { PlatformResourceType } from '../enums/platform-resource-type';
 import { ProjectResourceType } from '../enums/project-resource-type';
 import { CreditStatus } from '../enums/credit-status';
+import { InvoiceStatus } from '../enums/invoice-status';
 import { NotificationType } from '../enums/notification-type';
 import { PlanEffective } from '../enums/plan-effective';
 import { ThreatResourceType } from '../enums/threat-resource-type';
@@ -1492,6 +1493,161 @@ export class Admin {
                         currency: '',
                         status: '',
                         date: '',
+                    },
+                },
+            },
+        };
+
+        return request.then((response) => applyDefaults(response, defaults));
+    }
+
+    /**
+     * Cancel an unpaid subscription invoice, so it is never charged again. Only a `due`, `failed` or `requires_authentication` invoice can be cancelled: a `pending` one belongs to a billing cycle that is still running, and a paid one is refunded instead. Its open payment is cancelled at the payment provider first, and the credits it used are given back. An organization that is read-only over unpaid invoices is unblocked, unless another one still blocks it. A cancelled invoice cannot be reopened. The reason goes to the audit log.
+     *
+     * @param {string} params.invoiceId - Invoice ID.
+     * @param {InvoiceStatus} params.status - Invoice status. `cancelled` writes the unpaid invoice off.
+     * @param {string} params.reason - Why the invoice is cancelled, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Invoice>}
+     */
+    updateInvoiceStatus(params: {
+        invoiceId: string;
+        status: InvoiceStatus;
+        reason: string;
+    }): Promise<Models.Invoice>;
+    /**
+     * Cancel an unpaid subscription invoice, so it is never charged again. Only a `due`, `failed` or `requires_authentication` invoice can be cancelled: a `pending` one belongs to a billing cycle that is still running, and a paid one is refunded instead. Its open payment is cancelled at the payment provider first, and the credits it used are given back. An organization that is read-only over unpaid invoices is unblocked, unless another one still blocks it. A cancelled invoice cannot be reopened. The reason goes to the audit log.
+     *
+     * @param {string} invoiceId - Invoice ID.
+     * @param {InvoiceStatus} status - Invoice status. `cancelled` writes the unpaid invoice off.
+     * @param {string} reason - Why the invoice is cancelled, for the audit log: a ticket link or a short note. One line, at most 256 chars.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Invoice>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateInvoiceStatus(
+        invoiceId: string,
+        status: InvoiceStatus,
+        reason: string,
+    ): Promise<Models.Invoice>;
+    updateInvoiceStatus(
+        paramsOrFirst:
+            | { invoiceId: string; status: InvoiceStatus; reason: string }
+            | string,
+        ...rest: [InvoiceStatus?, string?]
+    ): Promise<Models.Invoice> {
+        let params: {
+            invoiceId: string;
+            status: InvoiceStatus;
+            reason: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                invoiceId: string;
+                status: InvoiceStatus;
+                reason: string;
+            };
+        } else {
+            params = {
+                invoiceId: paramsOrFirst as string,
+                status: rest[0] as InvoiceStatus,
+                reason: rest[1] as string,
+            };
+        }
+
+        const invoiceId = params.invoiceId;
+        const status = params.status;
+        const reason = params.reason;
+
+        if (typeof invoiceId === 'undefined' || invoiceId === '') {
+            throw new AppwriteException(
+                'Missing required parameter: "invoiceId"',
+            );
+        }
+        if (typeof status === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "status"');
+        }
+        if (typeof reason === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "reason"');
+        }
+        const apiPath = '/admin/invoices/{invoiceId}/status'.replace(
+            '{invoiceId}',
+            encodePath(invoiceId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        const request = this.client.call('patch', uri, apiHeaders, apiPayload);
+        const defaults = {
+            root: 'invoice',
+            models: {
+                invoice: {
+                    defaults: {
+                        $id: '',
+                        $createdAt: '',
+                        $updatedAt: '',
+                        $permissions: [],
+                        teamId: '',
+                        aggregationId: '',
+                        plan: 'tier-0',
+                        items: [],
+                        usage: [],
+                        amount: 0,
+                        tax: 0,
+                        taxAmount: 0,
+                        vat: 0,
+                        vatAmount: 0,
+                        grossAmount: 0,
+                        creditsUsed: 0,
+                        currency: 'USD',
+                        status: '',
+                        type: 'subscription',
+                        from: '',
+                        to: '',
+                    },
+                    properties: {
+                        items: {
+                            items: 'invoiceItem',
+                        },
+                        usage: {
+                            items: 'usageResources',
+                        },
+                    },
+                },
+                invoiceItem: {
+                    defaults: {
+                        type: '',
+                        description: '',
+                        amount: 0,
+                    },
+                },
+                usageResources: {
+                    defaults: {
+                        name: '',
+                        value: 0,
+                        amount: 0,
+                        rate: 0,
+                        desc: '',
+                        resourceId: '',
+                        type: '',
+                        specification: '',
                     },
                 },
             },

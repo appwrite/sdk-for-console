@@ -1,5 +1,12 @@
 # Change Log
 
+## 27.2.0
+
+* Added: SAML identity providers with `teams.createSamlSsoProvider` and `teams.updateSamlSsoProvider`, and the SAML fields on `SsoProvider`
+* Added: `users.deletePassword` removes a user's password and makes them set a new one
+* Added: `admin.updateInvoiceStatus`
+* Added: registrant contact fields on `domains.createTransferIn`: `firstName`, `lastName`, `email`, `phone`, `billingAddressId`, `addressLine3` and `companyName`
+
 ## 27.1.0
 
 * Added: `cost` on AI generations, what the generation cost in US dollars, or `null` when it ran through your own provider

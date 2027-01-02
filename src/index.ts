@@ -105,6 +105,7 @@ export { BlockMode } from './enums/block-mode';
 export { PlatformResourceType } from './enums/platform-resource-type';
 export { ProjectResourceType } from './enums/project-resource-type';
 export { CreditStatus } from './enums/credit-status';
+export { InvoiceStatus } from './enums/invoice-status';
 export { NotificationType } from './enums/notification-type';
 export { PlanEffective } from './enums/plan-effective';
 export { ThreatResourceType } from './enums/threat-resource-type';

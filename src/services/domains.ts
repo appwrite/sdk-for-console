@@ -1022,6 +1022,13 @@ export class Domains {
      * @param {string} params.authCode - Authorization code for the domain transfer.
      * @param {string} params.paymentMethodId - Payment method ID to authorize and capture the transfer.
      * @param {boolean} params.autoRenewal - Whether the domain should renew automatically after transfer.
+     * @param {string} params.firstName - Registrant first name. Send all registrant details together; .eu domains require them.
+     * @param {string} params.lastName - Registrant last name.
+     * @param {string} params.email - Registrant email address for registration and notices.
+     * @param {string} params.phone - Registrant phone number in E.164 format (for example, +15555551234).
+     * @param {string} params.billingAddressId - Billing address ID used for registration contact details.
+     * @param {string} params.addressLine3 - Additional address line for the registrant (line 3).
+     * @param {string} params.companyName - Company or organization name for the registrant.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DomainPurchase>}
      */
@@ -1031,6 +1038,13 @@ export class Domains {
         authCode: string;
         paymentMethodId: string;
         autoRenewal?: boolean;
+        firstName?: string;
+        lastName?: string;
+        email?: string;
+        phone?: string;
+        billingAddressId?: string;
+        addressLine3?: string;
+        companyName?: string;
     }): Promise<Models.DomainPurchase>;
     /**
      * Initiate a domain transfer-in by providing an authorization code, registrant details, and a payment method. Authorizes the payment and returns a `clientSecret`. If 3D Secure is required, use the `clientSecret` on the client to complete the authentication challenge. Once authentication is complete (or if none is needed), call the Update Transfer In endpoint to capture the payment and submit the transfer.
@@ -1040,6 +1054,13 @@ export class Domains {
      * @param {string} authCode - Authorization code for the domain transfer.
      * @param {string} paymentMethodId - Payment method ID to authorize and capture the transfer.
      * @param {boolean} autoRenewal - Whether the domain should renew automatically after transfer.
+     * @param {string} firstName - Registrant first name. Send all registrant details together; .eu domains require them.
+     * @param {string} lastName - Registrant last name.
+     * @param {string} email - Registrant email address for registration and notices.
+     * @param {string} phone - Registrant phone number in E.164 format (for example, +15555551234).
+     * @param {string} billingAddressId - Billing address ID used for registration contact details.
+     * @param {string} addressLine3 - Additional address line for the registrant (line 3).
+     * @param {string} companyName - Company or organization name for the registrant.
      * @throws {AppwriteException}
      * @returns {Promise<Models.DomainPurchase>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -1050,6 +1071,13 @@ export class Domains {
         authCode: string,
         paymentMethodId: string,
         autoRenewal?: boolean,
+        firstName?: string,
+        lastName?: string,
+        email?: string,
+        phone?: string,
+        billingAddressId?: string,
+        addressLine3?: string,
+        companyName?: string,
     ): Promise<Models.DomainPurchase>;
     createTransferIn(
         paramsOrFirst:
@@ -1059,9 +1087,28 @@ export class Domains {
                   authCode: string;
                   paymentMethodId: string;
                   autoRenewal?: boolean;
+                  firstName?: string;
+                  lastName?: string;
+                  email?: string;
+                  phone?: string;
+                  billingAddressId?: string;
+                  addressLine3?: string;
+                  companyName?: string;
               }
             | string,
-        ...rest: [string?, string?, string?, boolean?]
+        ...rest: [
+            string?,
+            string?,
+            string?,
+            boolean?,
+            string?,
+            string?,
+            string?,
+            string?,
+            string?,
+            string?,
+            string?,
+        ]
     ): Promise<Models.DomainPurchase> {
         let params: {
             domain: string;
@@ -1069,6 +1116,13 @@ export class Domains {
             authCode: string;
             paymentMethodId: string;
             autoRenewal?: boolean;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            phone?: string;
+            billingAddressId?: string;
+            addressLine3?: string;
+            companyName?: string;
         };
 
         if (
@@ -1082,6 +1136,13 @@ export class Domains {
                 authCode: string;
                 paymentMethodId: string;
                 autoRenewal?: boolean;
+                firstName?: string;
+                lastName?: string;
+                email?: string;
+                phone?: string;
+                billingAddressId?: string;
+                addressLine3?: string;
+                companyName?: string;
             };
         } else {
             params = {
@@ -1090,6 +1151,13 @@ export class Domains {
                 authCode: rest[1] as string,
                 paymentMethodId: rest[2] as string,
                 autoRenewal: rest[3] as boolean,
+                firstName: rest[4] as string,
+                lastName: rest[5] as string,
+                email: rest[6] as string,
+                phone: rest[7] as string,
+                billingAddressId: rest[8] as string,
+                addressLine3: rest[9] as string,
+                companyName: rest[10] as string,
             };
         }
 
@@ -1098,6 +1166,13 @@ export class Domains {
         const authCode = params.authCode;
         const paymentMethodId = params.paymentMethodId;
         const autoRenewal = params.autoRenewal;
+        const firstName = params.firstName;
+        const lastName = params.lastName;
+        const email = params.email;
+        const phone = params.phone;
+        const billingAddressId = params.billingAddressId;
+        const addressLine3 = params.addressLine3;
+        const companyName = params.companyName;
 
         if (typeof domain === 'undefined') {
             throw new AppwriteException('Missing required parameter: "domain"');
@@ -1133,6 +1208,27 @@ export class Domains {
         }
         if (typeof paymentMethodId !== 'undefined') {
             apiPayload['paymentMethodId'] = paymentMethodId;
+        }
+        if (typeof firstName !== 'undefined') {
+            apiPayload['firstName'] = firstName;
+        }
+        if (typeof lastName !== 'undefined') {
+            apiPayload['lastName'] = lastName;
+        }
+        if (typeof email !== 'undefined') {
+            apiPayload['email'] = email;
+        }
+        if (typeof phone !== 'undefined') {
+            apiPayload['phone'] = phone;
+        }
+        if (typeof billingAddressId !== 'undefined') {
+            apiPayload['billingAddressId'] = billingAddressId;
+        }
+        if (typeof addressLine3 !== 'undefined') {
+            apiPayload['addressLine3'] = addressLine3;
+        }
+        if (typeof companyName !== 'undefined') {
+            apiPayload['companyName'] = companyName;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
