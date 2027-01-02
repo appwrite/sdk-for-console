@@ -1,5 +1,9 @@
 # Change Log
 
+## 27.2.1
+
+* Fixed: updated `ws` to a version without known vulnerabilities. 27.2.0 was not published to npm, so this is the first release with its changes
+
 ## 27.2.0
 
 * Added: SAML identity providers with `teams.createSamlSsoProvider` and `teams.updateSamlSsoProvider`, and the SAML fields on `SsoProvider`
